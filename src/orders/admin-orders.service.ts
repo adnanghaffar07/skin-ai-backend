@@ -65,7 +65,7 @@ export class AdminOrdersService {
       throw new ApiException(404, ErrorCode.NOT_FOUND, 'Order not found.');
     }
     const change = { to: body.status, carrier: body.carrier, trackingNumber: body.tracking_number, note: body.note };
-    const problem = statusChangeProblem(order.status as OrderStatus, change);
+    const problem = statusChangeProblem(order.status as OrderStatus, change, { carrier: order.carrier, trackingNumber: order.tracking_number });
     if (problem) {
       throw new ApiException(409, ErrorCode.CONFLICT, problem);
     }

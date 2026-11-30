@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { QueryResultRow } from 'pg';
 import { DatabaseService } from '../database/database.service.js';
-import { STATUS_TIMESTAMP, type OrderStatus, type StatusChange } from './admin-order-rules.js';
+import { CLEARED_ON_MOVE_BACK, STATUS_TIMESTAMP, type OrderStatus, type StatusChange } from './admin-order-rules.js';
 
 /** A product as it can be ordered right now: Clara's current price and where the team buys it. */
 export interface OrderableProduct extends QueryResultRow {
@@ -328,12 +328,19 @@ export class OrdersRepository {
    */
   changeStatus(orderId: string, from: OrderStatus, change: StatusChange, actorId: string): Promise<boolean> {
     const stamp = STATUS_TIMESTAMP[change.to];
+    // Column names come from fixed lists in admin-order-rules, never from the request. Each column is set once.
+    const cleared = CLEARED_ON_MOVE_BACK[change.to] ?? [];
+    const sets = [
+      'status = $3::public.order_status',
+      cleared.includes('carrier') ? 'carrier = null' : 'carrier = coalesce($4, carrier)',
+      cleared.includes('tracking_number') ? 'tracking_number = null' : 'tracking_number = coalesce($5, tracking_number)',
+      ...(stamp ? [`${stamp} = now()`] : []),
+      ...cleared.filter((column) => column !== 'carrier' && column !== 'tracking_number').map((column) => `${column} = null`),
+    ];
     return this.database.transaction(async (db) => {
       const rows = await db.query(
         `
-        update public.orders set status = $3::public.order_status,
-          carrier = coalesce($4, carrier), tracking_number = coalesce($5, tracking_number)
-          ${stamp ? `, ${stamp} = now()` : ''}
+        update public.orders set ${sets.join(', ')}
         where id = $1 and status = $2::public.order_status
         returning id
         `,

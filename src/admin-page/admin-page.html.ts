@@ -1,6 +1,7 @@
 /**
- * The Clara team's orders page: sign in, see orders by status (confirmed, processing, shipped, completed, cancelled,
- * refunded), open one, and move it on (processing, shipped with tracking, completed, refunded). It only shows and calls the existing
+ * The Clara team's orders page: sign in, see confirmed orders and what happened to them (shipped, completed, refunded),
+ * open one, and move it on (shipped with tracking, completed, refunded). Orders that were never paid (waiting for
+ * payment, or cancelled when the payment page expired) are not shown. It only shows and calls the existing
  * /admin/orders API, which lets nobody in without the admin role; this page adds no access of its own.
  *
  * Plain HTML and one inline script (no build step, no outside code). Every value from an order is put on the page as
@@ -44,6 +45,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{color:#7
 .item{padding:10px 0;border-bottom:1px solid #F1E7E5}.item:last-child{border-bottom:0}
 .item a{color:#9C6470}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.change{margin-top:14px;max-width:320px}
 .form{margin-top:14px;padding-top:14px;border-top:1px solid #EADCDA}
 ul.history{list-style:none;margin:0;padding:0}ul.history li{padding:6px 0;font-size:14px;border-bottom:1px solid #F1E7E5}
 .empty{text-align:center;color:#71636A;padding:30px 0}
@@ -80,9 +82,10 @@ const BODY = `
 const SCRIPT = `
 var cfg=JSON.parse(document.getElementById('cfg').textContent);
 var API='/api/v1';
-var STATUS={pending_payment:'Awaiting payment',paid:'Confirmed',ordered_from_store:'Processing',shipped:'Shipped',delivered:'Completed',cancelled:'Cancelled',refunded:'Refunded'};
-var ACTION={ordered_from_store:'Mark processing',shipped:'Mark shipped',delivered:'Mark completed',refunded:'Mark refunded',cancelled:'Cancel order'};
-var TABS=[['paid','Confirmed'],['ordered_from_store','Processing'],['shipped','Shipped'],['delivered','Completed'],['cancelled','Cancelled'],['refunded','Refunded'],['pending_payment','Awaiting payment'],['','All']];
+var STATUS={pending_payment:'Awaiting payment',paid:'Confirmed',ordered_from_store:'Confirmed',shipped:'Shipped',delivered:'Completed',cancelled:'Cancelled',refunded:'Refunded'};
+var ACTION={paid:'Move back to Confirmed',shipped:'Mark shipped',delivered:'Mark completed',refunded:'Mark refunded'};
+var ORDER_OF={paid:1,ordered_from_store:1,shipped:2,delivered:3,refunded:4};
+var TABS=[['paid','Confirmed'],['shipped','Shipped'],['delivered','Completed'],['refunded','Refunded'],['','All']];
 var DELIVERY={standard:'Standard',express:'Express',next_day:'Next day'};
 var state={tab:'paid',next:null};
 function $(id){return document.getElementById(id);}
@@ -126,7 +129,7 @@ window.addEventListener('hashchange',route);
 function tabs(){var box=$('tabs');box.textContent='';TABS.forEach(function(t){box.appendChild(el('button',{cls:state.tab===t[0]?'on':'',text:t[1],on:function(){state.tab=t[0];tabs();load(false);}}));});}
 function load(more){var q='?limit=50'+(state.tab?'&status='+state.tab:'')+(more&&state.next?'&before='+encodeURIComponent(state.next):'');
 return api('/admin/orders'+q).then(function(d){var rows=$('rows');if(!more)rows.textContent='';
-d.items.forEach(function(o){rows.appendChild(el('tr',{cls:'row',on:function(){location.hash='#order='+o.id;}},[
+d.items.filter(function(o){return o.status!=='pending_payment'&&o.status!=='cancelled';}).forEach(function(o){rows.appendChild(el('tr',{cls:'row',on:function(){location.hash='#order='+o.id;}},[
 el('td',{},[el('strong',{text:'#'+o.number})]),el('td',{cls:'hide-sm',text:when(o.paid_at||o.created_at)}),
 el('td',{},[o.full_name,el('div',{cls:'note',text:o.shipping_address})]),
 el('td',{cls:'hide-sm',text:o.items.map(function(i){return i.quantity+' x '+i.name;}).join(', ')}),
@@ -136,18 +139,19 @@ var none=!rows.children.length;$('empty').hidden=!none;$('empty').textContent=st
 
 function field(label,input){return el('div',{},[el('label',{text:label}),input]);}
 function openForm(o,to){var box=$('form');box.textContent='';var carrier,tracking,note;
-var kids=[el('h3',{text:ACTION[to]})];
-if(to==='shipped'){carrier=el('input',{placeholder:'For example, USPS'});tracking=el('input',{placeholder:'Tracking number'});kids.push(field('Carrier',carrier),field('Tracking number',tracking),el('p',{cls:'note',text:'The customer gets an email with the tracking number.'}));}
-if(to==='ordered_from_store'){kids.push(el('p',{cls:'note',text:'Use this once the items are ordered from the store.'}));note=el('input',{placeholder:'For example, Target order 102-555 (optional)'});kids.push(field('Store order number',note));}
+var back=ORDER_OF[to]<ORDER_OF[o.status];
+var kids=[el('h3',{text:back&&to==='shipped'?'Move back to Shipped':ACTION[to]})];
+if(to==='shipped'){carrier=el('input',{placeholder:'For example, USPS'});tracking=el('input',{placeholder:'Tracking number'});if(o.carrier)carrier.value=o.carrier;if(o.tracking_number)tracking.value=o.tracking_number;kids.push(field('Carrier',carrier),field('Tracking number',tracking),el('p',{cls:'note',text:back?'Use this if the order was marked completed by mistake.':'The customer gets an email with the tracking number (only the first time).'}));}
+if(to==='paid'){kids.push(el('p',{cls:'note',text:'Use this if the order was marked shipped or completed by mistake. Its tracking and dates are cleared. No email is sent.'}));note=el('textarea',{placeholder:'Why (optional)'});kids.push(field('Reason',note));}
 if(to==='refunded'){kids.push(el('p',{cls:'note',text:'Refund the payment in Stripe first. Marking it here only records it and emails the customer.'}));note=el('textarea',{placeholder:'Why it was refunded'});kids.push(field('Reason',note));}
 if(to==='cancelled'){note=el('textarea',{placeholder:'Why it was cancelled'});kids.push(field('Reason',note));}
-if(to==='delivered'){kids.push(el('p',{cls:'note',text:'Use this once the order has been delivered. The customer gets a delivered email.'}));}
+if(to==='delivered'){kids.push(el('p',{cls:'note',text:'Use this once the order has been delivered. The customer gets a delivered email (only the first time).'}));}
 var err=el('div',{cls:'error'});var go=el('button',{text:'Confirm'});
 go.addEventListener('click',function(){var body={status:to};if(carrier)body.carrier=carrier.value.trim();if(tracking)body.tracking_number=tracking.value.trim();if(note&&note.value.trim())body.note=note.value.trim();
 if(to==='shipped'&&(!body.carrier||!body.tracking_number)){err.textContent='Add the carrier and the tracking number.';return;}
 if((to==='refunded'||to==='cancelled')&&!body.note){err.textContent='Add a short reason.';return;}
 go.disabled=true;err.textContent='';api('/admin/orders/'+o.id+'/status',{method:'POST',body:body}).then(render).catch(function(e){err.textContent=e.message;go.disabled=false;});});
-kids.push(err,el('div',{cls:'actions'},[go,el('button',{cls:'secondary',text:'Back',on:function(){box.textContent='';}})]));
+kids.push(err,el('div',{cls:'actions'},[go,el('button',{cls:'secondary',text:'Cancel',on:function(){box.textContent='';$('statusPick').value='';}})]));
 kids.forEach(function(k){box.appendChild(k);});}
 
 function render(o){var box=$('detail');box.textContent='';
@@ -167,9 +171,12 @@ el('dt',{text:'Name'}),el('dd',{text:o.full_name}),el('dt',{text:'Address'}),el(
 el('dt',{text:'Phone'}),el('dd',{text:o.phone}),el('dt',{text:'Email'}),el('dd',{text:o.email}),
 el('dt',{text:'Note'}),el('dd',{text:o.delivery_note||'-'}),
 el('dt',{text:'Tracking'}),el('dd',{text:o.tracking_number?(o.carrier||'')+' '+o.tracking_number:'-'})])]);
-var actions=el('div',{cls:'actions'},o.next_statuses.map(function(s){return el('button',{cls:s==='refunded'||s==='cancelled'?'secondary':'',text:ACTION[s]||s,on:function(){openForm(o,s);}});}));
+var steps=o.next_statuses.filter(function(s){return ACTION[s];}).sort(function(a,b){return ORDER_OF[a]-ORDER_OF[b];});
+var pick=el('select',{id:'statusPick','aria-label':'Change status to'},[el('option',{value:'',text:'Choose a status'})].concat(steps.map(function(s){return el('option',{value:s,text:(STATUS[s]||s)+(ORDER_OF[s]<ORDER_OF[o.status]?' (move back)':'')});})));
+pick.addEventListener('change',function(){if(pick.value)openForm(o,pick.value);else $('form').textContent='';});
+var actions=el('div',{cls:'change'},[el('label',{'for':'statusPick',text:'Change status to'}),pick]);
 var head=el('div',{cls:'card'},[el('h2',{text:'Order #'+o.number}),el('div',{},[pill(o.status),' ',el('span',{cls:'note',text:'Ordered '+when(o.created_at)+(o.paid_at?' · paid '+when(o.paid_at):'')})]),
-o.next_statuses.length?actions:el('p',{cls:'note',text:'Nothing more to do for this order.'}),el('div',{cls:'form',id:'form'})]);
+steps.length?actions:el('p',{cls:'note',text:'Nothing more to do for this order.'}),el('div',{cls:'form',id:'form'})]);
 var history=el('div',{cls:'card'},[el('h3',{text:'History'}),el('ul',{cls:'history'},o.history.map(function(h){
 return el('li',{},[el('strong',{text:STATUS[h.to_status]||h.to_status}),' · '+when(h.at)+(h.by?' · '+h.by:'')+(h.note?' · '+h.note:'')]);}))]);
 var emails=el('div',{cls:'card'},[el('h3',{text:'Emails'}),o.emails.length?el('ul',{cls:'history'},o.emails.map(function(m){

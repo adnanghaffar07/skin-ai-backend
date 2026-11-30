@@ -72,17 +72,28 @@ function build(repo: Partial<Record<keyof OrdersRepository, unknown>> = {}) {
 }
 
 describe('statusChangeProblem', () => {
-  it('follows paid -> ordered -> shipped -> delivered', () => {
-    expect(statusChangeProblem('paid', { to: 'ordered_from_store' })).toBeNull();
+  it('follows paid -> shipped -> delivered (older orders already marked ordered can still ship)', () => {
+    expect(statusChangeProblem('paid', { to: 'shipped', carrier: 'USPS', trackingNumber: '94001' })).toBeNull();
     expect(statusChangeProblem('ordered_from_store', { to: 'shipped', carrier: 'USPS', trackingNumber: '94001' })).toBeNull();
     expect(statusChangeProblem('shipped', { to: 'delivered' })).toBeNull();
   });
 
-  it('refuses skipping steps, going back, and cancelling a paid order', () => {
-    expect(statusChangeProblem('paid', { to: 'shipped', carrier: 'USPS', trackingNumber: '1' })).toMatch(/only become/);
-    expect(statusChangeProblem('shipped', { to: 'paid' })).toMatch(/only become/);
+  it('lets a confirmed order go to any later step, and a step marked by mistake be undone', () => {
+    expect(statusChangeProblem('paid', { to: 'delivered' })).toBeNull();
+    expect(statusChangeProblem('shipped', { to: 'paid' })).toBeNull();
+    expect(statusChangeProblem('delivered', { to: 'paid' })).toBeNull();
+    expect(statusChangeProblem('delivered', { to: 'shipped' }, { carrier: 'USPS', trackingNumber: '9400' })).toBeNull();
+  });
+
+  it('refuses buying-from-store, cancelling a paid order, and anything after a refund', () => {
+    expect(statusChangeProblem('paid', { to: 'ordered_from_store' })).toMatch(/only become/);
     expect(statusChangeProblem('paid', { to: 'cancelled', note: 'x' })).toMatch(/only become/);
     expect(statusChangeProblem('refunded', { to: 'paid' })).toMatch(/no longer change/);
+    expect(statusChangeProblem('pending_payment', { to: 'shipped', carrier: 'USPS', trackingNumber: '1' })).toMatch(/only become/);
+  });
+
+  it('asks for tracking when moving back to shipped only if the order has none', () => {
+    expect(statusChangeProblem('delivered', { to: 'shipped' })).toMatch(/tracking/);
   });
 
   it('needs tracking to ship and a note to refund or cancel', () => {
@@ -117,7 +128,7 @@ describe('AdminOrdersService', () => {
       number: '100001',
       store_cost_total: '28.00',
       items_margin: '2.38',
-      next_statuses: ['ordered_from_store', 'refunded'],
+      next_statuses: ['shipped', 'delivered', 'refunded'],
       items: [{ retailer_url: 'https://www.target.com/p/-/A-1', retailer_item_id: '1', store_unit_amount: '14.00', quantity: 2 }],
     });
     expect(next_before).toBeNull();
@@ -141,33 +152,33 @@ describe('AdminOrdersService', () => {
 
   it('records who moved the order', async () => {
     const { service, repository } = build();
-    await service.changeStatus(admin, 'o1', { status: 'ordered_from_store', note: 'Target order 102-555' });
+    await service.changeStatus(admin, 'o1', { status: 'shipped', carrier: 'USPS', tracking_number: '9400', note: 'Target order 102-555' });
     expect(repository.changeStatus).toHaveBeenCalledWith(
       'o1',
       'paid',
-      expect.objectContaining({ to: 'ordered_from_store', note: 'Target order 102-555' }),
+      expect.objectContaining({ to: 'shipped', carrier: 'USPS', trackingNumber: '9400', note: 'Target order 102-555' }),
       'admin1',
     );
   });
 
   it('refuses a step that is not allowed, and a change someone else just made', async () => {
     const { service, repository } = build();
-    await expect(service.changeStatus(admin, 'o1', { status: 'delivered' })).rejects.toMatchObject({ status: 409 });
+    await expect(service.changeStatus(admin, 'o1', { status: 'cancelled', note: 'x' })).rejects.toMatchObject({ status: 409 });
     expect(repository.changeStatus).not.toHaveBeenCalled();
     const raced = build({ changeStatus: vi.fn().mockResolvedValue(false) });
-    await expect(raced.service.changeStatus(admin, 'o1', { status: 'ordered_from_store' })).rejects.toMatchObject({ status: 409 });
+    await expect(raced.service.changeStatus(admin, 'o1', { status: 'refunded', note: 'Out of stock' })).rejects.toMatchObject({ status: 409 });
   });
 });
 
 describe('AdminOrdersService customer emails', () => {
-  it('emails the customer when an order ships, but not when the team buys it from the store', async () => {
-    const shipped = build({ adminFind: vi.fn().mockResolvedValue(order({ status: 'ordered_from_store' })) });
-    await shipped.service.changeStatus(admin, 'o1', { status: 'shipped', carrier: 'USPS', tracking_number: '9400' });
-    expect(shipped.emails.send).toHaveBeenCalledWith('o1', 'shipped');
+  it('emails the customer when a confirmed order ships, and when an older bought order ships', async () => {
+    const confirmed = build();
+    await confirmed.service.changeStatus(admin, 'o1', { status: 'shipped', carrier: 'USPS', tracking_number: '9400' });
+    expect(confirmed.emails.send).toHaveBeenCalledWith('o1', 'shipped');
 
-    const bought = build();
-    await bought.service.changeStatus(admin, 'o1', { status: 'ordered_from_store' });
-    expect(bought.emails.send).not.toHaveBeenCalled();
+    const older = build({ adminFind: vi.fn().mockResolvedValue(order({ status: 'ordered_from_store' })) });
+    await older.service.changeStatus(admin, 'o1', { status: 'shipped', carrier: 'USPS', tracking_number: '9400' });
+    expect(older.emails.send).toHaveBeenCalledWith('o1', 'shipped');
   });
 
   it('resends only emails for steps the order has reached', async () => {

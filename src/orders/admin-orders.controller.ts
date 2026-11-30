@@ -41,7 +41,7 @@ export class AdminOrdersController {
   @ApiOperation({
     summary: 'Move an order to its next step',
     description:
-      'paid -> ordered_from_store -> shipped (carrier and tracking_number required) -> delivered. Refund a paid order in Stripe first, then mark it refunded (note required). Only an unpaid order can be cancelled. The change and who made it go into the order history.',
+      'paid -> shipped (carrier and tracking_number required) -> delivered. Refund a paid order in Stripe first, then mark it refunded (note required). Only an unpaid order can be cancelled. The change and who made it go into the order history.',
   })
   @ApiOkResponse({ type: AdminOrderDetailDto })
   changeStatus(
