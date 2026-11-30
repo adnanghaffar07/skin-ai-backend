@@ -88,10 +88,9 @@ export function paymentIntentForm(input: PaymentIntentInput): URLSearchParams {
   const form = new URLSearchParams();
   form.set('amount', String(input.amountCents));
   form.set('currency', input.currency.toLowerCase());
-  // Cards, plus Google Pay and Apple Pay where the phone and Stripe account allow them.
-  form.set('automatic_payment_methods[enabled]', 'true');
-  // No methods that send the customer to another app or page; the sheet stays in Clara.
-  form.set('automatic_payment_methods[allow_redirects]', 'never');
+  // Cards only (Google Pay and Apple Pay pay by card, so they still show). Not Link or other methods: Link opens a
+  // browser to sign in, and checkout must stay inside the app.
+  form.set('payment_method_types[0]', 'card');
   form.set('description', `Clara order #${input.orderNumber}`);
   form.set('metadata[order_id]', input.orderId);
   form.set('metadata[order_number]', input.orderNumber);

@@ -101,8 +101,9 @@ describe('paymentIntentForm', () => {
     const form = paymentIntentForm({ orderId: 'o1', orderNumber: '100001', amountCents: 5686, currency: 'USD' });
     expect(form.get('amount')).toBe('5686');
     expect(form.get('currency')).toBe('usd');
-    expect(form.get('automatic_payment_methods[enabled]')).toBe('true');
-    expect(form.get('automatic_payment_methods[allow_redirects]')).toBe('never');
+    // Cards only: Link and other methods could take the buyer to a browser.
+    expect(form.get('payment_method_types[0]')).toBe('card');
+    expect([...form.keys()].some((key) => key.startsWith('automatic_payment_methods'))).toBe(false);
     expect(form.get('metadata[order_id]')).toBe('o1');
     expect(form.get('metadata[flow]')).toBe('payment_sheet');
   });
