@@ -38,6 +38,8 @@ export interface OrderRow extends QueryResultRow {
   delivery_note: string | null;
   payment_session_id: string | null;
   payment_session_url: string | null;
+  /** Set when the order pays in the app (payment sheet) before payment; for Stripe's page, once paid. */
+  payment_intent_id?: string | null;
   carrier: string | null;
   tracking_number: string | null;
   paid_at: Date | null;
@@ -86,7 +88,7 @@ const ORDER_COLUMNS = `
   o.id, o.number::text as number, o.status, o.market_code, o.currency_code,
   o.subtotal_amount::text as subtotal_amount, o.shipping_option, o.shipping_amount::text as shipping_amount,
   o.total_amount::text as total_amount, o.contact_name, o.contact_email, o.contact_phone, o.shipping_address,
-  o.delivery_note, o.payment_session_id, o.payment_session_url, o.carrier, o.tracking_number, o.paid_at, o.ordered_from_store_at,
+  o.delivery_note, o.payment_session_id, o.payment_session_url, o.payment_intent_id, o.carrier, o.tracking_number, o.paid_at, o.ordered_from_store_at,
   o.shipped_at, o.delivered_at, o.cancelled_at, o.refunded_at, o.created_at
 `;
 
@@ -183,6 +185,53 @@ export class OrdersRepository {
     );
   }
 
+  /** Ties an in-app payment (Stripe PaymentIntent) to a waiting order that has no payment page. Once only. */
+  async setPaymentIntent(orderId: string, intentId: string): Promise<boolean> {
+    const rows = await this.database.query(
+      `update public.orders set payment_intent_id = $2
+       where id = $1 and status = 'pending_payment' and payment_session_id is null and payment_intent_id is null
+       returning id`,
+      [orderId, intentId],
+    );
+    return rows.length > 0;
+  }
+
+  /** Marks a waiting in-app-payment order paid; only its own PaymentIntent counts. False when already paid. */
+  async markPaidByIntent(orderId: string, intentId: string): Promise<boolean> {
+    const rows = await this.database.query(
+      `
+      with paid as (
+        update public.orders set status = 'paid', paid_at = now()
+        where id = $1 and status = 'pending_payment' and payment_session_id is null and payment_intent_id = $2
+        returning id
+      )
+      insert into public.order_status_events (order_id, from_status, to_status, note)
+      select id, 'pending_payment', 'paid', 'Paid in the app (Stripe)' from paid
+      returning order_id
+      `,
+      [orderId, intentId],
+    );
+    return rows.length > 0;
+  }
+
+  /** Cancels an in-app-payment order that was never paid (its PaymentIntent was cancelled first). */
+  async markIntentExpired(orderId: string, intentId: string): Promise<boolean> {
+    const rows = await this.database.query(
+      `
+      with expired as (
+        update public.orders set status = 'cancelled', cancelled_at = now()
+        where id = $1 and status = 'pending_payment' and payment_session_id is null and payment_intent_id = $2
+        returning id
+      )
+      insert into public.order_status_events (order_id, from_status, to_status, note)
+      select id, 'pending_payment', 'cancelled', 'Not paid within a day' from expired
+      returning order_id
+      `,
+      [orderId, intentId],
+    );
+    return rows.length > 0;
+  }
+
   /** Marks a waiting order paid. Returns false when it was already paid (Stripe can send an event more than once). */
   async markPaid(orderId: string, sessionId: string, paymentIntentId: string | null): Promise<boolean> {
     const rows = await this.database.query(
@@ -239,7 +288,8 @@ export class OrdersRepository {
   listPendingPayments(limit = 50): Promise<OrderRow[]> {
     return this.database.query<OrderRow>(
       `select ${ORDER_COLUMNS} from public.orders o
-       where o.status = 'pending_payment' and o.payment_session_id is not null and o.created_at > now() - interval '2 days'
+       where o.status = 'pending_payment' and (o.payment_session_id is not null or o.payment_intent_id is not null)
+         and o.created_at > now() - interval '2 days'
        order by o.created_at limit $1`,
       [limit],
     );

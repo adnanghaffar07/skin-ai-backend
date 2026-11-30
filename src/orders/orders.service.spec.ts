@@ -76,6 +76,9 @@ const body = (over: Partial<CreateOrderDto> = {}): CreateOrderDto => ({
 
 type Live = { checkProducts?: ReturnType<typeof vi.fn>; applyCheck?: ReturnType<typeof vi.fn> };
 
+/** Settings the tests switch on and off (Stripe's publishable key turns the in-app payment sheet on). */
+const settings: { publishableKey?: string } = {};
+
 function build(repo: Partial<Record<keyof OrdersRepository, unknown>> = {}, stripe: Partial<StripeClient> | null = {}, live: Live | null = null) {
   const repository = {
     findByIdempotencyKey: vi.fn().mockResolvedValue(null),
@@ -91,7 +94,7 @@ function build(repo: Partial<Record<keyof OrdersRepository, unknown>> = {}, stri
   const client = stripe
     ? { createCheckoutSession: vi.fn().mockResolvedValue({ id: 'cs_1', url: 'https://checkout.stripe.com/c/cs_1' }), ...stripe }
     : null;
-  const config = { get: (key: string) => ({ STRIPE_WEBHOOK_SECRET: SECRET, PUBLIC_BASE_URL: 'https://api.test' })[key] };
+  const config = { get: (key: string) => ({ STRIPE_WEBHOOK_SECRET: SECRET, PUBLIC_BASE_URL: 'https://api.test', STRIPE_PUBLISHABLE_KEY: settings.publishableKey })[key] };
   const emails = { send: vi.fn().mockResolvedValue('sent'), notifyTeam: vi.fn().mockResolvedValue('sent') };
   const service = new OrdersService(
     { getMe: vi.fn().mockResolvedValue({}) } as unknown as UsersService,
@@ -359,5 +362,117 @@ describe('OrdersService payment check (safety net when the webhook does not arri
     const getCheckoutSession = vi.fn(async (id: string) => (id === 'cs_1' ? session() : session({ id: 'cs_2', status: 'expired', payment_status: 'unpaid' })));
     const { service } = build({ listPendingPayments }, { getCheckoutSession });
     expect(await service.syncPendingPayments()).toEqual({ checked: 2, paid: 1, expired: 1 });
+  });
+});
+
+
+describe('in-app payment (Stripe payment sheet)', () => {
+  const intent = (over: Record<string, unknown> = {}) => ({
+    id: 'pi_1',
+    object: 'payment_intent',
+    status: 'requires_payment_method',
+    amount: 5686,
+    amount_received: 0,
+    currency: 'usd',
+    client_secret: 'pi_1_secret_x',
+    metadata: { order_id: 'o1', flow: 'payment_sheet' },
+    ...over,
+  });
+  const withKey = <T>(fn: () => Promise<T>) => async () => {
+    settings.publishableKey = 'pk_test_abc123';
+    try {
+      await fn();
+    } finally {
+      settings.publishableKey = undefined;
+    }
+  };
+
+  it('is offered only when Stripe and its publishable key are both set', withKey(async () => {
+    expect(build().service.paymentsConfig().payment_sheet_enabled).toBe(true);
+    expect(build({}, null).service.paymentsConfig().payment_sheet_enabled).toBe(false);
+    settings.publishableKey = 'not-a-key';
+    expect(build().service.paymentsConfig().payment_sheet_enabled).toBe(false);
+  }));
+
+  it("charges the order's exact total once and hands the app only the client secret", withKey(async () => {
+    const createPaymentIntent = vi.fn().mockResolvedValue(intent());
+    const { service, client, repository } = build({ setPaymentIntent: vi.fn().mockResolvedValue(true) }, { createPaymentIntent });
+    const created = await service.create(user, 'k', body({ payment_flow: 'sheet' }));
+    expect(createPaymentIntent).toHaveBeenCalledWith({ orderId: 'o1', orderNumber: '100001', amountCents: 5686, currency: 'USD' }, 'clara-order-o1-sheet');
+    expect(repository.setPaymentIntent).toHaveBeenCalledWith('o1', 'pi_1');
+    expect(client!.createCheckoutSession).not.toHaveBeenCalled();
+    expect(created).toMatchObject({ checkout_url: null, payment_sheet: { client_secret: 'pi_1_secret_x', publishable_key: 'pk_test_abc123' } });
+  }));
+
+  it("uses Stripe's page when the publishable key is missing", async () => {
+    const createPaymentIntent = vi.fn();
+    const { service, client } = build({}, { createPaymentIntent });
+    const created = await service.create(user, 'k', body({ payment_flow: 'sheet' }));
+    expect(createPaymentIntent).not.toHaveBeenCalled();
+    expect(client!.createCheckoutSession).toHaveBeenCalled();
+    expect(created.payment_sheet).toBeNull();
+  });
+
+  it('reuses the same payment when the buyer comes back to pay, and never adds a payment page to it', withKey(async () => {
+    const getPaymentIntent = vi.fn().mockResolvedValue(intent());
+    const createPaymentIntent = vi.fn();
+    const waiting = order({ payment_intent_id: 'pi_1' });
+    const { service, client } = build({ findByIdempotencyKey: vi.fn().mockResolvedValue(waiting) }, { getPaymentIntent, createPaymentIntent });
+    const again = await service.create(user, 'k', body({ payment_flow: 'page' }));
+    expect(getPaymentIntent).toHaveBeenCalledWith('pi_1');
+    expect(createPaymentIntent).not.toHaveBeenCalled();
+    expect(client!.createCheckoutSession).not.toHaveBeenCalled();
+    expect(again.payment_sheet?.client_secret).toBe('pi_1_secret_x');
+  }));
+
+  it('marks the order paid when the payment succeeded for the exact total, and sends both emails', async () => {
+    const getPaymentIntent = vi.fn().mockResolvedValue(intent({ status: 'succeeded', amount_received: 5686 }));
+    const { service, repository, emails } = build({ markPaidByIntent: vi.fn().mockResolvedValue(true) }, { getPaymentIntent });
+    await expect(service.syncPayment(order({ payment_intent_id: 'pi_1' }))).resolves.toBe('paid');
+    expect(repository.markPaidByIntent).toHaveBeenCalledWith('o1', 'pi_1');
+    expect(emails.send).toHaveBeenCalledWith('o1', 'paid');
+    expect(emails.notifyTeam).toHaveBeenCalledWith('o1');
+  });
+
+  it('does not mark it paid when Stripe took a different amount', async () => {
+    const getPaymentIntent = vi.fn().mockResolvedValue(intent({ status: 'succeeded', amount_received: 100 }));
+    const { service, repository } = build({ markPaidByIntent: vi.fn() }, { getPaymentIntent });
+    await expect(service.syncPayment(order({ payment_intent_id: 'pi_1' }))).resolves.toBeNull();
+    expect(repository.markPaidByIntent).not.toHaveBeenCalled();
+  });
+
+  it('cancels an in-app payment not made within a day, but not one still being processed', async () => {
+    const old = order({ payment_intent_id: 'pi_1', created_at: new Date(Date.now() - 25 * 60 * 60 * 1000) });
+    const cancelPaymentIntent = vi.fn().mockResolvedValue(intent({ status: 'canceled' }));
+    const stale = build({ markIntentExpired: vi.fn().mockResolvedValue(true) }, { getPaymentIntent: vi.fn().mockResolvedValue(intent()), cancelPaymentIntent });
+    await expect(stale.service.syncPayment(old)).resolves.toBe('expired');
+    expect(cancelPaymentIntent).toHaveBeenCalledWith('pi_1');
+    expect(stale.repository.markIntentExpired).toHaveBeenCalledWith('o1', 'pi_1');
+
+    const processing = build({ markIntentExpired: vi.fn() }, { getPaymentIntent: vi.fn().mockResolvedValue(intent({ status: 'processing' })), cancelPaymentIntent: vi.fn() });
+    await expect(processing.service.syncPayment(old)).resolves.toBeNull();
+    expect(processing.repository.markIntentExpired).not.toHaveBeenCalled();
+
+    const fresh = build({ markIntentExpired: vi.fn() }, { getPaymentIntent: vi.fn().mockResolvedValue(intent()), cancelPaymentIntent: vi.fn() });
+    await expect(fresh.service.syncPayment(order({ payment_intent_id: 'pi_1', created_at: new Date() }))).resolves.toBeNull();
+    expect(fresh.repository.markIntentExpired).not.toHaveBeenCalled();
+  });
+
+  it("settles an in-app payment from Stripe's webhook, and leaves Stripe-page payments to their own event", async () => {
+    const signed = (raw: Buffer) => {
+      const t = Math.floor(Date.now() / 1000);
+      return `t=${t},v1=${createHmac('sha256', SECRET).update(`${t}.${raw.toString()}`).digest('hex')}`;
+    };
+    const succeeded = (metadata: Record<string, string>) =>
+      Buffer.from(JSON.stringify({ id: 'evt_1', type: 'payment_intent.succeeded', data: { object: intent({ status: 'succeeded', amount_received: 5686, metadata }) } }));
+    const sheet = build({ markPaidByIntent: vi.fn().mockResolvedValue(true) });
+    const raw = succeeded({ order_id: 'o1', flow: 'payment_sheet' });
+    await sheet.service.handleStripeEvent(raw, signed(raw));
+    expect(sheet.repository.markPaidByIntent).toHaveBeenCalledWith('o1', 'pi_1');
+
+    const page = build({ markPaidByIntent: vi.fn() });
+    const pageRaw = succeeded({ order_id: 'o1' });
+    await page.service.handleStripeEvent(pageRaw, signed(pageRaw));
+    expect(page.repository.markPaidByIntent).not.toHaveBeenCalled();
   });
 });

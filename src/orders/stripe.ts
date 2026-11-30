@@ -63,6 +63,42 @@ export function checkoutSessionForm(input: CheckoutSessionInput): URLSearchParam
   return form;
 }
 
+export interface PaymentIntentInput {
+  orderId: string;
+  orderNumber: string;
+  /** The order total in cents. */
+  amountCents: number;
+  currency: string;
+}
+
+/** A PaymentIntent as Stripe returns it; `status` is e.g. requires_payment_method, processing, succeeded or canceled. */
+export interface StripePaymentIntent {
+  id: string;
+  object: 'payment_intent';
+  status: string;
+  amount: number;
+  amount_received?: number | null;
+  currency: string;
+  client_secret: string | null;
+  metadata?: Record<string, string>;
+}
+
+/** Stripe's form for a PaymentIntent. Pure, so it can be tested. */
+export function paymentIntentForm(input: PaymentIntentInput): URLSearchParams {
+  const form = new URLSearchParams();
+  form.set('amount', String(input.amountCents));
+  form.set('currency', input.currency.toLowerCase());
+  // Cards, plus Google Pay and Apple Pay where the phone and Stripe account allow them.
+  form.set('automatic_payment_methods[enabled]', 'true');
+  // No methods that send the customer to another app or page; the sheet stays in Clara.
+  form.set('automatic_payment_methods[allow_redirects]', 'never');
+  form.set('description', `Clara order #${input.orderNumber}`);
+  form.set('metadata[order_id]', input.orderId);
+  form.set('metadata[order_number]', input.orderNumber);
+  form.set('metadata[flow]', 'payment_sheet');
+  return form;
+}
+
 export class StripeError extends Error {
   constructor(
     message: string,
@@ -95,6 +131,42 @@ export class StripeClient {
       throw new StripeError(body.error?.message ?? `Stripe returned ${response.status}`, response.status);
     }
     return { id: body.id, url: body.url };
+  }
+
+  /**
+   * A PaymentIntent for the in-app payment sheet: the order's exact total, tagged with the order. The app gets only its
+   * client secret, which can pay this one amount and nothing else. The same key returns the same intent.
+   */
+  async createPaymentIntent(input: PaymentIntentInput, idempotencyKey: string): Promise<StripePaymentIntent> {
+    return this.intentCall('/payment_intents', paymentIntentForm(input), idempotencyKey);
+  }
+
+  /** Asks Stripe how a PaymentIntent stands (the safety net for a missing webhook, and to hand the app its secret again). */
+  async getPaymentIntent(id: string): Promise<StripePaymentIntent> {
+    return this.intentCall(`/payment_intents/${encodeURIComponent(id)}`);
+  }
+
+  /** Stops an unpaid PaymentIntent, so an abandoned order can no longer be paid. */
+  async cancelPaymentIntent(id: string): Promise<StripePaymentIntent> {
+    return this.intentCall(`/payment_intents/${encodeURIComponent(id)}/cancel`, new URLSearchParams(), `cancel-${id}`);
+  }
+
+  private async intentCall(path: string, body?: URLSearchParams, idempotencyKey?: string): Promise<StripePaymentIntent> {
+    const response = await this.fetchFn(`${STRIPE_API}${path}`, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        Authorization: `Bearer ${this.secretKey}`,
+        ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
+        ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
+      },
+      ...(body ? { body } : {}),
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = (await response.json().catch(() => ({}))) as StripePaymentIntent & { error?: { message?: string } };
+    if (!response.ok || !result.id || result.object !== 'payment_intent') {
+      throw new StripeError(result.error?.message ?? `Stripe returned ${response.status}`, response.status);
+    }
+    return result;
   }
 
   /** Asks Stripe how a Checkout Session stands: the safety net for when a webhook does not arrive. */

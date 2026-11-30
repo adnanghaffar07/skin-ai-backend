@@ -13,13 +13,14 @@ import {
   CreateOrderDto,
   OrderDto,
   OrderListDto,
+  PaymentFlow,
   PaymentsConfigDto,
   SHIPPING_OPTIONS,
   ShippingOption,
 } from './dto/order.dto.js';
 import { OrderEmailsService } from './order-emails.js';
 import { OrderableProduct, OrderItemRow, OrderRow, OrdersRepository } from './orders.repository.js';
-import { StripeClient, StripeError, StripeEvent, StripeSession, verifyStripeSignature } from './stripe.js';
+import { StripeClient, StripeError, StripeEvent, StripePaymentIntent, StripeSession, verifyStripeSignature } from './stripe.js';
 
 export const STRIPE_CLIENT = Symbol('STRIPE_CLIENT');
 
@@ -32,6 +33,10 @@ const SHIPPING_LABEL: Record<ShippingOption, string> = {
 };
 /** How long Stripe's payment page stays open before an unpaid order is cancelled. */
 const PAYMENT_WINDOW_SECONDS = 60 * 60;
+/** An in-app payment not made within this time is cancelled with Stripe, and the order with it. */
+const IN_APP_PAYMENT_WINDOW_MS = 24 * 60 * 60 * 1000;
+/** PaymentIntent states in which money may still arrive, so the order is not cancelled. */
+const INTENT_STILL_PAYING = ['processing', 'requires_capture'];
 /** At most this many waiting orders are checked with Stripe when someone opens their order list. */
 const SYNC_ON_LIST = 5;
 /** Shopify lets a store price be used for 10 minutes; an older one is checked again before charging. */
@@ -65,8 +70,19 @@ export class OrdersService {
     return {
       checkout_enabled: this.stripe !== null,
       provider: this.stripe ? 'stripe' : null,
+      payment_sheet_enabled: this.paymentSheetEnabled,
       shipping_options: SHIPPING_OPTIONS.map((id) => ({ id, amount: fromCents(SHIPPING_CENTS[id]) })),
     };
+  }
+
+  /** Stripe's publishable key (pk_...), which the app's payment sheet needs. Without it the app uses Stripe's page. */
+  private get publishableKey(): string | null {
+    const key = this.config.get<string>('STRIPE_PUBLISHABLE_KEY')?.trim();
+    return key && /^pk_(test|live)_\w+$/.test(key) ? key : null;
+  }
+
+  private get paymentSheetEnabled(): boolean {
+    return this.stripe !== null && this.publishableKey !== null;
   }
 
   async create(user: AuthenticatedUser, idempotencyKey: string | undefined, body: CreateOrderDto): Promise<CreatedOrderDto> {
@@ -79,7 +95,7 @@ export class OrdersService {
     await this.users.getMe(user);
     const existing = await this.repo.findByIdempotencyKey(user.id, idempotencyKey);
     if (existing) {
-      return this.withCheckout(existing);
+      return this.withCheckout(existing, body.payment_flow);
     }
 
     // The same product twice becomes one line.
@@ -139,7 +155,7 @@ export class OrdersService {
     if (!order) {
       throw new ApiException(409, ErrorCode.CONFLICT, 'Retry the request.');
     }
-    return this.withCheckout(order);
+    return this.withCheckout(order, body.payment_flow);
   }
 
   async list(user: AuthenticatedUser): Promise<OrderListDto> {
@@ -163,7 +179,7 @@ export class OrdersService {
       order = (await this.repo.findForUser(user.id, orderId)) ?? order;
     }
     const [presented] = await this.present([order]);
-    return { ...presented!, checkout_url: order.status === 'pending_payment' ? order.payment_session_url : null };
+    return { ...presented!, checkout_url: order.status === 'pending_payment' ? order.payment_session_url : null, payment_sheet: null };
   }
 
   /**
@@ -190,6 +206,14 @@ export class OrdersService {
       case 'checkout.session.completed':
       case 'checkout.session.async_payment_succeeded': {
         await this.settlePaid(orderId, session, `Stripe ${event.id}`);
+        break;
+      }
+      case 'payment_intent.succeeded': {
+        // Only in-app payments are settled here; Stripe's page reports through checkout.session.completed.
+        const intent = session as unknown as StripePaymentIntent;
+        if (intent.metadata?.flow === 'payment_sheet') {
+          await this.settleIntent(orderId, intent, `Stripe ${event.id}`);
+        }
         break;
       }
       case 'checkout.session.expired':
@@ -321,8 +345,11 @@ export class OrdersService {
     if (!this.canSync(order)) {
       return null;
     }
+    if (!order.payment_session_id) {
+      return this.syncIntent(order);
+    }
     try {
-      const session = await this.stripe!.getCheckoutSession(order.payment_session_id!);
+      const session = await this.stripe!.getCheckoutSession(order.payment_session_id);
       if (session.payment_status === 'paid') {
         return (await this.settlePaid(order.id, session, 'Stripe check')) ? 'paid' : null;
       }
@@ -351,7 +378,33 @@ export class OrdersService {
   }
 
   private canSync(order: OrderRow): boolean {
-    return this.stripe !== null && order.status === 'pending_payment' && !!order.payment_session_id;
+    return this.stripe !== null && order.status === 'pending_payment' && !!(order.payment_session_id || order.payment_intent_id);
+  }
+
+  /**
+   * The same safety net for an in-app payment: paid when Stripe says the PaymentIntent succeeded. One not paid within a
+   * day is cancelled with Stripe first (so it can no longer be paid) and then here.
+   */
+  private async syncIntent(order: OrderRow): Promise<PaymentSync> {
+    try {
+      const intent = await this.stripe!.getPaymentIntent(order.payment_intent_id!);
+      if (intent.status === 'succeeded') {
+        return (await this.settleIntent(order.id, intent, 'Stripe check')) ? 'paid' : null;
+      }
+      const stale = Date.now() - order.created_at.getTime() > IN_APP_PAYMENT_WINDOW_MS;
+      if (stale && !INTENT_STILL_PAYING.includes(intent.status)) {
+        if (intent.status !== 'canceled') {
+          await this.stripe!.cancelPaymentIntent(intent.id);
+        }
+        if (await this.repo.markIntentExpired(order.id, intent.id)) {
+          this.logger.log(`Order ${order.id} cancelled: not paid in the app within a day.`);
+          return 'expired';
+        }
+      }
+    } catch (error) {
+      this.logger.warn(`Stripe check for order ${order.id} failed: ${String(error)}`);
+    }
+    return null;
   }
 
   /**
@@ -362,12 +415,26 @@ export class OrdersService {
     if (session.payment_status !== 'paid') {
       return false;
     }
+    return this.settle(orderId, session.amount_total ?? null, session.currency ?? null, source, () =>
+      this.repo.markPaid(orderId, session.id, session.payment_intent ?? null),
+    );
+  }
+
+  /** The same for an in-app payment: the PaymentIntent must have succeeded and taken exactly the order's total. */
+  private async settleIntent(orderId: string, intent: StripePaymentIntent, source: string): Promise<boolean> {
+    if (intent.status !== 'succeeded') {
+      return false;
+    }
+    return this.settle(orderId, intent.amount_received ?? intent.amount, intent.currency, source, () => this.repo.markPaidByIntent(orderId, intent.id));
+  }
+
+  private async settle(orderId: string, amountCents: number | null, currency: string | null, source: string, mark: () => Promise<boolean>): Promise<boolean> {
     const [order] = await this.repo.findOrderTotal(orderId);
-    if (!order || session.amount_total !== toCents(order.total_amount) || session.currency?.toUpperCase() !== order.currency_code) {
+    if (!order || amountCents !== toCents(order.total_amount) || currency?.toUpperCase() !== order.currency_code) {
       this.logger.error(`${source}: amount or currency does not match order ${orderId}; not marked paid.`);
       return false;
     }
-    const paid = await this.repo.markPaid(orderId, session.id, session.payment_intent ?? null);
+    const paid = await mark();
     this.logger.log(paid ? `Order ${orderId} paid (${source}).` : `Order ${orderId}: payment already recorded.`);
     if (paid) {
       // Awaited so the serverless function does not stop before Resend answers; it never throws.
@@ -378,10 +445,69 @@ export class OrdersService {
     return paid;
   }
 
+  /**
+   * Payment inside the app: a PaymentIntent for the order's exact total, made once per order and reused when the buyer
+   * comes back to pay. The app gets its client secret and Stripe's publishable key for the payment sheet.
+   */
+  private async withPaymentSheet(order: OrderRow): Promise<CreatedOrderDto> {
+    try {
+      let intent: StripePaymentIntent;
+      if (order.payment_intent_id) {
+        intent = await this.stripe!.getPaymentIntent(order.payment_intent_id);
+      } else {
+        intent = await this.stripe!.createPaymentIntent(
+          { orderId: order.id, orderNumber: order.number, amountCents: toCents(order.total_amount), currency: order.currency_code },
+          `clara-order-${order.id}-sheet`,
+        );
+        // Two taps at once make the same intent (same key); if another one was tied first, use that one.
+        if (!(await this.repo.setPaymentIntent(order.id, intent.id))) {
+          const latest = await this.repo.adminFind(order.id);
+          if (latest?.payment_intent_id && latest.payment_intent_id !== intent.id) {
+            intent = await this.stripe!.getPaymentIntent(latest.payment_intent_id);
+          }
+        }
+      }
+      if (intent.status === 'succeeded') {
+        // Already paid (the app missed the result): record it and hand back the paid order.
+        await this.settleIntent(order.id, intent, 'Stripe check');
+        const paid = (await this.repo.adminFind(order.id)) ?? order;
+        const [presented] = await this.present([paid]);
+        return { ...presented!, checkout_url: null, payment_sheet: null };
+      }
+      if (intent.status === 'canceled' || !intent.client_secret) {
+        throw new ApiException(409, ErrorCode.CONFLICT, 'This order can no longer be paid. Please place the order again.');
+      }
+      const [presented] = await this.present([order]);
+      return { ...presented!, checkout_url: null, payment_sheet: { client_secret: intent.client_secret, publishable_key: this.publishableKey! } };
+    } catch (error) {
+      if (error instanceof ApiException) {
+        throw error;
+      }
+      this.logger.error(`Stripe payment for order ${order.id} failed: ${String(error)}`);
+      throw new ApiException(
+        HttpStatus.BAD_GATEWAY,
+        ErrorCode.PAYMENT_PROVIDER_ERROR,
+        error instanceof StripeError && error.status < 500
+          ? 'The payment could not be started. Please try again.'
+          : 'The payment service is not responding. Please try again in a moment.',
+      );
+    }
+  }
+
   /** Opens (or reopens) Stripe's payment page for an order that is still waiting for payment. */
-  private async withCheckout(order: OrderRow): Promise<CreatedOrderDto> {
+  private async withCheckout(order: OrderRow, flow: PaymentFlow = 'page'): Promise<CreatedOrderDto> {
+    // In the app when asked for and possible; an order that already has Stripe's page keeps it (one way to pay per order).
+    if (
+      (flow === 'sheet' || order.payment_intent_id) &&
+      this.paymentSheetEnabled &&
+      order.status === 'pending_payment' &&
+      !order.payment_session_id
+    ) {
+      return this.withPaymentSheet(order);
+    }
     let url = order.status === 'pending_payment' ? order.payment_session_url : null;
-    if (order.status === 'pending_payment' && !order.payment_session_id && this.stripe) {
+    // Never a payment page for an order that already has an in-app payment: one way to pay per order.
+    if (order.status === 'pending_payment' && !order.payment_session_id && !order.payment_intent_id && this.stripe) {
       const [presented] = await this.present([order]);
       const base = this.config.get<string>('PUBLIC_BASE_URL');
       const back = (result: string) => `${base}/api/v1/payments/return?result=${result}&order=${order.id}`;
@@ -420,7 +546,7 @@ export class OrdersService {
       }
     }
     const [presented] = await this.present([order]);
-    return { ...presented!, checkout_url: url };
+    return { ...presented!, checkout_url: url, payment_sheet: null };
   }
 
   private async present(orders: OrderRow[]): Promise<Plain<OrderDto>[]> {

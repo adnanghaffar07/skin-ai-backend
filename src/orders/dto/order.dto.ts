@@ -18,6 +18,8 @@ import {
 } from 'class-validator';
 
 export const SHIPPING_OPTIONS = ['standard', 'express', 'next_day'] as const;
+export const PAYMENT_FLOWS = ['sheet', 'page'] as const;
+export type PaymentFlow = (typeof PAYMENT_FLOWS)[number];
 export type ShippingOption = (typeof SHIPPING_OPTIONS)[number];
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
@@ -83,6 +85,16 @@ export class CreateOrderDto {
   @IsString()
   @MaxLength(500)
   delivery_note?: string;
+
+  @ApiProperty({
+    required: false,
+    enum: PAYMENT_FLOWS,
+    default: 'page',
+    description: "sheet = pay inside the app with Stripe's payment sheet (the answer carries payment_sheet); page = Stripe's payment page in the browser.",
+  })
+  @IsOptional()
+  @IsIn(PAYMENT_FLOWS)
+  payment_flow?: PaymentFlow;
 }
 
 export class OrderItemDto {
@@ -130,6 +142,15 @@ export class CreatedOrderDto extends OrderDto {
     description: "Stripe's payment page. Open it in the browser; null once the order is no longer waiting for payment.",
   })
   checkout_url!: string | null;
+
+  @ApiProperty({
+    type: Object,
+    nullable: true,
+    description:
+      "For payment_flow sheet: what Stripe's payment sheet needs. client_secret can pay this order's total once and nothing else. Null when the order is not waiting for an in-app payment.",
+    example: { client_secret: 'pi_123_secret_456', publishable_key: 'pk_test_123' },
+  })
+  payment_sheet!: { client_secret: string; publishable_key: string } | null;
 }
 
 export class OrderListDto {
@@ -140,6 +161,8 @@ export class PaymentsConfigDto {
   @ApiProperty({ description: 'False while checkout is switched off (no payment provider configured).' })
   checkout_enabled!: boolean;
   @ApiProperty({ type: String, nullable: true, enum: ['stripe', null] }) provider!: string | null;
+  @ApiProperty({ description: "True when the app can take payment inside the app with Stripe's payment sheet." })
+  payment_sheet_enabled!: boolean;
   @ApiProperty({
     description: 'Delivery options and their prices.',
     example: [{ id: 'standard', amount: '0.00' }, { id: 'express', amount: '6.00' }, { id: 'next_day', amount: '10.00' }],

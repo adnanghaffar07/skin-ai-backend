@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { checkoutSessionForm, StripeClient, StripeError, verifyStripeSignature } from './stripe.js';
+import { checkoutSessionForm, StripeClient, StripeError, verifyStripeSignature, paymentIntentForm } from './stripe.js';
 
 const input = {
   orderId: 'o1',
@@ -93,5 +93,17 @@ describe('StripeClient.getCheckoutSession', () => {
   it('throws when Stripe refuses', async () => {
     const fetchFn = vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { message: 'No such session' } }), { status: 404 }));
     await expect(new StripeClient('sk_test_x', fetchFn as unknown as typeof fetch).getCheckoutSession('cs_x')).rejects.toMatchObject({ status: 404 });
+  });
+});
+
+describe('paymentIntentForm', () => {
+  it("asks for the order's exact total, keeps payment inside the app, and tags the order", () => {
+    const form = paymentIntentForm({ orderId: 'o1', orderNumber: '100001', amountCents: 5686, currency: 'USD' });
+    expect(form.get('amount')).toBe('5686');
+    expect(form.get('currency')).toBe('usd');
+    expect(form.get('automatic_payment_methods[enabled]')).toBe('true');
+    expect(form.get('automatic_payment_methods[allow_redirects]')).toBe('never');
+    expect(form.get('metadata[order_id]')).toBe('o1');
+    expect(form.get('metadata[flow]')).toBe('payment_sheet');
   });
 });
