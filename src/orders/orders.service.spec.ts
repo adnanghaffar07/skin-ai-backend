@@ -92,7 +92,7 @@ function build(repo: Partial<Record<keyof OrdersRepository, unknown>> = {}, stri
     ? { createCheckoutSession: vi.fn().mockResolvedValue({ id: 'cs_1', url: 'https://checkout.stripe.com/c/cs_1' }), ...stripe }
     : null;
   const config = { get: (key: string) => ({ STRIPE_WEBHOOK_SECRET: SECRET, PUBLIC_BASE_URL: 'https://api.test' })[key] };
-  const emails = { send: vi.fn().mockResolvedValue('sent') };
+  const emails = { send: vi.fn().mockResolvedValue('sent'), notifyTeam: vi.fn().mockResolvedValue('sent') };
   const service = new OrdersService(
     { getMe: vi.fn().mockResolvedValue({}) } as unknown as UsersService,
     repository as unknown as OrdersRepository,
@@ -259,6 +259,7 @@ describe('OrdersService.handleStripeEvent', () => {
     await service.handleStripeEvent(raw, signed(raw));
     expect(repository.markPaid).toHaveBeenCalledWith('o1', 'cs_1', 'pi_1');
     expect(emails.send).toHaveBeenCalledWith('o1', 'paid');
+    expect(emails.notifyTeam).toHaveBeenCalledWith('o1');
   });
 
   it('does not mark the order paid when the amount differs', async () => {
@@ -304,6 +305,7 @@ describe('OrdersService payment check (safety net when the webhook does not arri
     expect(getCheckoutSession).toHaveBeenCalledWith('cs_1');
     expect(repository.markPaid).toHaveBeenCalledWith('o1', 'cs_1', 'pi_1');
     expect(emails.send).toHaveBeenCalledWith('o1', 'paid');
+    expect(emails.notifyTeam).toHaveBeenCalledWith('o1');
     expect(result).toMatchObject({ status: 'paid', checkout_url: null });
   });
 

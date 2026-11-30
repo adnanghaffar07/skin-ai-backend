@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { DatabaseService } from '../database/database.service.js';
 import { EmailError, EmailService } from '../email/email.service.js';
-import { EMAIL_COLORS, escapeHtml, RenderedEmail, renderEmail } from '../email/layout.js';
+import { EMAIL_COLORS, escapeHtml, RenderedEmail, renderEmail, safeUrl } from '../email/layout.js';
 import type { AdminItemRow, OrderRow } from './orders.repository.js';
 import { OrdersRepository } from './orders.repository.js';
 
@@ -120,6 +121,74 @@ export function orderEmail(kind: OrderEmailKind, order: OrderRow, items: AdminIt
   }
 }
 
+/** The kind stored in order_emails for the team's "new paid order" email (one row per order, so it goes out once). */
+export const TEAM_PAID_KIND = 'team_paid';
+const TEAM_EMAIL = /^[^\s@<>,]+@[^\s@<>,]+\.[^\s@<>,]+$/;
+
+/**
+ * The team's email when an order is paid: what to buy, where, and where to send it. Unlike the customer's emails it
+ * shows the store link, the store's item number and the store's price, so the order can be placed straight away.
+ */
+export function teamOrderEmail(order: OrderRow, items: AdminItemRow[]): RenderedEmail {
+  const number = `#${order.number}`;
+  const amount = money(order.total_amount, order.currency_code);
+  const cell = `padding:10px 0;font-size:14px;line-height:20px;color:${EMAIL_COLORS.text};border-bottom:1px solid ${EMAIL_COLORS.line};vertical-align:top`;
+  const muted = `font-size:12px;line-height:18px;color:${EMAIL_COLORS.muted}`;
+  const link = (url: string | null) =>
+    url && safeUrl(url) !== '#' ? `<br><a href="${escapeHtml(url)}" style="font-size:13px;color:${EMAIL_COLORS.brand}">Open in store</a>` : '';
+  const rows = items
+    .map((item) => {
+      const store = [item.retailer_name, item.retailer_external_id ? `item ${item.retailer_external_id}` : null].filter(Boolean).join(' · ');
+      const storePrice = item.store_unit_amount ? `store price ${money(item.store_unit_amount, order.currency_code)} each` : 'store price unknown';
+      return (
+        `<tr><td style="${cell}"><strong>${escapeHtml(item.brand_name)} ${escapeHtml(item.product_name)}</strong> &times; ${item.quantity}` +
+        `<br><span style="${muted}">${escapeHtml(store || 'Store not recorded')} · ${escapeHtml(storePrice)}</span>${link(item.retailer_url)}</td>` +
+        `<td align="right" style="${cell};white-space:nowrap">${escapeHtml(money(item.line_amount, order.currency_code))}</td></tr>`
+      );
+    })
+    .join('');
+  const line = (label: string, value: string) =>
+    `<tr><td style="padding:4px 12px 4px 0;${muted};white-space:nowrap;vertical-align:top">${escapeHtml(label)}</td>` +
+    `<td style="padding:4px 0;font-size:14px;line-height:20px;color:${EMAIL_COLORS.text}">${escapeHtml(value)}</td></tr>`;
+  const delivery = SHIPPING_LABEL[order.shipping_option] ?? order.shipping_option;
+  const customer: [string, string][] = [
+    ['Name', order.contact_name],
+    ['Email', order.contact_email],
+    ['Phone', order.contact_phone],
+    ['Ship to', order.shipping_address],
+    ['Delivery', `${delivery} (${Number(order.shipping_amount) === 0 ? 'free' : money(order.shipping_amount, order.currency_code)})`],
+    ...(order.delivery_note?.trim() ? ([['Note', order.delivery_note.trim()]] as [string, string][]) : []),
+  ];
+  const html =
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 6px">${rows}` +
+    `<tr><td style="padding:8px 0 0;font-size:14px;font-weight:600;color:${EMAIL_COLORS.text}">Paid by the customer</td>` +
+    `<td align="right" style="padding:8px 0 0;font-size:14px;font-weight:600;color:${EMAIL_COLORS.text}">${escapeHtml(amount)}</td></tr></table>` +
+    `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0 0">${customer.map(([label, value]) => line(label, value)).join('')}</table>`;
+  const text = [
+    ...items.map((item) => {
+      const store = [item.retailer_name, item.retailer_external_id ? `item ${item.retailer_external_id}` : null].filter(Boolean).join(', ');
+      return [
+        `${item.brand_name} ${item.product_name} x ${item.quantity}  ${money(item.line_amount, order.currency_code)}`,
+        `  ${store || 'Store not recorded'}; store price ${item.store_unit_amount ? money(item.store_unit_amount, order.currency_code) : 'unknown'} each`,
+        ...(item.retailer_url ? [`  ${item.retailer_url}`] : []),
+      ].join('\n');
+    }),
+    `Paid by the customer: ${amount}`,
+    '',
+    ...customer.map(([label, value]) => `${label}: ${value}`),
+  ].join('\n');
+  return renderEmail({
+    subject: `New paid order ${number} - ${amount}`,
+    preheader: `${order.contact_name} paid ${amount}. Buy the items from the store and ship them.`,
+    heading: `New order ${number}`,
+    paragraphs: [
+      `${order.contact_name} paid ${amount} for order ${number}. Buy these items from the store and have them shipped to the address below.`,
+    ],
+    block: { html, text },
+    footnote: 'Sent to the Clara team for every paid order. It has the customer\u2019s private details, so please do not forward it.',
+  });
+}
+
 export interface OrderEmailRow {
   kind: string;
   status: string;
@@ -138,7 +207,71 @@ export class OrderEmailsService {
     private readonly database: DatabaseService,
     private readonly orders: OrdersRepository,
     private readonly email: EmailService,
+    private readonly config: ConfigService,
   ) {}
+
+  /** Where the team's order emails go: ORDER_ALERT_EMAIL, one address or several separated by commas. */
+  private get teamRecipients(): string[] {
+    return (this.config.get<string>('ORDER_ALERT_EMAIL') ?? '')
+      .split(',')
+      .map((value) => value.trim())
+      .filter((value) => TEAM_EMAIL.test(value));
+  }
+
+  /**
+   * Tells the team that an order was paid, so they buy the items from the store and ship them. Once per order (a repeat
+   * from Stripe or the payment check does not send it again). Nothing is sent without ORDER_ALERT_EMAIL. Never throws.
+   */
+  async notifyTeam(orderId: string): Promise<string | null> {
+    const recipients = this.teamRecipients;
+    if (recipients.length === 0) {
+      return null;
+    }
+    try {
+      const order = await this.orders.adminFind(orderId);
+      if (!order) {
+        return null;
+      }
+      const claimed = await this.database.query<{ attempts: number }>(
+        `
+        insert into public.order_emails (order_id, kind, recipient) values ($1, $2, $3)
+        on conflict (order_id, kind) do update
+          set status = 'sending', attempts = public.order_emails.attempts + 1, recipient = excluded.recipient,
+              error = null, updated_at = now()
+          where public.order_emails.status = 'failed'
+        returning attempts
+        `,
+        [orderId, TEAM_PAID_KIND, recipients.join(', ').slice(0, 320)],
+      );
+      if (claimed.length === 0) {
+        return 'already_sent';
+      }
+      if (!this.email.enabled) {
+        await this.finish(orderId, TEAM_PAID_KIND, 'skipped', null, 'Email sending is turned off (EMAIL_MODE=off).');
+        return 'skipped';
+      }
+      const message = teamOrderEmail(order, await this.orders.adminItems([orderId]));
+      const ids: string[] = [];
+      for (const [index, to] of recipients.entries()) {
+        const id = await this.email.send({
+          to,
+          ...message,
+          idempotencyKey: `order-${orderId}-${TEAM_PAID_KIND}-${claimed[0]!.attempts}-${index}`,
+          tags: { kind: 'order_team_paid' },
+        });
+        if (id) {
+          ids.push(id);
+        }
+      }
+      await this.finish(orderId, TEAM_PAID_KIND, 'sent', ids.join(',').slice(0, 128) || null, null);
+      return 'sent';
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : 'unknown error';
+      this.logger.error(`Order ${orderId} team email failed: ${reason}`);
+      await this.finish(orderId, TEAM_PAID_KIND, 'failed', null, reason).catch(() => {});
+      return 'failed';
+    }
+  }
 
   /**
    * Sends one kind of email for an order, once. `again` sends it even if it went out before (the team's resend button).

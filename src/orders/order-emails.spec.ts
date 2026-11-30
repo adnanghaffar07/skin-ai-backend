@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { DatabaseService } from '../database/database.service.js';
 import { EmailError, type EmailService } from '../email/email.service.js';
-import { OrderEmailsService, orderEmail, trackingUrl } from './order-emails.js';
+import type { ConfigService } from '@nestjs/config';
+import { OrderEmailsService, orderEmail, teamOrderEmail, trackingUrl } from './order-emails.js';
 import type { AdminItemRow, OrderRow, OrdersRepository } from './orders.repository.js';
 
 const order = (over: Partial<OrderRow> = {}): OrderRow => ({
@@ -77,7 +78,7 @@ describe('order email content', () => {
   });
 });
 
-function build({ claimed = [{ attempts: 1 }], enabled = true, send = vi.fn().mockResolvedValue('msg_1') } = {}) {
+function build({ claimed = [{ attempts: 1 }], enabled = true, send = vi.fn().mockResolvedValue('msg_1'), team = '' } = {}) {
   const query = vi.fn().mockImplementation((sql: string) => Promise.resolve(sql.includes('insert into public.order_emails') ? claimed : []));
   const repo = { adminFind: vi.fn().mockResolvedValue(order()), adminItems: vi.fn().mockResolvedValue(items) };
   const email = { enabled, send };
@@ -85,10 +86,63 @@ function build({ claimed = [{ attempts: 1 }], enabled = true, send = vi.fn().moc
     { query } as unknown as DatabaseService,
     repo as unknown as OrdersRepository,
     email as unknown as EmailService,
+    { get: vi.fn().mockReturnValue(team) } as unknown as ConfigService,
   );
   const finalStatus = () => query.mock.calls.filter(([sql]) => String(sql).startsWith('update'))[0]?.[1][2];
   return { service, query, send, finalStatus };
 }
+
+describe('team email for a paid order', () => {
+  it('lists what to buy with the store link, item number and store price, and where to ship it', () => {
+    const email = teamOrderEmail(order({ delivery_note: 'Leave at the door' }), items);
+    expect(email.subject).toBe('New paid order #100001 - $36.38');
+    expect(email.text).toContain('CeraVe Hydrating Cleanser x 2  $30.38');
+    expect(email.text).toContain('Target, item 1; store price $14.00 each');
+    expect(email.text).toContain('https://www.target.com/p/-/A-1');
+    expect(email.text).toContain('Phone: +1 555 010 0100');
+    expect(email.text).toContain('Ship to: 1 Main St, Springfield, IL 62701');
+    expect(email.text).toContain('Delivery: Express delivery ($6.00)');
+    expect(email.text).toContain('Note: Leave at the door');
+    expect(email.html).toContain('href="https://www.target.com/p/-/A-1"');
+    expect(email.html).toContain('Jane &lt;Doe&gt;');
+    expect(email.html).not.toContain('Jane <Doe>');
+  });
+
+  it('leaves out a store link that is not https', () => {
+    const email = teamOrderEmail(order(), [{ ...items[0]!, retailer_url: 'javascript:alert(1)' }]);
+    expect(email.html).not.toContain('javascript:');
+  });
+});
+
+describe('OrderEmailsService.notifyTeam', () => {
+  it('sends nothing without ORDER_ALERT_EMAIL', async () => {
+    const { service, send, query } = build();
+    await expect(service.notifyTeam('o1')).resolves.toBeNull();
+    expect(send).not.toHaveBeenCalled();
+    expect(query).not.toHaveBeenCalled();
+  });
+
+  it('emails every team address once, and records it', async () => {
+    const { service, send, finalStatus } = build({ team: 'owner@clara.test, ops@clara.test, not-an-email' });
+    await expect(service.notifyTeam('o1')).resolves.toBe('sent');
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'owner@clara.test', subject: 'New paid order #100001 - $36.38', idempotencyKey: 'order-o1-team_paid-1-0' }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'ops@clara.test', idempotencyKey: 'order-o1-team_paid-1-1' }));
+    expect(finalStatus()).toBe('sent');
+  });
+
+  it('does not email the team twice for the same order', async () => {
+    const { service, send } = build({ team: 'owner@clara.test', claimed: [] });
+    await expect(service.notifyTeam('o1')).resolves.toBe('already_sent');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('records a failure instead of throwing', async () => {
+    const { service, finalStatus } = build({ team: 'owner@clara.test', send: vi.fn().mockRejectedValue(new EmailError('Resend 500', 500)) });
+    await expect(service.notifyTeam('o1')).resolves.toBe('failed');
+    expect(finalStatus()).toBe('failed');
+  });
+});
 
 describe('OrderEmailsService', () => {
   it('sends once, with a key per attempt, and records it as sent', async () => {

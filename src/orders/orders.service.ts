@@ -372,6 +372,8 @@ export class OrdersService {
     if (paid) {
       // Awaited so the serverless function does not stop before Resend answers; it never throws.
       await this.orderEmails.send(orderId, 'paid');
+      // And the team: the order has to be bought from the store and shipped.
+      await this.orderEmails.notifyTeam(orderId);
     }
     return paid;
   }
