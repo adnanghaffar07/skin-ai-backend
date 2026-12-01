@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assertCanCreateScan,
   cleanQuality,
+  isScanAgeRestricted,
   isUnder18,
   assertImageMatches,
   assertUploadAllowed,
@@ -128,5 +129,21 @@ describe('isUnder18', () => {
     expect(
       codeOf(() => assertCanCreateScan({ ...ok, birthDate: '2015-01-01', today })),
     ).toBe('AGE_RESTRICTED');
+  });
+});
+
+describe('isScanAgeRestricted', () => {
+  const today = new Date('2026-12-01T12:00:00Z');
+  it('lets a date of birth decide when there is one (questionnaire said under 18, date says adult)', () => {
+    expect(isScanAgeRestricted('under_18', '1990-04-02', today)).toBe(false);
+    expect(codeOf(() => assertCanCreateScan({ ...ok, ageRange: 'under_18', birthDate: '1990-04-02', today }))).toBeUndefined();
+  });
+  it('blocks a date of birth under 18 whatever the questionnaire said', () => {
+    expect(isScanAgeRestricted('age_25_34', '2010-01-01', today)).toBe(true);
+  });
+  it('uses the questionnaire band when there is no usable date of birth', () => {
+    expect(isScanAgeRestricted('under_18', null, today)).toBe(true);
+    expect(isScanAgeRestricted('under_18', 'not-a-date', today)).toBe(true);
+    expect(isScanAgeRestricted('age_18_24', undefined, today)).toBe(false);
   });
 });

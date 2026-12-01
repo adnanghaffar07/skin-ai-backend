@@ -66,9 +66,18 @@ export interface ScanEligibilityInput {
   faceScanOptIn: string | null;
 }
 
+/**
+ * Under 18 for face scans. A date of birth on the profile is exact, so when there is one it decides; the questionnaire's
+ * age band (a rough range picked once) only counts when no date was given. Otherwise someone who picked "Under 18" in
+ * the questionnaire stayed blocked after entering an adult date of birth (QA). The app applies the same rule.
+ */
+export function isScanAgeRestricted(ageRange: string | null, birthDate?: string | null, today?: Date): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(birthDate ?? '') ? isUnder18(birthDate, today) : ageRange === 'under_18';
+}
+
 /** Create-scan gate: age first, then consent, then the onboarding choice. */
 export function assertCanCreateScan(input: ScanEligibilityInput): void {
-  if (input.ageRange === 'under_18' || isUnder18(input.birthDate, input.today)) {
+  if (isScanAgeRestricted(input.ageRange, input.birthDate, input.today)) {
     throw new ApiException(
       403,
       ErrorCode.AGE_RESTRICTED,
