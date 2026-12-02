@@ -239,12 +239,14 @@ export class ConsultationNotesService {
     if (!current) {
       return;
     }
+    // The note goes first. Its photos are then cleaned up on a best-effort basis: a storage hiccup used to stop the
+    // whole delete, so the note stayed in the list (QA: "Delete button is not working in Consultation History").
+    await this.database.query('delete from public.consultation_notes where id = $2 and user_id = $1', [user.id, id]);
     for (const key of [current.photo_object_key, current.doctor_photo_object_key]) {
       if (key) {
-        await this.media.delete(key);
+        await this.media.delete(key).catch(() => undefined);
       }
     }
-    await this.database.query('delete from public.consultation_notes where id = $2 and user_id = $1', [user.id, id]);
   }
 }
 

@@ -33,6 +33,15 @@ describe('consultation notes', () => {
     const insert = database.query.mock.calls.find(call => String(call[0]).startsWith('insert'));
     expect(insert?.[1]?.slice(0, 4)).toEqual([user.id, null, 'Dr. A', '2026-10-16']);
   });
+  it('deletes a note with photos even when removing a photo from storage fails (QA: delete did nothing)', async () => {
+    const withPhotos = { ...note, photo_object_key: `users/${user.id}/consultation-1.jpg`, doctor_photo_object_key: `users/${user.id}/consultation-2.jpg` };
+    const database = { query: vi.fn(async (sql: string) => (sql.startsWith('select n.id') ? [withPhotos] : [])) };
+    const media = { head: vi.fn(), delete: vi.fn().mockRejectedValue(new Error('storage down')), createSignedDownload: vi.fn() };
+    const service = new ConsultationNotesService({ getMe: vi.fn() } as unknown as UsersService, database as unknown as DatabaseService, media as unknown as MediaStorage);
+    await expect(service.remove(user, 'n1')).resolves.toBeUndefined();
+    expect(database.query.mock.calls.some(call => String(call[0]).startsWith('delete from public.consultation_notes'))).toBe(true);
+    expect(media.delete).toHaveBeenCalledTimes(2);
+  });
   it('refuses a photo from another account or one not uploaded', async () => {
     await expect(setup().service.create(user, { doctor_name: 'A', visited_on: '2026-10-16', photo_object_key: 'users/00000000-0000-0000-0000-000000000000/consultation-1.jpg' })).rejects.toMatchObject({ status: 400 });
     await expect(setup(null).service.create(user, { doctor_name: 'A', visited_on: '2026-10-16', photo_object_key: `users/${user.id}/consultation-1.jpg` })).rejects.toMatchObject({ status: 409 });
