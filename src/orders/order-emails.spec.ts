@@ -13,8 +13,8 @@ const order = (over: Partial<OrderRow> = {}): OrderRow => ({
   currency_code: 'USD',
   subtotal_amount: '30.38',
   shipping_option: 'express',
-  shipping_amount: '6.00',
-  total_amount: '36.38',
+  shipping_amount: '12.95',
+  total_amount: '43.33',
   contact_name: 'Jane <Doe>',
   contact_email: 'jane@example.com',
   contact_phone: '+1 555 010 0100',
@@ -57,8 +57,8 @@ describe('order email content', () => {
     const email = orderEmail('paid', order(), items);
     expect(email.subject).toBe('Your Clara order #100001 is confirmed');
     expect(email.text).toContain('CeraVe Hydrating Cleanser x 2  $30.38');
-    expect(email.text).toContain('Express delivery (1-2 business days): $6.00');
-    expect(email.text).toContain('Total: $36.38');
+    expect(email.text).toContain('Express delivery (2-3 business days): $12.95');
+    expect(email.text).toContain('Total: $43.33');
     expect(email.html).toContain('Jane &lt;Doe&gt;');
     expect(email.html).not.toContain('Jane <Doe>');
     // The store's price and link are for the team only.
@@ -75,7 +75,7 @@ describe('order email content', () => {
   });
 
   it('states the refunded amount', () => {
-    expect(orderEmail('refunded', order(), items).text).toContain('We refunded $36.38 for order #100001');
+    expect(orderEmail('refunded', order(), items).text).toContain('We refunded $43.33 for order #100001');
   });
 });
 
@@ -96,13 +96,13 @@ function build({ claimed = [{ attempts: 1 }], enabled = true, send = vi.fn().moc
 describe('team email for a paid order', () => {
   it('lists what to buy with the store link, item number and store price, and where to ship it', () => {
     const email = teamOrderEmail(order({ delivery_note: 'Leave at the door' }), items);
-    expect(email.subject).toBe('New paid order #100001 - $36.38');
+    expect(email.subject).toBe('New paid order #100001 - $43.33');
     expect(email.text).toContain('CeraVe Hydrating Cleanser x 2  $30.38');
     expect(email.text).toContain('Target, item 1; store price $14.00 each');
     expect(email.text).toContain('https://www.target.com/p/-/A-1');
     expect(email.text).toContain('Phone: +1 555 010 0100');
     expect(email.text).toContain('Ship to: 1 Main St, Springfield, IL 62701, United States');
-    expect(email.text).toContain('Delivery: Express delivery (1-2 business days) ($6.00)');
+    expect(email.text).toContain('Delivery: Express delivery (2-3 business days) ($12.95)');
     expect(email.text).toContain('Note: Leave at the door');
     expect(email.html).toContain('href="https://www.target.com/p/-/A-1"');
     expect(email.html).toContain('Jane &lt;Doe&gt;');
@@ -127,7 +127,7 @@ describe('OrderEmailsService.notifyTeam', () => {
     const { service, send, finalStatus } = build({ team: 'owner@clara.test, ops@clara.test, not-an-email' });
     await expect(service.notifyTeam('o1')).resolves.toBe('sent');
     expect(send).toHaveBeenCalledTimes(2);
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'owner@clara.test', subject: 'New paid order #100001 - $36.38', idempotencyKey: 'order-o1-team_paid-1-0' }));
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'owner@clara.test', subject: 'New paid order #100001 - $43.33', idempotencyKey: 'order-o1-team_paid-1-0' }));
     expect(send).toHaveBeenCalledWith(expect.objectContaining({ to: 'ops@clara.test', idempotencyKey: 'order-o1-team_paid-1-1' }));
     expect(finalStatus()).toBe('sent');
   });

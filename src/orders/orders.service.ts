@@ -69,8 +69,8 @@ export class OrdersService {
         region: DELIVERY[id].region,
         title: DELIVERY[id].title,
         eta: DELIVERY[id].eta,
-        amount: fromCents(deliveryCents(id, 1)),
-        per_item: DELIVERY[id].perItemCents.map((cents) => fromCents(cents)),
+        amount: fromCents(DELIVERY[id].feeCents),
+        free_over: DELIVERY[id].freeOverCents === null ? null : fromCents(DELIVERY[id].freeOverCents!),
       })),
     };
   }
@@ -140,8 +140,7 @@ export class OrdersService {
       return { product, quantity, unitCents: unit, lineCents: unit * quantity };
     });
     const subtotalCents = items.reduce((sum, item) => sum + item.lineCents, 0);
-    const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
-    const shippingCents = deliveryCents(body.shipping_option, itemCount);
+    const shippingCents = deliveryCents(body.shipping_option, subtotalCents);
     const saved = await this.repo.create({
       userId: user.id,
       idempotencyKey,

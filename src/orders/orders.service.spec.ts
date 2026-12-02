@@ -124,12 +124,12 @@ describe('OrdersService.create', () => {
     const { service, repository, client } = build();
     const created = await service.create(user, 'k', body());
     const saved = (repository.create as ReturnType<typeof vi.fn>).mock.calls[0]![0];
-    // a: 2 x 19.52 = 39.04, b: 11.82 -> 50.86, express (USA) 6.00 -> 56.86
+    // a: 2 x 19.52 = 39.04, b: 11.82 -> 50.86, express (USA) 12.95 -> 63.81
     expect(saved.items.map((i: { product: { id: string }; quantity: number; line: string }) => [i.product.id, i.quantity, i.line])).toEqual([
       ['a', 2, '39.04'],
       ['b', 1, '11.82'],
     ]);
-    expect(saved).toMatchObject({ subtotal: '50.86', shipping: '6.00', total: '56.86', currency: 'USD', shippingCountry: 'US' });
+    expect(saved).toMatchObject({ subtotal: '50.86', shipping: '12.95', total: '63.81', currency: 'USD', shippingCountry: 'US' });
     expect(saved.items[0].product.retailer_url).toBe('https://target.com/a');
     expect(client!.createCheckoutSession).toHaveBeenCalledWith(
       expect.objectContaining({ orderId: 'o1', shippingCents: 600, successUrl: 'https://api.test/api/v1/payments/return?result=success&order=o1' }),
@@ -139,12 +139,19 @@ describe('OrdersService.create', () => {
     expect(created.checkout_url).toBe('https://checkout.stripe.com/c/cs_1');
   });
 
-  it('prices international delivery by item count and keeps the delivery country', async () => {
+  it('prices international delivery by the order total and keeps the delivery country', async () => {
     const { service, repository } = build();
     await service.create(user, 'k-intl', body({ shipping_option: 'intl_standard', shipping_country: 'PK' }));
     const saved = (repository.create as ReturnType<typeof vi.fn>).mock.calls[0]![0];
-    // 3 items: $5 + $3 + free
-    expect(saved).toMatchObject({ shippingOption: 'intl_standard', shipping: '8.00', total: '58.86', shippingCountry: 'PK' });
+    // $50.86 of items is under the $75 needed for free international standard delivery: $9.99
+    expect(saved).toMatchObject({ shippingOption: 'intl_standard', shipping: '9.99', total: '60.85', shippingCountry: 'PK' });
+  });
+
+  it('makes USA/Canada standard delivery free from $50 of items', async () => {
+    const { service, repository } = build();
+    await service.create(user, 'k-free', body({ shipping_option: 'standard', shipping_country: 'CA' }));
+    const saved = (repository.create as ReturnType<typeof vi.fn>).mock.calls[0]![0];
+    expect(saved).toMatchObject({ shipping: '0.00', total: '50.86', shippingCountry: 'CA' });
   });
 
   it('only allows the options for the delivery country', async () => {

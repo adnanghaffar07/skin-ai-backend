@@ -181,12 +181,12 @@ export class PaymentsConfigDto {
   @ApiProperty({
     description:
       'Delivery options. `region` is domestic (delivery inside the USA or Canada) or international (anywhere else); the app offers ' +
-      'only the options for the delivery country. `amount` is the fee for a one-item order. `per_item` is what each item adds, in ' +
-      'order: the 1st item, the 2nd, and the last value for every item after that (quantities counted).',
+      'only the options for the delivery country. `amount` is the fee for the order; `free_over` is the items total from which ' +
+      'the option is free (null: never free).',
     example: [
-      { id: 'standard', region: 'domestic', title: 'Standard delivery', eta: '3-5 business days', amount: '0.00', per_item: ['0.00'] },
-      { id: 'intl_standard', region: 'international', title: 'International standard delivery', eta: '8-12 weeks', amount: '5.00', per_item: ['5.00', '3.00', '0.00'] },
+      { id: 'standard', region: 'domestic', title: 'Standard delivery', eta: '3-7 business days', amount: '5.99', free_over: '50.00' },
+      { id: 'intl_fast', region: 'international', title: 'International fast delivery', eta: '1-2 weeks', amount: '45.00', free_over: null },
     ],
   })
-  shipping_options!: { id: string; region: string; title: string; eta: string; amount: string; per_item: string[] }[];
+  shipping_options!: { id: string; region: string; title: string; eta: string; amount: string; free_over: string | null }[];
 }

@@ -1,37 +1,36 @@
 import type { ShippingOption } from './dto/order.dto.js';
 
 /**
- * Delivery (2 Dec 2026). Clara is based in the USA and Canada, so where the order goes decides the options:
- * - Inside the USA or Canada (domestic): Standard 3-5 business days free, Express 1-2 business days $6, Next day $10.
- * - Anywhere else (international): Clara buys in the US and ships orders together, so Standard is 8-12 weeks
- *   ($5 for the first item, $3 for the second, free from the third) and Fast is 1-2 weeks ($40 for the whole order).
- * `perItemCents` is what each item adds: the 1st, the 2nd, and the last value for every item after that. The fee is set
- * here, never by the app, and is the same in the app, on Stripe and in the emails.
+ * Delivery (2 Dec 2026), set from what US and Canadian skincare stores charge (Sephora, Ulta, Dermstore, Paula's Choice,
+ * Clinique, Shoppers Drug Mart, The Ordinary/DECIEM and others): a flat fee per order, free above an order amount.
+ * Clara is based in the USA and Canada, so where the order goes decides the options:
+ * - Inside the USA or Canada (domestic): Standard $5.99, free over $50, 3-7 business days; Express $12.95, 2-3 business
+ *   days; Next day $24.95, 1 business day.
+ * - Anywhere else (international): Standard $9.99, free over $75, 8-12 weeks (Clara buys in the US and ships orders
+ *   together each week); Fast $45, 1-2 weeks.
+ * The fee is set here, never by the app, and is the same in the app, on Stripe and in the emails. "Free over" compares
+ * against the items' total (before delivery).
  */
 export type DeliveryRegion = 'domestic' | 'international';
 
 export const DOMESTIC_COUNTRIES = ['US', 'CA'];
 
-export const DELIVERY: Record<ShippingOption, { region: DeliveryRegion; title: string; eta: string; perItemCents: number[] }> = {
-  standard: { region: 'domestic', title: 'Standard delivery', eta: '3-5 business days', perItemCents: [0] },
-  express: { region: 'domestic', title: 'Express delivery', eta: '1-2 business days', perItemCents: [600, 0] },
-  next_day: { region: 'domestic', title: 'Next day delivery', eta: 'Next business day', perItemCents: [1000, 0] },
-  intl_standard: { region: 'international', title: 'International standard delivery', eta: '8-12 weeks', perItemCents: [500, 300, 0] },
-  intl_fast: { region: 'international', title: 'International fast delivery', eta: '1-2 weeks', perItemCents: [4000, 0] },
+export const DELIVERY: Record<ShippingOption, { region: DeliveryRegion; title: string; eta: string; feeCents: number; freeOverCents: number | null }> = {
+  standard: { region: 'domestic', title: 'Standard delivery', eta: '3-7 business days', feeCents: 599, freeOverCents: 5000 },
+  express: { region: 'domestic', title: 'Express delivery', eta: '2-3 business days', feeCents: 1295, freeOverCents: null },
+  next_day: { region: 'domestic', title: 'Next day delivery', eta: 'Next business day', feeCents: 2495, freeOverCents: null },
+  intl_standard: { region: 'international', title: 'International standard delivery', eta: '8-12 weeks', feeCents: 999, freeOverCents: 7500 },
+  intl_fast: { region: 'international', title: 'International fast delivery', eta: '1-2 weeks', feeCents: 4500, freeOverCents: null },
 };
 
 /** Orders from before countries were asked for have none; they were all delivered in the US. */
 export const regionOf = (country: string | null | undefined): DeliveryRegion =>
   !country || DOMESTIC_COUNTRIES.includes(country.toUpperCase()) ? 'domestic' : 'international';
 
-/** The delivery fee for an order of `itemCount` items (every unit counts, so 2 of the same product is 2 items). */
-export function deliveryCents(option: ShippingOption, itemCount: number): number {
-  const steps = DELIVERY[option].perItemCents;
-  let total = 0;
-  for (let item = 0; item < Math.max(itemCount, 1); item++) {
-    total += steps[Math.min(item, steps.length - 1)]!;
-  }
-  return total;
+/** The delivery fee for an order whose items come to `subtotalCents`: free from the option's "free over" amount. */
+export function deliveryCents(option: ShippingOption, subtotalCents: number): number {
+  const { feeCents, freeOverCents } = DELIVERY[option];
+  return freeOverCents !== null && subtotalCents >= freeOverCents ? 0 : feeCents;
 }
 
 export const deliveryLabel = (option: string) => {
