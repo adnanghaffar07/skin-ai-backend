@@ -13,12 +13,13 @@ const order = (over: Partial<OrderRow> = {}): OrderRow => ({
   currency_code: 'USD',
   subtotal_amount: '30.38',
   shipping_option: 'express',
-  shipping_amount: '40.00',
+  shipping_amount: '6.00',
   total_amount: '36.38',
   contact_name: 'Jane <Doe>',
   contact_email: 'jane@example.com',
   contact_phone: '+1 555 010 0100',
   shipping_address: '1 Main St, Springfield, IL 62701',
+  shipping_country: 'US',
   delivery_note: null,
   payment_session_id: 'cs_1',
   payment_session_url: null,
@@ -56,7 +57,7 @@ describe('order email content', () => {
     const email = orderEmail('paid', order(), items);
     expect(email.subject).toBe('Your Clara order #100001 is confirmed');
     expect(email.text).toContain('CeraVe Hydrating Cleanser x 2  $30.38');
-    expect(email.text).toContain('Fast delivery (1-2 weeks): $40.00');
+    expect(email.text).toContain('Express delivery (1-2 business days): $6.00');
     expect(email.text).toContain('Total: $36.38');
     expect(email.html).toContain('Jane &lt;Doe&gt;');
     expect(email.html).not.toContain('Jane <Doe>');
@@ -100,8 +101,8 @@ describe('team email for a paid order', () => {
     expect(email.text).toContain('Target, item 1; store price $14.00 each');
     expect(email.text).toContain('https://www.target.com/p/-/A-1');
     expect(email.text).toContain('Phone: +1 555 010 0100');
-    expect(email.text).toContain('Ship to: 1 Main St, Springfield, IL 62701');
-    expect(email.text).toContain('Delivery: Fast delivery (1-2 weeks) ($40.00)');
+    expect(email.text).toContain('Ship to: 1 Main St, Springfield, IL 62701, United States');
+    expect(email.text).toContain('Delivery: Express delivery (1-2 business days) ($6.00)');
     expect(email.text).toContain('Note: Leave at the door');
     expect(email.html).toContain('href="https://www.target.com/p/-/A-1"');
     expect(email.html).toContain('Jane &lt;Doe&gt;');

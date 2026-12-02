@@ -44,6 +44,7 @@ const order = (over: Partial<OrderRow> = {}): OrderRow => ({
   contact_email: 'jane@example.com',
   contact_phone: '+1 555 010 0100',
   shipping_address: '1 Main St, Springfield, IL 62701',
+  shipping_country: 'US',
   delivery_note: null,
   payment_session_id: null,
   payment_session_url: null,
@@ -71,6 +72,7 @@ const body = (over: Partial<CreateOrderDto> = {}): CreateOrderDto => ({
   email: 'jane@example.com',
   phone: '+1 555 010 0100',
   shipping_address: '1 Main St, Springfield, IL 62701',
+  shipping_country: 'US',
   ...over,
 });
 
@@ -122,12 +124,12 @@ describe('OrdersService.create', () => {
     const { service, repository, client } = build();
     const created = await service.create(user, 'k', body());
     const saved = (repository.create as ReturnType<typeof vi.fn>).mock.calls[0]![0];
-    // a: 2 x 19.52 = 39.04, b: 11.82 -> 50.86, fast delivery 40.00 (whole order) -> 90.86
+    // a: 2 x 19.52 = 39.04, b: 11.82 -> 50.86, express (USA) 6.00 -> 56.86
     expect(saved.items.map((i: { product: { id: string }; quantity: number; line: string }) => [i.product.id, i.quantity, i.line])).toEqual([
       ['a', 2, '39.04'],
       ['b', 1, '11.82'],
     ]);
-    expect(saved).toMatchObject({ subtotal: '50.86', shipping: '40.00', total: '90.86', currency: 'USD' });
+    expect(saved).toMatchObject({ subtotal: '50.86', shipping: '6.00', total: '56.86', currency: 'USD', shippingCountry: 'US' });
     expect(saved.items[0].product.retailer_url).toBe('https://target.com/a');
     expect(client!.createCheckoutSession).toHaveBeenCalledWith(
       expect.objectContaining({ orderId: 'o1', shippingCents: 600, successUrl: 'https://api.test/api/v1/payments/return?result=success&order=o1' }),
@@ -135,6 +137,24 @@ describe('OrdersService.create', () => {
     );
     expect(repository.setPaymentSession).toHaveBeenCalledWith('o1', 'cs_1', 'https://checkout.stripe.com/c/cs_1');
     expect(created.checkout_url).toBe('https://checkout.stripe.com/c/cs_1');
+  });
+
+  it('prices international delivery by item count and keeps the delivery country', async () => {
+    const { service, repository } = build();
+    await service.create(user, 'k-intl', body({ shipping_option: 'intl_standard', shipping_country: 'PK' }));
+    const saved = (repository.create as ReturnType<typeof vi.fn>).mock.calls[0]![0];
+    // 3 items: $5 + $3 + free
+    expect(saved).toMatchObject({ shippingOption: 'intl_standard', shipping: '8.00', total: '58.86', shippingCountry: 'PK' });
+  });
+
+  it('only allows the options for the delivery country', async () => {
+    const { service } = build();
+    await expect(service.create(user, 'k1', body({ shipping_option: 'intl_fast', shipping_country: 'US' }))).rejects.toMatchObject({ status: 400 });
+    await expect(service.create(user, 'k2', body({ shipping_option: 'intl_standard', shipping_country: 'CA' }))).rejects.toMatchObject({ status: 400 });
+    await expect(service.create(user, 'k3', body({ shipping_option: 'standard', shipping_country: 'PK' }))).rejects.toMatchObject({ status: 400 });
+    await expect(service.create(user, 'k4', body({ shipping_option: 'next_day', shipping_country: 'GB' }))).rejects.toMatchObject({ status: 400 });
+    // An older app sends no country: USA options still work.
+    await expect(service.create(user, 'k5', body({ shipping_option: 'next_day' }))).resolves.toBeDefined();
   });
 
   it('refuses products that are gone, have no price or are out of stock', async () => {

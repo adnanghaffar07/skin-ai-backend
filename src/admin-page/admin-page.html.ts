@@ -86,7 +86,7 @@ var STATUS={pending_payment:'Awaiting payment',paid:'Confirmed',ordered_from_sto
 var ACTION={paid:'Move back to Confirmed',shipped:'Mark shipped',delivered:'Mark completed',refunded:'Mark refunded'};
 var ORDER_OF={paid:1,ordered_from_store:1,shipped:2,delivered:3,refunded:4};
 var TABS=[['paid','Confirmed'],['shipped','Shipped'],['delivered','Completed'],['refunded','Refunded'],['','All']];
-var DELIVERY={standard:'Standard (8-12 weeks)',express:'Fast (1-2 weeks)',next_day:'Next day'};
+var DELIVERY={standard:'USA/Canada standard (3-5 business days)',express:'USA/Canada express (1-2 business days)',next_day:'USA/Canada next day',intl_standard:'International standard (8-12 weeks)',intl_fast:'International fast (1-2 weeks)'};
 var state={tab:'paid',next:null};
 function $(id){return document.getElementById(id);}
 function el(tag,props,kids){var n=document.createElement(tag);if(props){for(var k in props){if(k==='text')n.textContent=props[k];else if(k==='cls')n.className=props[k];else if(k==='on')n.addEventListener('click',props[k]);else n.setAttribute(k,props[k]);}}
@@ -131,7 +131,7 @@ function load(more){var q='?limit=50'+(state.tab?'&status='+state.tab:'')+(more&
 return api('/admin/orders'+q).then(function(d){var rows=$('rows');if(!more)rows.textContent='';
 d.items.filter(function(o){return o.status!=='pending_payment'&&o.status!=='cancelled';}).forEach(function(o){rows.appendChild(el('tr',{cls:'row',on:function(){location.hash='#order='+o.id;}},[
 el('td',{},[el('strong',{text:'#'+o.number})]),el('td',{cls:'hide-sm'},[when(o.paid_at||o.created_at),o.shipping_batch?el('div',{cls:'note',text:'Batch: '+o.shipping_batch}):'']),
-el('td',{},[o.full_name,el('div',{cls:'note',text:o.shipping_address})]),
+el('td',{},[o.full_name,el('div',{cls:'note',text:o.shipping_address+' · '+(o.shipping_country||'US')})]),
 el('td',{cls:'hide-sm',text:o.items.map(function(i){return i.quantity+' x '+i.name;}).join(', ')}),
 el('td',{cls:'num',text:money(o.total_amount,o.currency_code)}),el('td',{},[pill(o.status)])]));});
 state.next=d.next_before;$('more').hidden=!d.next_before;
@@ -168,7 +168,7 @@ el('dt',{text:'Paid'}),el('dd',{},[el('strong',{text:money(o.total_amount,o.curr
 el('dt',{text:'Store cost'}),el('dd',{text:money(o.store_cost_total,o.currency_code)}),
 el('dt',{text:'Margin on items'}),el('dd',{text:money(o.items_margin,o.currency_code)})])]));
 var customer=el('div',{cls:'card'},[el('h3',{text:'Ship to'}),el('dl',{},[
-el('dt',{text:'Name'}),el('dd',{text:o.full_name}),el('dt',{text:'Address'}),el('dd',{text:o.shipping_address}),
+el('dt',{text:'Name'}),el('dd',{text:o.full_name}),el('dt',{text:'Address'}),el('dd',{text:o.shipping_address}),el('dt',{text:'Country'}),el('dd',{text:o.shipping_country||'US'}),
 el('dt',{text:'Phone'}),el('dd',{text:o.phone}),el('dt',{text:'Email'}),el('dd',{text:o.email}),
 el('dt',{text:'Note'}),el('dd',{text:o.delivery_note||'-'}),
 el('dt',{text:'Tracking'}),el('dd',{text:o.tracking_number?(o.carrier||'')+' '+o.tracking_number:'-'})])]);

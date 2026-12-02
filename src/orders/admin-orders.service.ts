@@ -118,6 +118,7 @@ export class AdminOrdersService {
         email: order.contact_email,
         phone: order.contact_phone,
         shipping_address: order.shipping_address,
+        shipping_country: order.shipping_country ?? 'US',
         delivery_note: order.delivery_note,
         carrier: order.carrier,
         tracking_number: order.tracking_number,

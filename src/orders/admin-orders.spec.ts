@@ -23,6 +23,7 @@ const order = (over: Partial<OrderRow> = {}): OrderRow => ({
   contact_email: 'jane@example.com',
   contact_phone: '+1 555 010 0100',
   shipping_address: '1 Main St, Springfield, IL 62701',
+  shipping_country: 'US',
   delivery_note: null,
   payment_session_id: 'cs_1',
   payment_session_url: null,

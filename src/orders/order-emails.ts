@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { deliveryLabel } from './delivery.js';
+import { countryName, deliveryLabel } from './delivery.js';
 import { ConfigService } from '@nestjs/config';
 import { DatabaseService } from '../database/database.service.js';
 import { EmailError, EmailService } from '../email/email.service.js';
@@ -50,14 +50,14 @@ function orderBlock(order: OrderRow, items: AdminItemRow[]): { html: string; tex
     total(delivery, Number(order.shipping_amount) === 0 ? 'Free' : money(order.shipping_amount, order.currency_code)) +
     total('Total', money(order.total_amount, order.currency_code), true) +
     `</table><p style="margin:16px 0 0;font-size:13px;line-height:19px;color:${EMAIL_COLORS.muted}">Delivering to<br>` +
-    `<span style="color:${EMAIL_COLORS.text}">${escapeHtml(order.contact_name)}<br>${escapeHtml(order.shipping_address)}</span></p>`;
+    `<span style="color:${EMAIL_COLORS.text}">${escapeHtml(order.contact_name)}<br>${escapeHtml(order.shipping_address)}<br>${escapeHtml(countryName(order.shipping_country))}</span></p>`;
   const text = [
     ...items.map((item) => `${item.brand_name} ${item.product_name} x ${item.quantity}  ${money(item.line_amount, order.currency_code)}`),
     `Items: ${money(order.subtotal_amount, order.currency_code)}`,
     `${delivery}: ${Number(order.shipping_amount) === 0 ? 'Free' : money(order.shipping_amount, order.currency_code)}`,
     `Total: ${money(order.total_amount, order.currency_code)}`,
     '',
-    `Delivering to: ${order.contact_name}, ${order.shipping_address}`,
+    `Delivering to: ${order.contact_name}, ${order.shipping_address}, ${countryName(order.shipping_country)}`,
   ].join('\n');
   return { html, text };
 }
@@ -155,7 +155,7 @@ export function teamOrderEmail(order: OrderRow, items: AdminItemRow[]): Rendered
     ['Name', order.contact_name],
     ['Email', order.contact_email],
     ['Phone', order.contact_phone],
-    ['Ship to', order.shipping_address],
+    ['Ship to', `${order.shipping_address}, ${countryName(order.shipping_country)}`],
     ['Delivery', `${delivery} (${Number(order.shipping_amount) === 0 ? 'free' : money(order.shipping_amount, order.currency_code)})`],
     ...(order.delivery_note?.trim() ? ([['Note', order.delivery_note.trim()]] as [string, string][]) : []),
   ];

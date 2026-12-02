@@ -15,8 +15,9 @@ import {
   OrderListDto,
   PaymentFlow,
   PaymentsConfigDto,
+  SHIPPING_OPTIONS,
 } from './dto/order.dto.js';
-import { DELIVERY, deliveryCents, deliveryLabel, orderableDelivery } from './delivery.js';
+import { DELIVERY, deliveryCents, deliveryLabel, regionOf } from './delivery.js';
 import { OrderEmailsService } from './order-emails.js';
 import { OrderableProduct, OrderItemRow, OrderRow, OrdersRepository } from './orders.repository.js';
 import { StripeClient, StripeError, StripeEvent, StripePaymentIntent, StripeSession, verifyStripeSignature } from './stripe.js';
@@ -63,8 +64,9 @@ export class OrdersService {
       checkout_enabled: this.stripe !== null,
       provider: this.stripe ? 'stripe' : null,
       payment_sheet_enabled: this.paymentSheetEnabled,
-      shipping_options: orderableDelivery.map((id) => ({
+      shipping_options: SHIPPING_OPTIONS.map((id) => ({
         id,
+        region: DELIVERY[id].region,
         title: DELIVERY[id].title,
         eta: DELIVERY[id].eta,
         amount: fromCents(deliveryCents(id, 1)),
@@ -89,6 +91,17 @@ export class OrdersService {
     }
     if (!this.stripe) {
       throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, ErrorCode.CHECKOUT_UNAVAILABLE, 'Checkout is not available yet.');
+    }
+    // USA/Canada delivery and international delivery have their own options; the country decides which may be used.
+    const country = body.shipping_country ?? 'US';
+    if (DELIVERY[body.shipping_option].region !== regionOf(country)) {
+      throw new ApiException(
+        400,
+        ErrorCode.VALIDATION_ERROR,
+        regionOf(country) === 'domestic'
+          ? 'For delivery in the USA or Canada, choose Standard, Express or Next day delivery.'
+          : 'For delivery outside the USA and Canada, choose International standard or International fast delivery.',
+      );
     }
     await this.users.getMe(user);
     const existing = await this.repo.findByIdempotencyKey(user.id, idempotencyKey);
@@ -142,6 +155,7 @@ export class OrdersService {
       contactEmail: body.email,
       contactPhone: body.phone,
       shippingAddress: body.shipping_address,
+      shippingCountry: country,
       deliveryNote: body.delivery_note || null,
       items: items.map((item) => ({
         product: item.product,
@@ -565,6 +579,7 @@ export class OrdersService {
       email: order.contact_email,
       phone: order.contact_phone,
       shipping_address: order.shipping_address,
+      shipping_country: order.shipping_country ?? 'US',
       delivery_note: order.delivery_note,
       carrier: order.carrier,
       tracking_number: order.tracking_number,

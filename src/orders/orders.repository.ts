@@ -35,6 +35,8 @@ export interface OrderRow extends QueryResultRow {
   contact_email: string;
   contact_phone: string;
   shipping_address: string;
+  /** Null on orders from before countries were asked for (all US). */
+  shipping_country: string | null;
   delivery_note: string | null;
   payment_session_id: string | null;
   payment_session_url: string | null;
@@ -75,6 +77,7 @@ export interface NewOrder {
   contactEmail: string;
   contactPhone: string;
   shippingAddress: string;
+  shippingCountry: string;
   deliveryNote: string | null;
   items: {
     product: OrderableProduct;
@@ -88,7 +91,7 @@ const ORDER_COLUMNS = `
   o.id, o.number::text as number, o.status, o.market_code, o.currency_code,
   o.subtotal_amount::text as subtotal_amount, o.shipping_option, o.shipping_amount::text as shipping_amount,
   o.total_amount::text as total_amount, o.contact_name, o.contact_email, o.contact_phone, o.shipping_address,
-  o.delivery_note, o.payment_session_id, o.payment_session_url, o.payment_intent_id, o.carrier, o.tracking_number, o.paid_at, o.ordered_from_store_at,
+  o.shipping_country, o.delivery_note, o.payment_session_id, o.payment_session_url, o.payment_intent_id, o.carrier, o.tracking_number, o.paid_at, o.ordered_from_store_at,
   o.shipped_at, o.delivered_at, o.cancelled_at, o.refunded_at, o.created_at
 `;
 
@@ -144,15 +147,15 @@ export class OrdersRepository {
         `
         insert into public.orders (user_id, idempotency_key, market_code, currency_code, subtotal_amount, shipping_option,
           shipping_amount, total_amount, contact_name, contact_email, contact_phone, shipping_address, delivery_note,
-          payment_provider)
-        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'stripe')
+          payment_provider, shipping_country)
+        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'stripe', $14)
         on conflict (user_id, idempotency_key) do nothing
         returning id
         `,
         [
           order.userId, order.idempotencyKey, order.market, order.currency, order.subtotal, order.shippingOption,
           order.shipping, order.total, order.contactName, order.contactEmail, order.contactPhone,
-          order.shippingAddress, order.deliveryNote,
+          order.shippingAddress, order.deliveryNote, order.shippingCountry,
         ],
       );
       const id = rows[0]?.id;

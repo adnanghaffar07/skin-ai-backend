@@ -17,10 +17,11 @@ import {
   ValidateNested,
 } from 'class-validator';
 
-/** Every delivery option an order can have. 'next_day' is from before the December 2026 delivery plan (old orders only). */
-export const SHIPPING_OPTIONS = ['standard', 'express', 'next_day'] as const;
-/** The options a new order can choose: Standard (8-12 weeks) and Fast (1-2 weeks, shown as "express" to older apps). */
-export const ORDERABLE_SHIPPING_OPTIONS = ['standard', 'express'] as const;
+/**
+ * Delivery options (see delivery.ts). Inside the USA/Canada: standard, express, next_day. Anywhere else: intl_standard,
+ * intl_fast. The delivery country decides which ones an order may use.
+ */
+export const SHIPPING_OPTIONS = ['standard', 'express', 'next_day', 'intl_standard', 'intl_fast'] as const;
 export const PAYMENT_FLOWS = ['sheet', 'page'] as const;
 export type PaymentFlow = (typeof PAYMENT_FLOWS)[number];
 export type ShippingOption = (typeof SHIPPING_OPTIONS)[number];
@@ -48,9 +49,19 @@ export class CreateOrderDto {
   @ArrayMaxSize(20)
   items!: OrderItemInputDto[];
 
-  @ApiProperty({ enum: ORDERABLE_SHIPPING_OPTIONS, example: 'standard' })
-  @IsIn(ORDERABLE_SHIPPING_OPTIONS, { message: 'Choose Standard (8-12 weeks) or Fast (1-2 weeks) delivery.' })
+  @ApiProperty({ enum: SHIPPING_OPTIONS, example: 'standard', description: 'Must be one offered for the delivery country.' })
+  @IsIn(SHIPPING_OPTIONS)
   shipping_option!: ShippingOption;
+
+  @ApiProperty({
+    required: false,
+    example: 'US',
+    description: 'Where the order is delivered (ISO 3166 code). US or CA is domestic delivery; anything else is international. Defaults to US (older apps).',
+  })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Matches(/^[A-Z]{2}$/, { message: 'shipping_country must be a two-letter country code.' })
+  shipping_country?: string;
 
   @ApiProperty({ example: 'US', description: 'Only US delivery for now.' })
   @Transform(({ value }) => (typeof value === 'string' ? value.toUpperCase() : value))
@@ -126,6 +137,7 @@ export class OrderDto {
   @ApiProperty() email!: string;
   @ApiProperty() phone!: string;
   @ApiProperty() shipping_address!: string;
+  @ApiProperty({ example: 'US', description: 'Where the order is delivered (ISO 3166 code).' }) shipping_country!: string;
   @ApiProperty({ type: String, nullable: true }) delivery_note!: string | null;
   @ApiProperty({ type: String, nullable: true }) carrier!: string | null;
   @ApiProperty({ type: String, nullable: true }) tracking_number!: string | null;
@@ -168,12 +180,13 @@ export class PaymentsConfigDto {
   payment_sheet_enabled!: boolean;
   @ApiProperty({
     description:
-      'Delivery options. `amount` is the fee for a one-item order. `per_item` is what each item adds, in order: the 1st item, the 2nd, ' +
-      'and the last value for every item after that. The fee for an order is the sum over all its items (quantities counted).',
+      'Delivery options. `region` is domestic (delivery inside the USA or Canada) or international (anywhere else); the app offers ' +
+      'only the options for the delivery country. `amount` is the fee for a one-item order. `per_item` is what each item adds, in ' +
+      'order: the 1st item, the 2nd, and the last value for every item after that (quantities counted).',
     example: [
-      { id: 'standard', title: 'Standard delivery', eta: '8-12 weeks', amount: '5.00', per_item: ['5.00', '3.00', '0.00'] },
-      { id: 'express', title: 'Fast delivery', eta: '1-2 weeks', amount: '40.00', per_item: ['40.00', '0.00'] },
+      { id: 'standard', region: 'domestic', title: 'Standard delivery', eta: '3-5 business days', amount: '0.00', per_item: ['0.00'] },
+      { id: 'intl_standard', region: 'international', title: 'International standard delivery', eta: '8-12 weeks', amount: '5.00', per_item: ['5.00', '3.00', '0.00'] },
     ],
   })
-  shipping_options!: { id: string; title: string; eta: string; amount: string; per_item: string[] }[];
+  shipping_options!: { id: string; region: string; title: string; eta: string; amount: string; per_item: string[] }[];
 }
