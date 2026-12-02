@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { deliveryLabel } from './delivery.js';
 import { ConfigService } from '@nestjs/config';
 import { DatabaseService } from '../database/database.service.js';
 import { EmailError, EmailService } from '../email/email.service.js';
@@ -9,7 +10,6 @@ import { OrdersRepository } from './orders.repository.js';
 export const ORDER_EMAIL_KINDS = ['paid', 'shipped', 'delivered', 'refunded'] as const;
 export type OrderEmailKind = (typeof ORDER_EMAIL_KINDS)[number];
 
-const SHIPPING_LABEL: Record<string, string> = { standard: 'Standard delivery', express: 'Express delivery', next_day: 'Next day delivery' };
 
 /** Tracking pages of the common US carriers; any other carrier gets the number only. */
 export function trackingUrl(carrier: string | null, number: string | null): string | null {
@@ -43,7 +43,7 @@ function orderBlock(order: OrderRow, items: AdminItemRow[]): { html: string; tex
   const total = (label: string, value: string, bold = false) =>
     `<tr><td style="padding:6px 0 0;font-size:14px;color:${bold ? EMAIL_COLORS.text : EMAIL_COLORS.muted}${bold ? ';font-weight:600' : ''}">${escapeHtml(label)}</td>` +
     `<td align="right" style="padding:6px 0 0;font-size:14px;color:${EMAIL_COLORS.text}${bold ? ';font-weight:600' : ''}">${escapeHtml(value)}</td></tr>`;
-  const delivery = SHIPPING_LABEL[order.shipping_option] ?? 'Delivery';
+  const delivery = deliveryLabel(order.shipping_option);
   const html =
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 6px">${rows}` +
     total('Items', money(order.subtotal_amount, order.currency_code)) +
@@ -150,7 +150,7 @@ export function teamOrderEmail(order: OrderRow, items: AdminItemRow[]): Rendered
   const line = (label: string, value: string) =>
     `<tr><td style="padding:4px 12px 4px 0;${muted};white-space:nowrap;vertical-align:top">${escapeHtml(label)}</td>` +
     `<td style="padding:4px 0;font-size:14px;line-height:20px;color:${EMAIL_COLORS.text}">${escapeHtml(value)}</td></tr>`;
-  const delivery = SHIPPING_LABEL[order.shipping_option] ?? order.shipping_option;
+  const delivery = deliveryLabel(order.shipping_option);
   const customer: [string, string][] = [
     ['Name', order.contact_name],
     ['Email', order.contact_email],

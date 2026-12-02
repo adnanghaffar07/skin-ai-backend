@@ -77,6 +77,13 @@ export class AdminOrderDto extends OrderDto {
   @ApiProperty({ type: String, nullable: true, example: '2.46', description: 'Items charged minus their store cost.' })
   items_margin!: string | null;
   @ApiProperty({ type: String, nullable: true }) refunded_at!: string | null;
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'Dec 1-7, 2026',
+    description: 'The weekly batch a paid Standard order ships in (days 1-7, 8-14, 15-21, 22-end, UTC), or "Ship now (fast delivery)".',
+  })
+  shipping_batch!: string | null;
   @ApiProperty({ type: [String], enum: ORDER_STATUSES, description: 'What the team can change the status to next.' })
   next_statuses!: string[];
 }

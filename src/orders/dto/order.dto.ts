@@ -17,7 +17,10 @@ import {
   ValidateNested,
 } from 'class-validator';
 
+/** Every delivery option an order can have. 'next_day' is from before the December 2026 delivery plan (old orders only). */
 export const SHIPPING_OPTIONS = ['standard', 'express', 'next_day'] as const;
+/** The options a new order can choose: Standard (8-12 weeks) and Fast (1-2 weeks, shown as "express" to older apps). */
+export const ORDERABLE_SHIPPING_OPTIONS = ['standard', 'express'] as const;
 export const PAYMENT_FLOWS = ['sheet', 'page'] as const;
 export type PaymentFlow = (typeof PAYMENT_FLOWS)[number];
 export type ShippingOption = (typeof SHIPPING_OPTIONS)[number];
@@ -45,8 +48,8 @@ export class CreateOrderDto {
   @ArrayMaxSize(20)
   items!: OrderItemInputDto[];
 
-  @ApiProperty({ enum: SHIPPING_OPTIONS, example: 'standard' })
-  @IsIn(SHIPPING_OPTIONS)
+  @ApiProperty({ enum: ORDERABLE_SHIPPING_OPTIONS, example: 'standard' })
+  @IsIn(ORDERABLE_SHIPPING_OPTIONS, { message: 'Choose Standard (8-12 weeks) or Fast (1-2 weeks) delivery.' })
   shipping_option!: ShippingOption;
 
   @ApiProperty({ example: 'US', description: 'Only US delivery for now.' })
@@ -164,8 +167,13 @@ export class PaymentsConfigDto {
   @ApiProperty({ description: "True when the app can take payment inside the app with Stripe's payment sheet." })
   payment_sheet_enabled!: boolean;
   @ApiProperty({
-    description: 'Delivery options and their prices.',
-    example: [{ id: 'standard', amount: '0.00' }, { id: 'express', amount: '6.00' }, { id: 'next_day', amount: '10.00' }],
+    description:
+      'Delivery options. `amount` is the fee for a one-item order. `per_item` is what each item adds, in order: the 1st item, the 2nd, ' +
+      'and the last value for every item after that. The fee for an order is the sum over all its items (quantities counted).',
+    example: [
+      { id: 'standard', title: 'Standard delivery', eta: '8-12 weeks', amount: '5.00', per_item: ['5.00', '3.00', '0.00'] },
+      { id: 'express', title: 'Fast delivery', eta: '1-2 weeks', amount: '40.00', per_item: ['40.00', '0.00'] },
+    ],
   })
-  shipping_options!: { id: string; amount: string }[];
+  shipping_options!: { id: string; title: string; eta: string; amount: string; per_item: string[] }[];
 }

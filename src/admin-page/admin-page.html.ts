@@ -86,7 +86,7 @@ var STATUS={pending_payment:'Awaiting payment',paid:'Confirmed',ordered_from_sto
 var ACTION={paid:'Move back to Confirmed',shipped:'Mark shipped',delivered:'Mark completed',refunded:'Mark refunded'};
 var ORDER_OF={paid:1,ordered_from_store:1,shipped:2,delivered:3,refunded:4};
 var TABS=[['paid','Confirmed'],['shipped','Shipped'],['delivered','Completed'],['refunded','Refunded'],['','All']];
-var DELIVERY={standard:'Standard',express:'Express',next_day:'Next day'};
+var DELIVERY={standard:'Standard (8-12 weeks)',express:'Fast (1-2 weeks)',next_day:'Next day'};
 var state={tab:'paid',next:null};
 function $(id){return document.getElementById(id);}
 function el(tag,props,kids){var n=document.createElement(tag);if(props){for(var k in props){if(k==='text')n.textContent=props[k];else if(k==='cls')n.className=props[k];else if(k==='on')n.addEventListener('click',props[k]);else n.setAttribute(k,props[k]);}}
@@ -130,7 +130,7 @@ function tabs(){var box=$('tabs');box.textContent='';TABS.forEach(function(t){bo
 function load(more){var q='?limit=50'+(state.tab?'&status='+state.tab:'')+(more&&state.next?'&before='+encodeURIComponent(state.next):'');
 return api('/admin/orders'+q).then(function(d){var rows=$('rows');if(!more)rows.textContent='';
 d.items.filter(function(o){return o.status!=='pending_payment'&&o.status!=='cancelled';}).forEach(function(o){rows.appendChild(el('tr',{cls:'row',on:function(){location.hash='#order='+o.id;}},[
-el('td',{},[el('strong',{text:'#'+o.number})]),el('td',{cls:'hide-sm',text:when(o.paid_at||o.created_at)}),
+el('td',{},[el('strong',{text:'#'+o.number})]),el('td',{cls:'hide-sm'},[when(o.paid_at||o.created_at),o.shipping_batch?el('div',{cls:'note',text:'Batch: '+o.shipping_batch}):'']),
 el('td',{},[o.full_name,el('div',{cls:'note',text:o.shipping_address})]),
 el('td',{cls:'hide-sm',text:o.items.map(function(i){return i.quantity+' x '+i.name;}).join(', ')}),
 el('td',{cls:'num',text:money(o.total_amount,o.currency_code)}),el('td',{},[pill(o.status)])]));});
@@ -163,6 +163,7 @@ el('div',{cls:'note',text:store+' · store price '+(i.store_unit_amount?money(i.
 safe?el('a',{href:i.retailer_url,target:'_blank',rel:'noopener noreferrer',text:'Open in store'}):null]);})).concat([
 el('dl',{style:'margin-top:12px'},[el('dt',{text:'Items'}),el('dd',{text:money(o.subtotal_amount,o.currency_code)}),
 el('dt',{text:'Delivery'}),el('dd',{text:(DELIVERY[o.shipping_option]||o.shipping_option)+' · '+money(o.shipping_amount,o.currency_code)}),
+el('dt',{text:'Batch'}),el('dd',{text:o.shipping_batch||'Not paid yet'}),
 el('dt',{text:'Paid'}),el('dd',{},[el('strong',{text:money(o.total_amount,o.currency_code)})]),
 el('dt',{text:'Store cost'}),el('dd',{text:money(o.store_cost_total,o.currency_code)}),
 el('dt',{text:'Margin on items'}),el('dd',{text:money(o.items_margin,o.currency_code)})])]));

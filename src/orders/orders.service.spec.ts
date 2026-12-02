@@ -122,12 +122,12 @@ describe('OrdersService.create', () => {
     const { service, repository, client } = build();
     const created = await service.create(user, 'k', body());
     const saved = (repository.create as ReturnType<typeof vi.fn>).mock.calls[0]![0];
-    // a: 2 x 19.52 = 39.04, b: 11.82 -> 50.86, express 6.00 -> 56.86
+    // a: 2 x 19.52 = 39.04, b: 11.82 -> 50.86, fast delivery 40.00 (whole order) -> 90.86
     expect(saved.items.map((i: { product: { id: string }; quantity: number; line: string }) => [i.product.id, i.quantity, i.line])).toEqual([
       ['a', 2, '39.04'],
       ['b', 1, '11.82'],
     ]);
-    expect(saved).toMatchObject({ subtotal: '50.86', shipping: '6.00', total: '56.86', currency: 'USD' });
+    expect(saved).toMatchObject({ subtotal: '50.86', shipping: '40.00', total: '90.86', currency: 'USD' });
     expect(saved.items[0].product.retailer_url).toBe('https://target.com/a');
     expect(client!.createCheckoutSession).toHaveBeenCalledWith(
       expect.objectContaining({ orderId: 'o1', shippingCents: 600, successUrl: 'https://api.test/api/v1/payments/return?result=success&order=o1' }),

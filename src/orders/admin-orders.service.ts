@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { shippingBatch } from './delivery.js';
 import type { AuthenticatedUser } from '../auth/authenticated-user.js';
 import { ErrorCode } from '../common/filters/error-codes.js';
 import { ApiException } from '../common/http/api.exception.js';
@@ -111,6 +112,7 @@ export class AdminOrdersService {
         subtotal_amount: order.subtotal_amount,
         shipping_option: order.shipping_option,
         shipping_amount: order.shipping_amount,
+        shipping_batch: shippingBatch(order.shipping_option, order.paid_at),
         total_amount: order.total_amount,
         full_name: order.contact_name,
         email: order.contact_email,

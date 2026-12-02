@@ -15,22 +15,14 @@ import {
   OrderListDto,
   PaymentFlow,
   PaymentsConfigDto,
-  SHIPPING_OPTIONS,
-  ShippingOption,
 } from './dto/order.dto.js';
+import { DELIVERY, deliveryCents, deliveryLabel, orderableDelivery } from './delivery.js';
 import { OrderEmailsService } from './order-emails.js';
 import { OrderableProduct, OrderItemRow, OrderRow, OrdersRepository } from './orders.repository.js';
 import { StripeClient, StripeError, StripeEvent, StripePaymentIntent, StripeSession, verifyStripeSignature } from './stripe.js';
 
 export const STRIPE_CLIENT = Symbol('STRIPE_CLIENT');
 
-/** Delivery price for each option, in cents. Set by Clara, not by the app. */
-export const SHIPPING_CENTS: Record<ShippingOption, number> = { standard: 0, express: 600, next_day: 1000 };
-const SHIPPING_LABEL: Record<ShippingOption, string> = {
-  standard: 'Standard delivery',
-  express: 'Express delivery',
-  next_day: 'Next day delivery',
-};
 /** How long Stripe's payment page stays open before an unpaid order is cancelled. */
 const PAYMENT_WINDOW_SECONDS = 60 * 60;
 /** An in-app payment not made within this time is cancelled with Stripe, and the order with it. */
@@ -71,7 +63,13 @@ export class OrdersService {
       checkout_enabled: this.stripe !== null,
       provider: this.stripe ? 'stripe' : null,
       payment_sheet_enabled: this.paymentSheetEnabled,
-      shipping_options: SHIPPING_OPTIONS.map((id) => ({ id, amount: fromCents(SHIPPING_CENTS[id]) })),
+      shipping_options: orderableDelivery.map((id) => ({
+        id,
+        title: DELIVERY[id].title,
+        eta: DELIVERY[id].eta,
+        amount: fromCents(deliveryCents(id, 1)),
+        per_item: DELIVERY[id].perItemCents.map((cents) => fromCents(cents)),
+      })),
     };
   }
 
@@ -129,7 +127,8 @@ export class OrdersService {
       return { product, quantity, unitCents: unit, lineCents: unit * quantity };
     });
     const subtotalCents = items.reduce((sum, item) => sum + item.lineCents, 0);
-    const shippingCents = SHIPPING_CENTS[body.shipping_option];
+    const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
+    const shippingCents = deliveryCents(body.shipping_option, itemCount);
     const saved = await this.repo.create({
       userId: user.id,
       idempotencyKey,
@@ -525,7 +524,7 @@ export class OrdersService {
               imageUrl: item.image_url,
             })),
             shippingCents: toCents(order.shipping_amount),
-            shippingLabel: SHIPPING_LABEL[order.shipping_option as ShippingOption] ?? 'Delivery',
+            shippingLabel: deliveryLabel(order.shipping_option),
             successUrl: back('success'),
             cancelUrl: back('cancelled'),
             expiresAt: Math.floor(Date.now() / 1000) + PAYMENT_WINDOW_SECONDS,
