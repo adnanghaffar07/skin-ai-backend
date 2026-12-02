@@ -21,6 +21,8 @@ const row = (n: number): ProductRow => ({
   suitable_for: null,
   restriction_codes: ['fragrance'],
   highlighted_ingredients: [],
+  ingredient_flags: ['fragrance'],
+  ingredient_flags_basis: 'ingredient_list',
 });
 
 function build(repo: Partial<Record<keyof CatalogRepository, unknown>>) {
@@ -50,6 +52,8 @@ describe('CatalogService', () => {
       'redness_sensitivity',
     ]);
     expect(page.items[0].restriction_codes).toEqual(['fragrance']);
+    expect(page.items[0].ingredient_flags).toEqual(['fragrance']);
+    expect(page.items[0].ingredient_flags_basis).toBe('ingredient_list');
   });
 
   it('derives concern codes from the name, benefits and suitable-for text', () => {

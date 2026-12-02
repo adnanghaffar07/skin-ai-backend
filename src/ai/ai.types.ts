@@ -44,7 +44,16 @@ export interface AiScan {
 }
 
 /** The scan as the AI service reads it (handover v1.1): one level per feature, sent only when all four were read. */
-export type AiScanLevels = Record<'redness' | 'shine' | 'darkCircles' | 'blemishes', string>;
+export type AiScanLevels = Record<'redness' | 'shine' | 'darkCircles' | 'blemishes', string> & {
+  /** Problems with the photo, in the AI service's words (eyes_covered, low_light...); left out when the photo was fine. */
+  photo_issues?: string[];
+};
+
+/** Where the person is, so the AI allows for the weather and season (client integration, Dec 2026). Country is enough. */
+export interface AiEnvironment {
+  /** ISO 3166 two-letter code, e.g. "US", "PK". */
+  country: string;
+}
 
 export interface AiRecommendRequest {
   schema_version: string;
@@ -54,6 +63,8 @@ export interface AiRecommendRequest {
   profile: AiProfile;
   /** The newest face scan's levels when the app sent all four, otherwise null (questionnaire only). */
   scan: AiScanLevels | null;
+  /** Where the person is (at least the country), so the AI allows for the weather and season. */
+  environment: AiEnvironment | null;
   limits: { max_products: number; categories: string[] };
 }
 

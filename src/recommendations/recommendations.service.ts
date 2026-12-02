@@ -12,7 +12,7 @@ import type {
   RecommendationDto,
 } from './dto/recommendation.dto.js';
 import type { AiScan } from '../ai/ai.types.js';
-import { cleanScan, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
+import { cleanScan, countryForWeather, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
 import { buildPlan, RULE_VERSION, type RankedProduct } from './ranking.js';
 import {
   RecommendationsRepository,
@@ -80,6 +80,8 @@ export class RecommendationsService {
     user: AuthenticatedUser,
     idempotencyKey: string | undefined,
     body: CreateRecommendationDto,
+    /** The country of the person's internet connection (Vercel's x-vercel-ip-country), when known. */
+    connectionCountry?: string,
   ): Promise<RecommendationDto> {
     if (!idempotencyKey || idempotencyKey.length > 64) {
       throw new ApiException(
@@ -116,7 +118,8 @@ export class RecommendationsService {
         'Pass market_code or set a market on the profile.',
       );
     }
-    const built = await this.build(profile, market, cleanScan(body.scan));
+    // The AI allows for the weather and season where the person is: their chosen country, else their connection's, else the market.
+    const built = await this.build(profile, market, cleanScan(body.scan), countryForWeather(body.country, connectionCountry, market));
     const saved = await this.repo.save({
       userId: user.id,
       submissionId: body.submission_id,
@@ -146,7 +149,7 @@ export class RecommendationsService {
    * The AI service's picks when it is configured and answers with something usable; otherwise Clara's own rules over
    * the products already saved, with a limitation saying why.
    */
-  private async build(profile: ProfileContext, market: string, scan: AiScan | null = null): Promise<BuiltPlan> {
+  private async build(profile: ProfileContext, market: string, scan: AiScan | null = null, country: string | null = null): Promise<BuiltPlan> {
     const rules = async (reasons: string[]): Promise<BuiltPlan> => {
       const plan = buildPlan(await this.repo.candidates(market), profile);
       return {
@@ -162,7 +165,7 @@ export class RecommendationsService {
     }
     const provider = this.ai.provider;
     try {
-      const result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan));
+      const result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan, country));
       const found = result.response.products;
       const saved = await this.intake.save(found, market, this.markupBp, provider === 'stub' ? 'stub' : 'ai');
       const plan = planFromAi(found, saved, profile);

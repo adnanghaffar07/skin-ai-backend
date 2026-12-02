@@ -24,6 +24,7 @@ const request: AiRecommendRequest = {
     product_interests: [],
   },
   scan: null,
+  environment: null,
   limits: { max_products: 8, categories: ['cleansers', 'serums', 'moisturizers', 'sunscreens'] },
 };
 

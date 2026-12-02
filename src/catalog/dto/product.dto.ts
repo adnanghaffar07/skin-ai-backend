@@ -77,6 +77,21 @@ export class ProductSummaryDto {
   @ApiProperty({ type: [String], example: ['Retinol'], description: 'INCI names of highlighted ingredients.' })
   highlighted_ingredients!: string[];
   @ApiProperty({
+    type: [String],
+    example: ['fragrance'],
+    description: 'Ingredients the AI service flagged: fragrance, retinol, exfoliating_acid, essential_oil.',
+  })
+  ingredient_flags!: string[];
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    enum: ['ingredient_list', 'name_and_description', null],
+    description:
+      'ingredient_list: checked against the full ingredient list, so a missing flag means the ingredient is not there. ' +
+      'name_and_description: no full list, so a missing flag proves nothing. Null: not checked.',
+  })
+  ingredient_flags_basis!: string | null;
+  @ApiProperty({
     type: Boolean,
     nullable: true,
     description: 'Whether a store Clara buys from has it in stock in this market. Null when Clara has no store offer on record.',

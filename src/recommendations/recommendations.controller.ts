@@ -33,8 +33,10 @@ export class RecommendationsController {
     @CurrentUser() user: AuthenticatedUser,
     @Headers('idempotency-key') key: string | undefined,
     @Body() body: CreateRecommendationDto,
+    // Set by Vercel on every request: the country of the caller's internet connection. Used for the AI's weather only.
+    @Headers('x-vercel-ip-country') connectionCountry: string | undefined,
   ): Promise<RecommendationDto> {
-    return this.recommendations.create(user, key, body);
+    return this.recommendations.create(user, key, body, connectionCountry);
   }
 
   @Get('latest')

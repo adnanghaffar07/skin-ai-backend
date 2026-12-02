@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AiProduct } from '../ai/ai.types.js';
 import type { SavedProduct } from '../ai/product-intake.repository.js';
-import { guidanceOf, cleanScan, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
+import { guidanceOf, cleanScan, countryForWeather, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
 import type { ProfileContext } from './recommendations.repository.js';
 
 const profile = (over: Partial<ProfileContext> = {}): ProfileContext => ({
@@ -64,6 +64,31 @@ const saved = (id: string, over: Partial<SavedProduct> = {}): SavedProduct => ({
 });
 
 describe('toAiRequest', () => {
+  it("picks the weather country: the person's choice, else their connection's, else the market", () => {
+    expect(countryForWeather('CA', 'PK', 'US')).toBe('CA');
+    expect(countryForWeather(undefined, 'pk', 'US')).toBe('PK');
+    expect(countryForWeather(null, undefined, 'US')).toBe('US');
+    // Vercel's "unknown" and proxy codes are not countries.
+    expect(countryForWeather(undefined, 'XX', 'US')).toBe('US');
+    expect(countryForWeather(undefined, 'T1', 'US')).toBe('US');
+    expect(countryForWeather(undefined, 'Pakistan', 'US')).toBe('US');
+  });
+  it('sends the country as environment so the AI allows for the weather and season', () => {
+    expect(toAiRequest(profile(), 'US', 'USD', 'r1', null, 'PK').environment).toEqual({ country: 'PK' });
+    expect(toAiRequest(profile(), 'US', 'USD', 'r1').environment).toBeNull();
+  });
+  it("sends the photo's problems in the AI service's words, and none when the photo was fine", () => {
+    const findings = ['redness', 'shine', 'darkCircles', 'blemishes'].map(feature => ({ feature, level: 'mild', score: 40 }));
+    const scan = (photo_issues: string[]) => ({ source: 'on_device' as const, captured_at: '2026-12-03T10:00:00Z', findings, photo_issues });
+    expect(toAiRequest(profile(), 'US', 'USD', 'r1', scan(['eyewear', 'too-dark', 'face-turned', 'face-cut-off', 'too-bright'])).scan).toEqual({
+      redness: 'mild',
+      shine: 'mild',
+      darkCircles: 'mild',
+      blemishes: 'mild',
+      photo_issues: ['eyes_covered', 'low_light', 'face_partly_hidden'],
+    });
+    expect(toAiRequest(profile(), 'US', 'USD', 'r1', scan([])).scan).not.toHaveProperty('photo_issues');
+  });
   it('sends answers as codes and nothing that identifies the person', () => {
     const request = toAiRequest(profile(), 'US', 'USD', 'r1');
     expect(request.profile).toEqual({

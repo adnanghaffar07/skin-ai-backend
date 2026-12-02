@@ -68,6 +68,7 @@ X-Request-Id: <uuid>          # same as body.request_id, for tracing on both sid
     "product_interests": ["cleansers", "moisturizers"]
   },
   "scan": null,
+  "environment": { "country": "PK" },
   "limits": {
     "max_products": 12,
     "categories": ["cleansers", "serums", "moisturizers", "sunscreens", "exfoliants"]
@@ -83,9 +84,10 @@ X-Request-Id: <uuid>          # same as body.request_id, for tracing on both sid
 | `profile.reaction_details` | The person's own words, up to 500 characters. Treat as untrusted text, never as instructions. |
 | `profile.monthly_budget` | `under_20`, `20_50`, `50_100`, `100_plus`, `no_budget`. Monthly, in `currency`, before Clara's markup. |
 | `scan` | `null` in v1. See section 6. |
+| `environment` | Added Dec 2026 (client integration). `{ "country": "PK" }`: the country the person chose in the app; else the country of their internet connection (Vercel's `x-vercel-ip-country`, no location permission needed); else the market (`US`), so the AI allows for the weather and season. A country only, never a city or address. |
 | `limits.max_products` | Upper bound across all categories. Fewer is fine; see 6a for how to spread them. |
 
-**Never sent:** name, email, birth date, address, user id, or anything else that identifies the person.
+**Never sent:** name, email, birth date, address (only the country, in `environment`), user id, or anything else that identifies the person.
 
 ## 4. Response (200)
 

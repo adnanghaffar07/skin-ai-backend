@@ -1,4 +1,19 @@
 import { AI_SCHEMA_VERSION, type AiProduct, type AiRecommendRequest, type AiScan, type AiScanLevels } from '../ai/ai.types.js';
+
+/**
+ * The phone's photo problems in the AI service's words. Problems with no AI equivalent (too bright, tilted...) are left out:
+ * the service ignores unknown values anyway.
+ */
+const AI_PHOTO_ISSUES: Record<string, string> = {
+  eyewear: 'eyes_covered',
+  'face-cut-off': 'face_partly_hidden',
+  'face-turned': 'face_partly_hidden',
+  'face-unclear': 'face_partly_hidden',
+  'too-dark': 'low_light',
+  blurry: 'blurry',
+  'face-small': 'face_too_far',
+  'tinted-light': 'heavy_filter_or_makeup',
+};
 import { productKey, type SavedProduct } from '../ai/product-intake.repository.js';
 import { ceilingFor, fitToBudget } from './budget.js';
 import { budgetLimitations, CATEGORY_ORDER, ranked, wantedCategories, type Plan, type RankedProduct } from './ranking.js';
@@ -56,7 +71,31 @@ export function scanLevels(scan: AiScan | null): AiScanLevels | null {
   const shine = level('shine');
   const darkCircles = level('darkCircles');
   const blemishes = level('blemishes');
-  return redness && shine && darkCircles && blemishes ? { redness, shine, darkCircles, blemishes } : null;
+  if (!(redness && shine && darkCircles && blemishes)) {
+    return null;
+  }
+  const issues = [...new Set(scan.photo_issues.map(issue => AI_PHOTO_ISSUES[issue]).filter((issue): issue is string => !!issue))];
+  return { redness, shine, darkCircles, blemishes, ...(issues.length ? { photo_issues: issues } : {}) };
+}
+
+/** Codes the hosting network uses for "unknown", anonymous proxies and the like: never a country to plan the weather for. */
+const NOT_A_COUNTRY = new Set(['XX', 'T1', 'A1', 'A2', 'O1', 'EU', 'AP', 'ZZ']);
+
+const asCountry = (code: string | null | undefined): string | null => {
+  const upper = code?.trim().toUpperCase();
+  return upper && /^[A-Z]{2}$/.test(upper) && !NOT_A_COUNTRY.has(upper) ? upper : null;
+};
+
+/**
+ * The country the AI plans the weather and season for (AI client integration, Dec 2026), best first:
+ * 1. the country the person chose in the app (Personal details), which always wins;
+ * 2. the country of their internet connection, which Vercel adds to every request (x-vercel-ip-country), so nobody has to
+ *    pick one and no location permission is needed; it is wrong behind a VPN, which is why the person's choice wins;
+ * 3. the market (US).
+ * Only the country is used: never a city, coordinates or the IP address itself.
+ */
+export function countryForWeather(chosen: string | null | undefined, connection: string | null | undefined, market: string): string {
+  return asCountry(chosen) ?? asCountry(connection) ?? market;
 }
 
 /** The AI service reads at most this many shelf products. */
@@ -68,6 +107,7 @@ export function toAiRequest(
   currency: string,
   requestId: string,
   scan: AiScan | null = null,
+  country: string | null = null,
 ): AiRecommendRequest {
   return {
     schema_version: AI_SCHEMA_VERSION,
@@ -90,6 +130,7 @@ export function toAiRequest(
       owned_products: (profile.owned_products ?? []).slice(0, AI_MAX_OWNED),
     },
     scan: scanLevels(scan),
+    environment: country ? { country } : null,
     limits: { max_products: AI_MAX_PRODUCTS, categories: wantedCategories(profile.categories) },
   };
 }

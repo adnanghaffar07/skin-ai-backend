@@ -19,6 +19,8 @@ export interface ProductRow extends QueryResultRow {
   suitable_for: string | null;
   restriction_codes: string[];
   highlighted_ingredients: string[];
+  ingredient_flags: string[] | null;
+  ingredient_flags_basis: string | null;
   in_stock?: boolean | null;
   is_sponsored?: boolean;
   description?: string | null;
@@ -55,6 +57,7 @@ const SUMMARY_SELECT = `
     join public.ingredients i on i.id = pi.ingredient_id
     where pi.product_id = p.id and pi.is_highlighted
   ), '{}') as highlighted_ingredients,
+  p.ingredient_flags, p.ingredient_flags_basis,
   (select bool_or(o.in_stock) from public.product_offers o where o.product_id = p.id and o.market_code = $1) as in_stock,
   p.is_sponsored
 `;

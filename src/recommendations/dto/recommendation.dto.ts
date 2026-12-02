@@ -27,6 +27,18 @@ export class CreateRecommendationDto {
   @IsOptional()
   @IsObject()
   scan?: Record<string, unknown>;
+
+  @ApiProperty({
+    required: false,
+    example: 'PK',
+    description:
+      'Where the person lives (ISO 3166 code, optional). Sent to the AI service so it allows for the weather and season; ' +
+      'without it the market (US) is sent.',
+  })
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.trim().toUpperCase() : value))
+  @Matches(/^[A-Z]{2}$/, { message: 'country must be a two-letter country code.' })
+  country?: string;
 }
 
 export class RecommendedProductDto {
