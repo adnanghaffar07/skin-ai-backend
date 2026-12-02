@@ -109,6 +109,17 @@ describe('EmailService', () => {
     });
   });
 
+  it('gives every email its own X-Entity-Ref-ID, so Gmail never folds a repeated email into an empty-looking one (bug 13)', async () => {
+    const fetch = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ id: 'msg_1' }), { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    await service('resend').send(email);
+    await service('resend').send(email);
+    const ids = fetch.mock.calls.map(([, init]) => (JSON.parse(init.body) as { headers: Record<string, string> }).headers['X-Entity-Ref-ID']);
+    expect(ids[0]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(ids[1]).toMatch(/^[0-9a-f-]{36}$/);
+    expect(ids[0]).not.toBe(ids[1]);
+  });
+
   it("reports Resend's reason when it refuses", async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: 'Domain not verified' }), { status: 403 })));
     await expect(service('resend').send(email)).rejects.toThrow(new EmailError('Resend 403: Domain not verified', 403));

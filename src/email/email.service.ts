@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
@@ -58,6 +59,10 @@ export class EmailService {
           subject: email.subject,
           html: email.html,
           text: email.text,
+          // A unique id on every email stops Gmail grouping same-subject emails into one conversation. Grouped, a repeated
+          // email (signing up again after deleting the account) had its whole body hidden as "quoted text" and looked
+          // empty (QA bug 13).
+          headers: { 'X-Entity-Ref-ID': randomUUID() },
           ...(this.config.get<string>('EMAIL_REPLY_TO') ? { reply_to: this.config.get<string>('EMAIL_REPLY_TO') } : {}),
           ...(email.tags ? { tags: Object.entries(email.tags).map(([name, value]) => ({ name, value })) } : {}),
         }),
