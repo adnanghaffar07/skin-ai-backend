@@ -32,6 +32,20 @@ export class UsersRepository {
 
   async upsertAndLoad(user: AuthenticatedUser): Promise<MeResponseDto> {
     try {
+      return await this.upsertOnce(user);
+    } catch (error) {
+      // A new account's first sign-in sends several requests at once, and each one creates its users row. "on conflict
+      // (id)" only covers the id index, so a request that loses the race on the email index fails with users_email_key
+      // (Dec 2026: a 500 on GET /recommendations/latest). The row is there by then, so one more try takes the update path.
+      if (isPgCode(error, '23505') && constraintOf(error) === 'users_email_key') {
+        return this.upsertOnce(user);
+      }
+      throw error;
+    }
+  }
+
+  private async upsertOnce(user: AuthenticatedUser): Promise<MeResponseDto> {
+    try {
       const rows = await this.database.query<ProfileRow>(
         `
         with upserted as (
@@ -176,6 +190,12 @@ export function toMe(row: ProfileRow): MeResponseDto {
       submission_id: row.submission_id,
     },
   };
+}
+
+function constraintOf(error: unknown): string | undefined {
+  return typeof error === 'object' && error !== null && 'constraint' in error
+    ? (error as { constraint?: string }).constraint
+    : undefined;
 }
 
 function isPgCode(error: unknown, code: string): boolean {
