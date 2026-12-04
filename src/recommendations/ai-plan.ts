@@ -91,14 +91,16 @@ function aiFrame(frame: AiScanFrameInput): AiScanFrame {
 }
 
 /**
- * The scan in the AI service's shape: { redness, shine, darkCircles, blemishes } with one level each. Null unless all
- * four were read, so a partial scan never reads as "none found" for the missing ones.
+ * The scan in the AI service's shape. A continuous scan goes as its frames; the service takes the middle value across
+ * them (AI layer, Dec 2026). A single-photo scan with all four readings goes in the old flat shape, which every version
+ * of the service reads. One with a reading missing (dark circles behind glasses, say) goes as a single front frame:
+ * frames may leave a feature out, so the readings that were made still count instead of the whole scan being dropped
+ * ("No photo was analysed"). A missing reading is never sent as "none".
  */
 export function scanLevels(scan: AiScan | null): AiScanLevels | { frames: AiScanFrame[] } | null {
   if (!scan) {
     return null;
   }
-  // A continuous scan goes as its frames; the AI service takes the middle value across them (AI layer, Dec 2026).
   if (scan.frames?.length) {
     return { frames: scan.frames.map(aiFrame) };
   }
@@ -108,7 +110,7 @@ export function scanLevels(scan: AiScan | null): AiScanLevels | { frames: AiScan
   const darkCircles = level('darkCircles');
   const blemishes = level('blemishes');
   if (!(redness && shine && darkCircles && blemishes)) {
-    return null;
+    return { frames: [aiFrame({ angle: 'front', findings: scan.findings, photo_issues: scan.photo_issues })] };
   }
   const issues = aiIssues(scan.photo_issues);
   return { redness, shine, darkCircles, blemishes, ...(issues.length ? { photo_issues: issues } : {}) };

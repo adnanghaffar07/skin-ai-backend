@@ -3,6 +3,7 @@ import type { QueryResultRow } from 'pg';
 import { DatabaseService } from '../database/database.service.js';
 import type { Candidate, ProfileInput, RankedProduct } from './ranking.js';
 import type { RoutineStepDraft } from './routine-template.js';
+import type { AiScanResult } from '../ai/ai.types.js';
 
 export interface SetRow extends QueryResultRow {
   id: string;
@@ -12,6 +13,7 @@ export interface SetRow extends QueryResultRow {
   summary: string | null;
   budget_ceiling: string | null;
   safety: { refer_to_professional: boolean; reason: string | null } | null;
+  scan_results: AiScanResult[] | null;
 }
 
 /** A product to save in a plan: rule-based picks have no explanation, AI picks may. */
@@ -35,7 +37,7 @@ export interface AiRunRecord {
   errorCode: string | null;
 }
 
-const SET_COLUMNS = 'id, basis::text as basis, rule_version, limitations, summary, budget_ceiling::text as budget_ceiling, safety';
+const SET_COLUMNS = 'id, basis::text as basis, rule_version, limitations, summary, budget_ceiling::text as budget_ceiling, safety, scan_results';
 
 export interface ItemRow extends QueryResultRow {
   product_id: string;
@@ -197,17 +199,18 @@ export class RecommendationsRepository {
     ruleVersion: string;
     summary: string | null;
     safety?: { refer_to_professional: boolean; reason: string | null } | null;
+    scanResults?: AiScanResult[] | null;
     plan: { products: PlanItem[]; best: PlanItem[]; budget_ceiling: number | null; limitations: string[] };
     steps: RoutineStepDraft[];
   }): Promise<SetRow | null> {
     return this.database.transaction(async (db) => {
       const created = await db.query<SetRow>(
         `insert into public.recommendation_sets
-           (user_id, submission_id, basis, rule_version, market_code, idempotency_key, limitations, summary, budget_ceiling, safety)
-         values ($1, $2, $3::public.recommendation_basis, $4, $5, $6, $7, $8, $9, $10::jsonb)
+           (user_id, submission_id, basis, rule_version, market_code, idempotency_key, limitations, summary, budget_ceiling, safety, scan_results)
+         values ($1, $2, $3::public.recommendation_basis, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb)
          on conflict do nothing
          returning ${SET_COLUMNS}`,
-        [input.userId, input.submissionId, input.basis, input.ruleVersion.slice(0, 32), input.market, input.idempotencyKey, input.plan.limitations, input.summary, input.plan.budget_ceiling, input.safety ? JSON.stringify(input.safety) : null],
+        [input.userId, input.submissionId, input.basis, input.ruleVersion.slice(0, 32), input.market, input.idempotencyKey, input.plan.limitations, input.summary, input.plan.budget_ceiling, input.safety ? JSON.stringify(input.safety) : null, input.scanResults?.length ? JSON.stringify(input.scanResults) : null],
       );
       const set = created[0];
       if (!set) {

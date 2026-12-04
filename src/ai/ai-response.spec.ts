@@ -25,6 +25,31 @@ const item = (over: Record<string, unknown> = {}) => ({
 const body = (products: unknown[], over: Record<string, unknown> = {}) => ({ schema_version: '1.0', model_version: 'm1', confidence: 'high', summary: 'S', limitations: ['L'], products, ...over });
 
 describe('parseAiResponse', () => {
+  it('keeps what the scan assessed (analysis.scan_results), checked, and nothing when no scan was used', () => {
+    const { response } = parseAiResponse(
+      body([item()], {
+        analysis: {
+          scan_results: [
+            { code: 'redness_sensitivity', level: 'mild', confidence: 'medium' },
+            { code: 'dark_circles', level: 'unknown', confidence: 'low' },
+            { code: 'redness_sensitivity', level: 'high' },
+            { code: 'Bad Code', level: 'mild' },
+            { code: 'oiliness', level: 'severe' },
+            { code: 'dark_spots', level: 'none', confidence: 'certain' },
+          ],
+        },
+      }),
+      'USD',
+      now,
+    );
+    expect(response.scan_results).toEqual([
+      { code: 'redness_sensitivity', level: 'mild', confidence: 'medium' },
+      { code: 'dark_circles', level: 'unknown', confidence: 'low' },
+      { code: 'dark_spots', level: 'none', confidence: null },
+    ]);
+    expect(parseAiResponse(body([item()]), 'USD', now).response.scan_results).toEqual([]);
+  });
+
   it('keeps a product that follows the contract, normalised', () => {
     const { response, dropped } = parseAiResponse(body([item()]), 'USD', now);
     expect(dropped).toEqual([]);

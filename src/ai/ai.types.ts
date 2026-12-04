@@ -139,6 +139,16 @@ export interface AiSafety {
 
 export type AiConfidence = 'high' | 'medium' | 'low';
 
+/**
+ * One thing the face scan assessed, as the AI service reports it (analysis.scan_results, AI layer Dec 2026). "none" is
+ * "not seen"; "unknown" is "could not tell" (eyes covered, say), which the app shows as "not assessed", never a finding.
+ */
+export interface AiScanResult {
+  code: string;
+  level: 'none' | 'mild' | 'moderate' | 'high' | 'unknown';
+  confidence: AiConfidence | null;
+}
+
 export interface AiRecommendResponse {
   schema_version: string;
   model_version: string | null;
@@ -147,6 +157,8 @@ export interface AiRecommendResponse {
   limitations: string[];
   products: AiProduct[];
   safety: AiSafety;
+  /** What the scan assessed; empty when no scan was used (the service leaves the field out). */
+  scan_results: AiScanResult[];
 }
 
 /** A product the response contained but Clara did not keep, and why. */

@@ -11,7 +11,7 @@ import type {
   CreateRecommendationDto,
   RecommendationDto,
 } from './dto/recommendation.dto.js';
-import type { AiScan } from '../ai/ai.types.js';
+import type { AiScan, AiScanResult } from '../ai/ai.types.js';
 import { cleanScan, countryForWeather, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
 import { buildPlan, RULE_VERSION, type RankedProduct } from './ranking.js';
 import {
@@ -57,6 +57,7 @@ interface BuiltPlan {
   ruleVersion: string;
   summary: string | null;
   safety?: { refer_to_professional: boolean; reason: string | null } | null;
+  scanResults?: AiScanResult[];
   plan: { products: PlanProduct[]; best: PlanProduct[]; budget_ceiling: number | null; limitations: string[] };
   /** Present when the AI service was called. */
   run?: Omit<AiRunRecord, 'userId' | 'submissionId' | 'setId'>;
@@ -129,6 +130,7 @@ export class RecommendationsService {
       ruleVersion: built.ruleVersion,
       summary: built.summary,
       safety: built.safety ?? null,
+      scanResults: built.scanResults ?? null,
       plan: built.plan,
       steps: buildRoutineSteps(routineProducts(built.plan.products), profile.routine_level),
     });
@@ -188,6 +190,7 @@ export class RecommendationsService {
         ruleVersion: `ai:${result.response.model_version ?? provider}`,
         summary: result.response.summary,
         safety: result.response.safety,
+        scanResults: result.response.scan_results,
         // Clara's codes first, then the AI service's own sentences.
         plan: { ...plan, limitations: [...plan.limitations, ...result.response.limitations] },
         run,
@@ -237,6 +240,7 @@ export class RecommendationsService {
       limitations: set.limitations,
       summary: set.summary,
       safety: set.safety?.refer_to_professional ? set.safety : null,
+      scan_results: set.scan_results ?? [],
       explanation_status: set.basis === 'ai_assisted' ? 'ai' : 'not_implemented',
       morning_title: MORNING_TITLE,
       evening_title: EVENING_TITLE,

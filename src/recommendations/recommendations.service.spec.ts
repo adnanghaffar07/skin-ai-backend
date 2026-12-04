@@ -89,7 +89,7 @@ describe('RecommendationsService.create with the AI service', () => {
     amount: '108.50', currency_code: 'USD', in_stock: true, restriction_codes: [], flagged_codes: [], ...over,
   });
   const result = (products: AiProduct[]): AiResult => ({
-    response: { schema_version: '1.0', model_version: 'm1', confidence: 'medium', summary: 'S', limitations: ['From AI'], products, safety: { refer_to_professional: false, reason: null } },
+    response: { schema_version: '1.0', model_version: 'm1', confidence: 'medium', summary: 'S', limitations: ['From AI'], products, safety: { refer_to_professional: false, reason: null }, scan_results: [] },
     dropped: [],
     latencyMs: 12,
   });

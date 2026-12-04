@@ -230,7 +230,7 @@ describe('cleanScan', () => {
     expect(cleanScan({ ...sent, captured_at: '2026-11-22T10:00:00Z' }, now)).toBeNull();
   });
 
-  it('goes into the AI request as one level per feature (v1.1), only when all four were read', () => {
+  it('goes into the AI request as one level per feature (v1.1) when all four were read', () => {
     const full = cleanScan(
       {
         captured_at: '2026-11-21T09:10:00Z',
@@ -249,8 +249,13 @@ describe('cleanScan', () => {
       darkCircles: 'none',
       blemishes: 'moderate',
     });
-    // Two of four read: no scan rather than claiming "none" for the others.
-    expect(toAiRequest(profile(), 'US', 'USD', 'r1', cleanScan(sent, now)).scan).toBeNull();
+    // Two of four read: sent as one front frame with just those two, never "none" for the others, so the scan still
+    // counts (it used to be dropped, and the AI said "No photo was analysed").
+    const partial = toAiRequest(profile(), 'US', 'USD', 'r1', cleanScan(sent, now)).scan as { frames: Record<string, unknown>[] };
+    expect(partial.frames).toHaveLength(1);
+    expect(partial.frames[0]).toMatchObject({ angle: 'front', redness: 'moderate', shine: 'none' });
+    expect(partial.frames[0]).not.toHaveProperty('darkCircles');
+    expect(partial.frames[0]).not.toHaveProperty('blemishes');
     expect(toAiRequest(profile(), 'US', 'USD', 'r1').scan).toBeNull();
     expect(toAiRequest(profile(), 'US', 'USD', 'r1').schema_version).toBe('1.1');
   });

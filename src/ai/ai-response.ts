@@ -11,6 +11,7 @@ import {
   type AiRecommendResponse,
   type AiRoutine,
   type AiSafety,
+  type AiScanResult,
   type DroppedProduct,
 } from './ai.types.js';
 
@@ -218,7 +219,27 @@ export function parseAiResponse(
       ].slice(0, 10),
       products: kept,
       safety: safety(body.safety),
+      scan_results: scanResults(isObject(body.analysis) ? body.analysis.scan_results : undefined),
     },
     dropped,
   };
+}
+
+const SCAN_RESULT_LEVELS: AiScanResult['level'][] = ['none', 'mild', 'moderate', 'high', 'unknown'];
+
+/** analysis.scan_results, checked: a known level and a short code each, once per code, at most 12. */
+function scanResults(raw: unknown): AiScanResult[] {
+  const out: AiScanResult[] = [];
+  (Array.isArray(raw) ? raw : []).forEach(item => {
+    if (!isObject(item)) {
+      return;
+    }
+    const code = text(item.code, 64);
+    const level = item.level as AiScanResult['level'];
+    if (!code || !/^[a-z][a-z_]*$/.test(code) || !SCAN_RESULT_LEVELS.includes(level) || out.some(found => found.code === code)) {
+      return;
+    }
+    out.push({ code, level, confidence: CONFIDENCE.includes(item.confidence as AiConfidence) ? (item.confidence as AiConfidence) : null });
+  });
+  return out.slice(0, 12);
 }

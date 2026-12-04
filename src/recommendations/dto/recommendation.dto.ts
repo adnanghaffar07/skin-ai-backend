@@ -81,6 +81,13 @@ export class RecommendationDto {
   summary!: string | null;
   @ApiProperty({ type: Object, nullable: true, description: 'Set when the AI service advises seeing a professional: { refer_to_professional: true, reason }. Show the advice above the products.' })
   safety!: { refer_to_professional: boolean; reason: string | null } | null;
+
+  @ApiProperty({
+    description:
+      'What the face scan assessed, from the AI service (analysis.scan_results). Show it before the products. level is none (not seen), mild, moderate, high or unknown (could not tell: show "not assessed", never as a finding). Empty when no scan was used.',
+    example: [{ code: 'redness_sensitivity', level: 'mild', confidence: 'medium' }],
+  })
+  scan_results!: { code: string; level: string; confidence: string | null }[];
   @ApiProperty({ enum: ['ai', 'not_implemented'], description: "'ai' when products carry the AI service's explanation." })
   explanation_status!: 'ai' | 'not_implemented';
   @ApiProperty({ example: 'Calm and protect' }) morning_title!: string;
