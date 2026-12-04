@@ -51,11 +51,8 @@ export function statusChangeProblem(from: OrderStatus, change: StatusChange, cur
       ? `An order that is ${from} can only become ${allowed.join(' or ')}.`
       : `An order that is ${from} can no longer change.`;
   }
-  const carrier = change.carrier?.trim() || current.carrier?.trim();
-  const tracking = change.trackingNumber?.trim() || current.trackingNumber?.trim();
-  if (change.to === 'shipped' && (!carrier || !tracking)) {
-    return 'Add the carrier and tracking number when marking an order shipped.';
-  }
+  // No carrier or tracking number is needed: Clara is not linked to a courier, and customers only see the status.
+  void current;
   if ((change.to === 'refunded' || change.to === 'cancelled') && !change.note?.trim()) {
     return `Add a note saying why the order is ${change.to}.`;
   }

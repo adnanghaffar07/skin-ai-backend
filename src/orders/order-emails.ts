@@ -7,7 +7,11 @@ import { EMAIL_COLORS, escapeHtml, RenderedEmail, renderEmail, safeUrl } from '.
 import type { AdminItemRow, OrderRow } from './orders.repository.js';
 import { OrdersRepository } from './orders.repository.js';
 
-export const ORDER_EMAIL_KINDS = ['paid', 'shipped', 'delivered', 'refunded'] as const;
+/**
+ * One email per order status the customer sees. "preparing" is sent when the team moves an order back to confirmed
+ * (a step was marked by mistake); "paid" is the order confirmation after payment.
+ */
+export const ORDER_EMAIL_KINDS = ['paid', 'preparing', 'shipped', 'delivered', 'refunded', 'cancelled'] as const;
 export type OrderEmailKind = (typeof ORDER_EMAIL_KINDS)[number];
 
 
@@ -30,28 +34,76 @@ export function money(amount: string, currency: string): string {
   return currency === 'USD' ? `$${amount}` : `${amount} ${currency}`;
 }
 
+/**
+ * A product photo address for an email: only https links (mail apps block others), and store CDNs asked for a small
+ * copy, so a 64px thumbnail does not download a multi-megabyte packshot.
+ */
+export function emailImageUrl(url: string | null | undefined): string | null {
+  if (!url || !/^https:\/\//i.test(url)) {
+    return null;
+  }
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname === 'cdn.shopify.com' || parsed.hostname.endsWith('.myshopify.com')) {
+      parsed.searchParams.set('width', '160');
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
 /** The items, totals and delivery address, as an email table and as plain text. */
-function orderBlock(order: OrderRow, items: AdminItemRow[]): { html: string; text: string } {
+/** The status the customer sees in each email's order summary. */
+const STATUS_LABEL: Record<OrderEmailKind, string> = {
+  paid: 'Confirmed',
+  preparing: 'Being prepared',
+  shipped: 'On its way',
+  delivered: 'Delivered',
+  refunded: 'Refunded',
+  cancelled: 'Cancelled',
+};
+
+const placedOn = (order: OrderRow) =>
+  new Date(order.created_at).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+function orderBlock(order: OrderRow, items: AdminItemRow[], kind: OrderEmailKind): { html: string; text: string } {
   const cell = `padding:8px 0;font-size:14px;line-height:20px;color:${EMAIL_COLORS.text};border-bottom:1px solid ${EMAIL_COLORS.line}`;
+  // Each product with its photo (64px, the store's own image; an item without one shows a plain tile), name and price.
   const rows = items
-    .map(
-      (item) =>
-        `<tr><td style="${cell}">${escapeHtml(item.brand_name)} ${escapeHtml(item.product_name)} &times; ${item.quantity}</td>` +
-        `<td align="right" style="${cell};white-space:nowrap">${escapeHtml(money(item.line_amount, order.currency_code))}</td></tr>`,
-    )
+    .map((item) => {
+      const image = emailImageUrl(item.image_url);
+      const photo = image
+        ? `<img src="${escapeHtml(image)}" width="64" height="64" alt="${escapeHtml(item.product_name)}" style="display:block;width:64px;height:64px;object-fit:contain;border-radius:10px;background:#FFFFFF;border:1px solid ${EMAIL_COLORS.line}">`
+        : `<div style="width:64px;height:64px;border-radius:10px;background:${EMAIL_COLORS.line}"></div>`;
+      return (
+        `<tr><td width="76" style="${cell};width:76px;vertical-align:middle">${photo}</td>` +
+        `<td style="${cell};vertical-align:middle"><span style="display:block;font-size:12px;line-height:16px;color:${EMAIL_COLORS.muted}">${escapeHtml(item.brand_name)}</span>` +
+        `${escapeHtml(item.product_name)}<span style="color:${EMAIL_COLORS.muted}"> &times; ${item.quantity}</span></td>` +
+        `<td align="right" style="${cell};white-space:nowrap;vertical-align:middle">${escapeHtml(money(item.line_amount, order.currency_code))}</td></tr>`
+      );
+    })
     .join('');
   const total = (label: string, value: string, bold = false) =>
-    `<tr><td style="padding:6px 0 0;font-size:14px;color:${bold ? EMAIL_COLORS.text : EMAIL_COLORS.muted}${bold ? ';font-weight:600' : ''}">${escapeHtml(label)}</td>` +
+    `<tr><td colspan="2" style="padding:6px 0 0;font-size:14px;color:${bold ? EMAIL_COLORS.text : EMAIL_COLORS.muted}${bold ? ';font-weight:600' : ''}">${escapeHtml(label)}</td>` +
     `<td align="right" style="padding:6px 0 0;font-size:14px;color:${EMAIL_COLORS.text}${bold ? ';font-weight:600' : ''}">${escapeHtml(value)}</td></tr>`;
   const delivery = deliveryLabel(order.shipping_option);
+  // Which order this is and where it stands, above the products.
+  const summary =
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:22px 0 0;background:${EMAIL_COLORS.page};border-radius:12px">` +
+    `<tr><td style="padding:12px 14px;font-size:13px;line-height:19px;color:${EMAIL_COLORS.muted}">Order <strong style="color:${EMAIL_COLORS.text}">#${order.number}</strong><br>Placed ${escapeHtml(placedOn(order))}</td>` +
+    `<td align="right" style="padding:12px 14px;font-size:13px;line-height:19px;color:${EMAIL_COLORS.muted}">Status<br><strong style="color:${EMAIL_COLORS.brand}">${STATUS_LABEL[kind]}</strong></td></tr></table>`;
   const html =
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 6px">${rows}` +
+    summary +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 6px">${rows}` +
     total('Items', money(order.subtotal_amount, order.currency_code)) +
     total(delivery, Number(order.shipping_amount) === 0 ? 'Free' : money(order.shipping_amount, order.currency_code)) +
     total('Total', money(order.total_amount, order.currency_code), true) +
     `</table><p style="margin:16px 0 0;font-size:13px;line-height:19px;color:${EMAIL_COLORS.muted}">Delivering to<br>` +
     `<span style="color:${EMAIL_COLORS.text}">${escapeHtml(order.contact_name)}<br>${escapeHtml(order.shipping_address)}<br>${escapeHtml(countryName(order.shipping_country))}</span></p>`;
   const text = [
+    `Order #${order.number}, placed ${placedOn(order)}. Status: ${STATUS_LABEL[kind]}`,
+    '',
     ...items.map((item) => `${item.brand_name} ${item.product_name} x ${item.quantity}  ${money(item.line_amount, order.currency_code)}`),
     `Items: ${money(order.subtotal_amount, order.currency_code)}`,
     `${delivery}: ${Number(order.shipping_amount) === 0 ? 'Free' : money(order.shipping_amount, order.currency_code)}`,
@@ -75,25 +127,23 @@ export function orderEmail(kind: OrderEmailKind, order: OrderRow, items: AdminIt
         preheader: `We received your payment of ${money(order.total_amount, order.currency_code)}.`,
         heading: 'Thank you for your order',
         paragraphs: [hello, `We received your payment for order ${number}. We are getting your products ready and will email you as soon as they ship.`],
-        block: orderBlock(order, items),
+        block: orderBlock(order, items, kind),
         footnote,
       });
-    case 'shipped': {
-      const url = trackingUrl(order.carrier, order.tracking_number);
+    case 'shipped':
+      // Status only: Clara is not linked to a courier, so no carrier, tracking number or tracking link is sent.
       return renderEmail({
         subject: `Your Clara order ${number} is on its way`,
-        preheader: `Shipped with ${order.carrier ?? 'our carrier'}.`,
+        preheader: `Order ${number} has shipped.`,
         heading: 'Your order is on its way',
         paragraphs: [
           hello,
-          `Order ${number} has shipped with ${order.carrier ?? 'our carrier'}.`,
-          `Tracking number: ${order.tracking_number ?? 'not available yet'}`,
+          `Good news: order ${number} has shipped and is on its way to you.`,
+          'You can follow its status in the Clara app, under Profile, My Orders.',
         ],
-        ...(url ? { button: { label: 'Track my parcel', url } } : {}),
-        block: orderBlock(order, items),
+        block: orderBlock(order, items, kind),
         footnote,
       });
-    }
     case 'delivered':
       return renderEmail({
         subject: `Your Clara order ${number} was delivered`,
@@ -104,6 +154,7 @@ export function orderEmail(kind: OrderEmailKind, order: OrderRow, items: AdminIt
           `Order ${number} was delivered. We hope you enjoy it.`,
           'Try new products one at a time, and note how your skin feels in the Clara diary so you can see what works for you.',
         ],
+        block: orderBlock(order, items, kind),
         footnote,
       });
     case 'refunded':
@@ -116,6 +167,29 @@ export function orderEmail(kind: OrderEmailKind, order: OrderRow, items: AdminIt
           `We refunded ${money(order.total_amount, order.currency_code)} for order ${number} to the card you paid with.`,
           'Banks usually show it within 5 to 10 business days.',
         ],
+        block: orderBlock(order, items, kind),
+        footnote,
+      });
+    case 'preparing':
+      return renderEmail({
+        subject: `Update on your Clara order ${number}`,
+        preheader: `Order ${number} is being prepared.`,
+        heading: 'Your order is being prepared',
+        paragraphs: [
+          hello,
+          `A quick update on order ${number}: it is being prepared and has not shipped yet. We will email you as soon as it is on its way.`,
+          'You can follow its status in the Clara app, under Profile, My Orders.',
+        ],
+        block: orderBlock(order, items, kind),
+        footnote,
+      });
+    case 'cancelled':
+      return renderEmail({
+        subject: `Your Clara order ${number} was cancelled`,
+        preheader: `Order ${number} was cancelled.`,
+        heading: 'Your order was cancelled',
+        paragraphs: [hello, `Order ${number} was cancelled and nothing was charged for it.`, 'If you still want these products, you can order them again in the Clara app.'],
+        block: orderBlock(order, items, kind),
         footnote,
       });
   }

@@ -10,9 +10,11 @@ import {
   AdminOrderDto,
   AdminOrderListDto,
   AdminOrdersQueryDto,
+  BulkChangeOrderStatusDto,
+  BulkChangeResultDto,
   ChangeOrderStatusDto,
 } from './dto/admin-order.dto.js';
-import { ORDER_EMAIL_KINDS, OrderEmailKind, OrderEmailsService } from './order-emails.js';
+import { OrderEmailKind, OrderEmailsService } from './order-emails.js';
 import { AdminItemRow, OrderRow, OrdersRepository } from './orders.repository.js';
 
 type Plain<T> = { [K in keyof T]: T[K] };
@@ -74,11 +76,31 @@ export class AdminOrdersService {
     if (!changed) {
       throw new ApiException(409, ErrorCode.CONFLICT, 'Someone else changed this order just now. Reload it and try again.');
     }
-    // The customer hears about the steps that matter to them; buying from the store is behind the scenes.
-    if ((ORDER_EMAIL_KINDS as readonly string[]).includes(body.status)) {
-      await this.orderEmails.send(orderId, body.status as OrderEmailKind);
+    // Every change the team makes reaches the customer by email (and the app shows it on its next refresh). Sent again
+    // each time, so an order moved back and forward again tells the customer where it is now.
+    const kind = emailKindFor(body.status as OrderStatus);
+    if (kind) {
+      await this.orderEmails.send(orderId, kind, true);
     }
     return this.get(orderId);
+  }
+
+  /**
+   * Moves several orders to the same status (the admin page's bulk action). Each order is checked and changed on its
+   * own, and its customer emailed; one that cannot move (wrong step, changed by someone else) is reported, not fatal.
+   */
+  async bulkChangeStatus(admin: AuthenticatedUser, body: BulkChangeOrderStatusDto): Promise<BulkChangeResultDto> {
+    const results: BulkChangeResultDto['results'] = [];
+    for (const id of [...new Set(body.ids)]) {
+      try {
+        const order = await this.changeStatus(admin, id, { status: body.status, note: body.note });
+        results.push({ id, number: order.number, ok: true, status: order.status, error: null });
+      } catch (error) {
+        const found = await this.repo.adminFind(id).catch(() => null);
+        results.push({ id, number: found?.number ?? null, ok: false, status: found?.status ?? null, error: error instanceof Error ? error.message : 'Could not change this order.' });
+      }
+    }
+    return { changed: results.filter((result) => result.ok).length, results };
   }
 
   /** Sends a customer email again (for example after fixing the Resend setup, or when the customer did not get it). */
@@ -87,7 +109,14 @@ export class AdminOrdersService {
     if (!order) {
       throw new ApiException(404, ErrorCode.NOT_FOUND, 'Order not found.');
     }
-    const reached = { paid: order.paid_at, shipped: order.shipped_at, delivered: order.delivered_at, refunded: order.refunded_at }[kind];
+    const reached = {
+      paid: order.paid_at,
+      preparing: order.paid_at,
+      shipped: order.shipped_at,
+      delivered: order.delivered_at,
+      refunded: order.refunded_at,
+      cancelled: order.cancelled_at,
+    }[kind];
     if (!reached) {
       throw new ApiException(409, ErrorCode.CONFLICT, `This order has not been ${kind} yet, so there is no ${kind} email to send.`);
     }
@@ -153,4 +182,20 @@ export class AdminOrdersService {
 /** Margin can be negative if the store raised its price; fromCents only takes positive cents. */
 function signed(cents: number): string {
   return cents < 0 ? `-${fromCents(-cents)}` : fromCents(cents);
+}
+
+/** The customer email for a status the team sets. Moving back to confirmed tells them it is being prepared again. */
+export function emailKindFor(status: OrderStatus): OrderEmailKind | null {
+  switch (status) {
+    case 'paid':
+    case 'ordered_from_store':
+      return 'preparing';
+    case 'shipped':
+    case 'delivered':
+    case 'refunded':
+    case 'cancelled':
+      return status;
+    default:
+      return null;
+  }
 }

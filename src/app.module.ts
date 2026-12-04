@@ -18,6 +18,7 @@ import { DashboardModule } from './dashboard/dashboard.module.js';
 import { AnalyticsModule } from './analytics/analytics.js';
 import { EmailModule } from './email/email.module.js';
 import { AdminPageModule } from './admin-page/admin-page.controller.js';
+import { BrandModule } from './brand/brand.controller.js';
 import { AuthPagesModule } from './auth-pages/auth-pages.controller.js';
 import { LegalPagesModule } from './legal/legal-pages.controller.js';
 import { ReviewsModule } from './reviews/reviews.js';
@@ -58,6 +59,7 @@ import { UsersModule } from './users/users.module.js';
     DiaryModule,
     AuthPagesModule,
     AdminPageModule,
+    BrandModule,
     LegalPagesModule,
     ScanResultsModule,
     ReviewsModule,

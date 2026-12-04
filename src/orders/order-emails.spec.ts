@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { DatabaseService } from '../database/database.service.js';
 import { EmailError, type EmailService } from '../email/email.service.js';
 import type { ConfigService } from '@nestjs/config';
-import { OrderEmailsService, orderEmail, teamOrderEmail, trackingUrl } from './order-emails.js';
+import { emailImageUrl, OrderEmailsService, orderEmail, teamOrderEmail, trackingUrl } from './order-emails.js';
+import { writeFileSync } from 'node:fs';
 import type { AdminItemRow, OrderRow, OrdersRepository } from './orders.repository.js';
 
 const order = (over: Partial<OrderRow> = {}): OrderRow => ({
@@ -53,6 +54,36 @@ const items: AdminItemRow[] = [
 ];
 
 describe('order email content', () => {
+  it('shows each product with its photo, a small copy from store CDNs', () => {
+    const withPhoto = [{ ...items[0], image_url: 'https://cdn.shopify.com/s/files/1/x/products/cream.jpg?v=1' }];
+    const email = orderEmail('shipped', order(), withPhoto);
+    expect(email.html).toContain('<img src="https://cdn.shopify.com/s/files/1/x/products/cream.jpg?v=1&amp;width=160"');
+    expect(email.html).toContain('width="64" height="64"');
+    // A product without a photo gets a plain tile, and the text version is unchanged.
+    expect(orderEmail('paid', order(), items).html).not.toContain('width="64" height="64"');
+    // Every email starts with the Clara logo and shows the order's status above its products.
+    expect(email.html).toContain('/api/v1/brand/logo.png');
+    expect(email.html).toContain('On its way');
+    expect(email.text).toContain('Status: On its way');
+    if (process.env.EMAIL_OUT) {
+      writeFileSync(process.env.EMAIL_OUT, email.html);
+    }
+  });
+
+  it('has an email for every status, each with the order details', () => {
+    for (const kind of ['paid', 'preparing', 'shipped', 'delivered', 'refunded', 'cancelled'] as const) {
+      const email = orderEmail(kind, order(), items);
+      expect(email.text).toContain('Order #100001');
+      expect(email.html).toContain('Hydrating Cleanser');
+    }
+  });
+
+  it('only uses https image links', () => {
+    expect(emailImageUrl('http://example.com/a.jpg')).toBeNull();
+    expect(emailImageUrl(null)).toBeNull();
+    expect(emailImageUrl('https://target.scene7.com/is/image/a?wid=800')).toBe('https://target.scene7.com/is/image/a?wid=800');
+  });
+
   it('confirms payment with the items, totals and address, and escapes names', () => {
     const email = orderEmail('paid', order(), items);
     expect(email.subject).toBe('Your Clara order #100001 is confirmed');
@@ -66,10 +97,13 @@ describe('order email content', () => {
     expect(email.html).not.toContain('14.00');
   });
 
-  it('gives a tracking button for known carriers', () => {
+  it('says the order shipped, without a carrier or tracking number', () => {
     const email = orderEmail('shipped', order(), items);
-    expect(email.text).toContain('Tracking number: 9400 1118');
-    expect(email.text).toContain('Track my parcel: https://tools.usps.com/go/TrackConfirmAction?tLabels=9400%201118');
+    expect(email.text).toContain('has shipped and is on its way to you');
+    expect(email.text).toContain('Profile, My Orders');
+    expect(email.text).not.toContain('Tracking number');
+    expect(email.text).not.toContain('Track my parcel');
+    expect(email.html).not.toContain('9400 1118');
     expect(trackingUrl('Local courier', '1')).toBeNull();
     expect(trackingUrl('UPS', '1Z')).toBe('https://www.ups.com/track?tracknum=1Z');
   });

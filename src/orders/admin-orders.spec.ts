@@ -93,12 +93,12 @@ describe('statusChangeProblem', () => {
     expect(statusChangeProblem('pending_payment', { to: 'shipped', carrier: 'USPS', trackingNumber: '1' })).toMatch(/only become/);
   });
 
-  it('asks for tracking when moving back to shipped only if the order has none', () => {
-    expect(statusChangeProblem('delivered', { to: 'shipped' })).toMatch(/tracking/);
+  it('ships without a carrier or tracking number (Clara is not linked to a courier)', () => {
+    expect(statusChangeProblem('delivered', { to: 'shipped' })).toBeNull();
+    expect(statusChangeProblem('paid', { to: 'shipped' })).toBeNull();
   });
 
-  it('needs tracking to ship and a note to refund or cancel', () => {
-    expect(statusChangeProblem('ordered_from_store', { to: 'shipped', carrier: 'USPS' })).toMatch(/tracking/);
+  it('needs a note to refund or cancel', () => {
     expect(statusChangeProblem('paid', { to: 'refunded', note: '  ' })).toMatch(/note/);
     expect(statusChangeProblem('pending_payment', { to: 'cancelled' })).toMatch(/note/);
     expect(statusChangeProblem('delivered', { to: 'refunded', note: 'Damaged' })).toBeNull();
@@ -172,14 +172,29 @@ describe('AdminOrdersService', () => {
 });
 
 describe('AdminOrdersService customer emails', () => {
-  it('emails the customer when a confirmed order ships, and when an older bought order ships', async () => {
+  it('emails the customer about every status change, each time', async () => {
     const confirmed = build();
-    await confirmed.service.changeStatus(admin, 'o1', { status: 'shipped', carrier: 'USPS', tracking_number: '9400' });
-    expect(confirmed.emails.send).toHaveBeenCalledWith('o1', 'shipped');
+    await confirmed.service.changeStatus(admin, 'o1', { status: 'shipped' });
+    expect(confirmed.emails.send).toHaveBeenCalledWith('o1', 'shipped', true);
 
     const older = build({ adminFind: vi.fn().mockResolvedValue(order({ status: 'ordered_from_store' })) });
-    await older.service.changeStatus(admin, 'o1', { status: 'shipped', carrier: 'USPS', tracking_number: '9400' });
-    expect(older.emails.send).toHaveBeenCalledWith('o1', 'shipped');
+    await older.service.changeStatus(admin, 'o1', { status: 'shipped' });
+    expect(older.emails.send).toHaveBeenCalledWith('o1', 'shipped', true);
+
+    // Moved back to confirmed: the customer hears it is being prepared again.
+    const back = build({ adminFind: vi.fn().mockResolvedValue(order({ status: 'shipped' })) });
+    await back.service.changeStatus(admin, 'o1', { status: 'paid' });
+    expect(back.emails.send).toHaveBeenCalledWith('o1', 'preparing', true);
+  });
+
+  it('moves several orders at once and reports the ones that could not move', async () => {
+    const adminFind = vi.fn().mockImplementation((id: string) => Promise.resolve(order(id === 'o2' ? { id, status: 'refunded' } : { id })));
+    const { service, emails } = build({ adminFind });
+    const result = await service.bulkChangeStatus(admin, { ids: ['o1', 'o2', 'o1'], status: 'shipped' });
+    expect(result.changed).toBe(1);
+    expect(result.results).toHaveLength(2);
+    expect(result.results.find((item) => item.id === 'o2')).toMatchObject({ ok: false, error: expect.stringMatching(/refunded/) });
+    expect(emails.send).toHaveBeenCalledTimes(1);
   });
 
   it('resends only emails for steps the order has reached', async () => {

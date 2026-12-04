@@ -9,6 +9,8 @@ import {
   AdminOrderDetailDto,
   AdminOrderListDto,
   AdminOrdersQueryDto,
+  BulkChangeOrderStatusDto,
+  BulkChangeResultDto,
   ChangeOrderStatusDto,
 } from './dto/admin-order.dto.js';
 
@@ -30,6 +32,17 @@ export class AdminOrdersController {
     return this.orders.list(query);
   }
 
+  @Post('bulk-status')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Move several orders to the same status',
+    description: 'Each order is checked and changed on its own and its customer emailed; the result lists any order that could not move and why.',
+  })
+  @ApiOkResponse({ type: BulkChangeResultDto })
+  bulkChangeStatus(@CurrentUser() admin: AuthenticatedUser, @Body() body: BulkChangeOrderStatusDto): Promise<BulkChangeResultDto> {
+    return this.orders.bulkChangeStatus(admin, body);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'One order with its items, margin and full status history' })
   @ApiOkResponse({ type: AdminOrderDetailDto })
@@ -41,7 +54,7 @@ export class AdminOrdersController {
   @ApiOperation({
     summary: 'Move an order to its next step',
     description:
-      'paid -> shipped (carrier and tracking_number required) -> delivered. Refund a paid order in Stripe first, then mark it refunded (note required). Only an unpaid order can be cancelled. The change and who made it go into the order history.',
+      'paid -> shipped -> delivered, or back a step. Refund a paid order in Stripe first, then mark it refunded (note required). Only an unpaid order can be cancelled. The customer is emailed about every change; the change and who made it go into the order history.',
   })
   @ApiOkResponse({ type: AdminOrderDetailDto })
   changeStatus(
@@ -56,7 +69,7 @@ export class AdminOrdersController {
   @HttpCode(200)
   @ApiOperation({
     summary: 'Send a customer email again',
-    description: 'kind is paid, shipped, delivered or refunded, and the order must have reached that step. The order detail lists every email and whether Resend accepted it.',
+    description: 'kind is paid, preparing, shipped, delivered, refunded or cancelled, and the order must have reached that step. The order detail lists every email and whether Resend accepted it.',
   })
   @ApiOkResponse({ type: AdminOrderDetailDto })
   resendEmail(

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsISO8601, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsIn, IsISO8601, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import { ORDER_STATUSES, type OrderStatus } from '../admin-order-rules.js';
 import { OrderDto, OrderItemDto } from './order.dto.js';
 
@@ -31,14 +31,14 @@ export class ChangeOrderStatusDto {
   @IsIn(ORDER_STATUSES)
   status!: OrderStatus;
 
-  @ApiProperty({ required: false, example: 'USPS', description: 'Needed for shipped.' })
+  @ApiProperty({ required: false, example: 'USPS', description: 'Optional, kept for the team only (customers never see it).' })
   @IsOptional()
   @Transform(trim)
   @IsString()
   @MaxLength(64)
   carrier?: string;
 
-  @ApiProperty({ required: false, example: '9400111899223197428490', description: 'Needed for shipped.' })
+  @ApiProperty({ required: false, example: '9400111899223197428490', description: 'Optional, kept for the team only (customers never see it).' })
   @IsOptional()
   @Transform(trim)
   @IsString()
@@ -51,6 +51,40 @@ export class ChangeOrderStatusDto {
   @IsString()
   @MaxLength(500)
   note?: string;
+}
+
+/** Several orders to the same status at once (the admin page's bulk action). */
+export class BulkChangeOrderStatusDto {
+  @ApiProperty({ type: [String], description: 'Order ids, 1 to 100.' })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @IsUUID('all', { each: true })
+  ids!: string[];
+
+  @ApiProperty({ enum: ORDER_STATUSES, example: 'shipped' })
+  @IsIn(ORDER_STATUSES)
+  status!: OrderStatus;
+
+  @ApiProperty({ required: false, description: 'Needed for refunded and cancelled; the same note goes on every order.' })
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(500)
+  note?: string;
+}
+
+export class BulkChangeOneResultDto {
+  @ApiProperty() id!: string;
+  @ApiProperty({ type: String, nullable: true }) number!: string | null;
+  @ApiProperty() ok!: boolean;
+  @ApiProperty({ type: String, nullable: true, description: 'The order status after the change (or as it stayed).' }) status!: string | null;
+  @ApiProperty({ type: String, nullable: true, description: 'Why this order did not change.' }) error!: string | null;
+}
+
+export class BulkChangeResultDto {
+  @ApiProperty({ description: 'How many orders changed.' }) changed!: number;
+  @ApiProperty({ type: [BulkChangeOneResultDto] }) results!: BulkChangeOneResultDto[];
 }
 
 export class AdminOrderItemDto extends OrderItemDto {
