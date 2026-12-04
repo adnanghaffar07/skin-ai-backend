@@ -115,14 +115,16 @@ export class OrdersService {
       quantities.set(item.product_id, Math.min(10, (quantities.get(item.product_id) ?? 0) + item.quantity));
     }
     let products = await this.repo.loadProducts([...quantities.keys()], body.market_code);
-    // The price charged must be the store's price right now plus the markup, and the product must still be in stock.
+    // The price charged must be the store's price right now plus the markup.
     if (await this.confirmLivePrices(products, body.market_code)) {
       products = await this.repo.loadProducts([...quantities.keys()], body.market_code);
     }
     const byId = new Map(products.map((product) => [product.id, product]));
+    // A product needs a price to be ordered. The store's stock status is not used: the team orders from the store by hand
+    // (Dec 2026 decision), so a product the store lists as sold out can still be ordered.
     const unavailable = [...quantities.keys()].filter((id) => {
       const product = byId.get(id);
-      return !product?.amount || !product.currency_code || product.in_stock === false;
+      return !product?.amount || !product.currency_code;
     });
     if (unavailable.length > 0) {
       throw new ApiException(409, ErrorCode.PRODUCT_UNAVAILABLE, 'Some products in the cart are no longer available.', [
