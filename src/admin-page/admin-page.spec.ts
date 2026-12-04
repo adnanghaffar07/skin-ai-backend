@@ -28,6 +28,7 @@ describe('team orders page', () => {
     expect(policy).toContain(`script-src 'nonce-${nonce}'`);
     expect(policy).toContain("connect-src 'self' https://x.supabase.co");
     expect(policy).toContain("frame-ancestors 'none'");
+    expect(policy).toContain("img-src 'self' https:");
     expect(page.headers['Cache-Control']).toBe('no-store');
     expect(page.headers['X-Robots-Tag']).toBe('noindex, nofollow');
     expect(page.html()).toContain('"key":"sb_publishable_test"');
