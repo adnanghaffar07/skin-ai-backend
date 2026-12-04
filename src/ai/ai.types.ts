@@ -41,7 +41,24 @@ export interface AiScan {
   captured_at: string;
   findings: { feature: string; level: string; score: number | null }[];
   photo_issues: string[];
+  /** A continuous scan's photos (front, sides, up, down), each with its own findings (AI layer, Dec 2026). */
+  frames?: AiScanFrameInput[];
 }
+
+/** One photo of a continuous scan, as the app sends it. */
+export interface AiScanFrameInput {
+  angle: AiFrameAngle;
+  findings: { feature: string; level: string; score: number | null }[];
+  photo_issues: string[];
+}
+
+export const AI_FRAME_ANGLES = ['front', 'left', 'right', 'up', 'down'] as const;
+export type AiFrameAngle = (typeof AI_FRAME_ANGLES)[number];
+
+/** One frame in the AI service's shape: its angle, the levels read from it, and what was wrong with the capture. */
+export type AiScanFrame = { angle: AiFrameAngle } & Partial<Record<'redness' | 'shine' | 'darkCircles' | 'blemishes', string>> & {
+  photo_issues?: string[];
+};
 
 /** The scan as the AI service reads it (handover v1.1): one level per feature, sent only when all four were read. */
 export type AiScanLevels = Record<'redness' | 'shine' | 'darkCircles' | 'blemishes', string> & {
@@ -62,7 +79,8 @@ export interface AiRecommendRequest {
   currency: string;
   profile: AiProfile;
   /** The newest face scan's levels when the app sent all four, otherwise null (questionnaire only). */
-  scan: AiScanLevels | null;
+  /** One set of levels (a single photo), or `frames` (a continuous scan the service combines into one result). */
+  scan: AiScanLevels | { frames: AiScanFrame[] } | null;
   /** Where the person is (at least the country), so the AI allows for the weather and season. */
   environment: AiEnvironment | null;
   limits: { max_products: number; categories: string[] };

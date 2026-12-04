@@ -1,4 +1,4 @@
-import { AI_SCHEMA_VERSION, type AiProduct, type AiRecommendRequest, type AiScan, type AiScanLevels } from '../ai/ai.types.js';
+import { AI_FRAME_ANGLES, AI_SCHEMA_VERSION, type AiFrameAngle, type AiProduct, type AiRecommendRequest, type AiScan, type AiScanFrame, type AiScanFrameInput, type AiScanLevels } from '../ai/ai.types.js';
 
 /**
  * The phone's photo problems in the AI service's words. Problems with no AI equivalent (too bright, tilted...) are left out:
@@ -40,7 +40,28 @@ export function cleanScan(raw: unknown, now: Date = new Date()): AiScan | null {
   if (!captured || Number.isNaN(captured.getTime()) || captured.getTime() > now.getTime() + 5 * 60 * 1000) {
     return null;
   }
-  const findings = (Array.isArray(input.findings) ? input.findings : [])
+  const unique = cleanFindings(input.findings);
+  if (!unique.length) {
+    return null;
+  }
+  // A continuous scan's photos: at most 8, each with a known angle and at least one reading.
+  const frames = (Array.isArray(input.frames) ? input.frames : [])
+    .filter((f): f is Record<string, unknown> => !!f && typeof f === 'object' && AI_FRAME_ANGLES.includes(f.angle as AiFrameAngle))
+    .map(f => ({ angle: f.angle as AiFrameAngle, findings: cleanFindings(f.findings), photo_issues: cleanIssues(f.photo_issues) }))
+    .filter(f => f.findings.length > 0)
+    .slice(0, 8);
+  return {
+    source: 'on_device',
+    captured_at: captured.toISOString(),
+    findings: unique,
+    photo_issues: cleanIssues(input.photo_issues),
+    ...(frames.length ? { frames } : {}),
+  };
+}
+
+/** Known features with known levels, once each, score kept to 0-100. */
+function cleanFindings(raw: unknown): AiScan['findings'] {
+  const findings = (Array.isArray(raw) ? raw : [])
     .filter((f): f is Record<string, unknown> => !!f && typeof f === 'object')
     .filter(f => SCAN_FEATURES.includes(f.feature as string) && SCAN_LEVELS.includes(f.level as string))
     .map(f => ({
@@ -48,23 +69,38 @@ export function cleanScan(raw: unknown, now: Date = new Date()): AiScan | null {
       level: f.level as string,
       score: typeof f.score === 'number' && Number.isFinite(f.score) ? Math.max(0, Math.min(100, Math.round(f.score))) : null,
     }));
-  const unique = findings.filter((f, i) => findings.findIndex(o => o.feature === f.feature) === i);
-  if (!unique.length) {
-    return null;
+  return findings.filter((f, i) => findings.findIndex(o => o.feature === f.feature) === i);
+}
+
+function cleanIssues(raw: unknown): string[] {
+  const issues = (Array.isArray(raw) ? raw : []).filter((issue): issue is string => typeof issue === 'string' && PHOTO_ISSUES.test(issue));
+  return [...new Set(issues)].slice(0, 10);
+}
+
+/** The phone's photo problems in the AI service's words, unknown ones left out. */
+const aiIssues = (issues: string[]) => [...new Set(issues.map(issue => AI_PHOTO_ISSUES[issue]).filter((issue): issue is string => !!issue))];
+
+/** One frame as the AI service reads it: its angle, the levels read from it, and its capture problems. */
+function aiFrame(frame: AiScanFrameInput): AiScanFrame {
+  const out: AiScanFrame = { angle: frame.angle };
+  for (const finding of frame.findings) {
+    out[finding.feature as 'redness' | 'shine' | 'darkCircles' | 'blemishes'] = finding.level;
   }
-  const issues = (Array.isArray(input.photo_issues) ? input.photo_issues : []).filter(
-    (issue): issue is string => typeof issue === 'string' && PHOTO_ISSUES.test(issue),
-  );
-  return { source: 'on_device', captured_at: captured.toISOString(), findings: unique, photo_issues: [...new Set(issues)].slice(0, 10) };
+  const issues = aiIssues(frame.photo_issues);
+  return issues.length ? { ...out, photo_issues: issues } : out;
 }
 
 /**
  * The scan in the AI service's shape: { redness, shine, darkCircles, blemishes } with one level each. Null unless all
  * four were read, so a partial scan never reads as "none found" for the missing ones.
  */
-export function scanLevels(scan: AiScan | null): AiScanLevels | null {
+export function scanLevels(scan: AiScan | null): AiScanLevels | { frames: AiScanFrame[] } | null {
   if (!scan) {
     return null;
+  }
+  // A continuous scan goes as its frames; the AI service takes the middle value across them (AI layer, Dec 2026).
+  if (scan.frames?.length) {
+    return { frames: scan.frames.map(aiFrame) };
   }
   const level = (feature: string) => scan.findings.find(f => f.feature === feature)?.level;
   const redness = level('redness');
@@ -74,7 +110,7 @@ export function scanLevels(scan: AiScan | null): AiScanLevels | null {
   if (!(redness && shine && darkCircles && blemishes)) {
     return null;
   }
-  const issues = [...new Set(scan.photo_issues.map(issue => AI_PHOTO_ISSUES[issue]).filter((issue): issue is string => !!issue))];
+  const issues = aiIssues(scan.photo_issues);
   return { redness, shine, darkCircles, blemishes, ...(issues.length ? { photo_issues: issues } : {}) };
 }
 

@@ -16,7 +16,9 @@ export class CreateRecommendationDto {
   @ApiProperty({
     required: false,
     description:
-      'What the phone read from the newest face scan (findings only, never the photo). Passed to the AI service; invalid parts are dropped.',
+      'What the phone read from the newest face scan (findings only, never the photo). A continuous scan also sends `frames` ' +
+      '(up to 8: front, left, right, up, down, each with its findings and photo_issues), passed to the AI service as scan.frames. ' +
+      'Invalid parts are dropped.',
     example: {
       source: 'on_device',
       captured_at: '2026-11-21T09:10:00Z',

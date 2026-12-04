@@ -254,6 +254,37 @@ describe('cleanScan', () => {
     expect(toAiRequest(profile(), 'US', 'USD', 'r1').scan).toBeNull();
     expect(toAiRequest(profile(), 'US', 'USD', 'r1').schema_version).toBe('1.1');
   });
+
+  it('sends a continuous scan as its frames, each in the AI service\'s words (AI layer, Dec 2026)', () => {
+    const level = (feature: string, value: string) => ({ feature, level: value, score: 10 });
+    const continuous = cleanScan(
+      {
+        captured_at: '2026-11-21T09:10:00Z',
+        findings: [level('redness', 'mild'), level('shine', 'none'), level('darkCircles', 'none'), level('blemishes', 'mild')],
+        photo_issues: [],
+        frames: [
+          { angle: 'front', findings: [level('redness', 'mild'), level('shine', 'none'), level('darkCircles', 'none'), level('blemishes', 'mild')], photo_issues: [] },
+          { angle: 'left', findings: [level('redness', 'moderate')], photo_issues: ['too-dark'] },
+          { angle: 'sideways', findings: [level('redness', 'high')], photo_issues: [] },
+          { angle: 'right', findings: [], photo_issues: [] },
+        ],
+      },
+      now,
+    );
+    expect(continuous?.frames?.map(frame => frame.angle)).toEqual(['front', 'left']);
+    expect(toAiRequest(profile(), 'US', 'USD', 'r1', continuous).scan).toEqual({
+      frames: [
+        { angle: 'front', redness: 'mild', shine: 'none', darkCircles: 'none', blemishes: 'mild' },
+        { angle: 'left', redness: 'moderate', photo_issues: ['low_light'] },
+      ],
+    });
+  });
+
+  it('keeps at most 8 frames', () => {
+    const frame = { angle: 'front', findings: [{ feature: 'redness', level: 'none', score: 1 }], photo_issues: [] };
+    const many = cleanScan({ captured_at: '2026-11-21T09:10:00Z', findings: frame.findings, frames: Array(12).fill(frame) }, now);
+    expect(many?.frames).toHaveLength(8);
+  });
 });
 
 describe('guidanceOf', () => {
