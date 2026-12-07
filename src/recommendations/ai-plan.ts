@@ -202,8 +202,9 @@ export interface AiPlan extends Plan {
 
 /**
  * The plan from the AI service's picks, in its order, after Clara's own safety rules. Whatever the AI says, a product
- * is left out when it is out of stock, contains something the person avoids, has unknown ingredients while they have an
- * avoid-list, or is a retinoid for someone under 18.
+ * is left out when it contains something the person avoids, has unknown ingredients while they have an
+ * avoid-list, or is a retinoid for someone under 18. The store's stock status is not used (Dec 2026): Clara orders
+ * every product itself, so one the store lists as sold out can still be recommended.
  */
 export function planFromAi(found: AiProduct[], saved: SavedProduct[], profile: ProfileContext): AiPlan {
   const byKey = new Map(saved.map((item) => [item.key, item]));
@@ -212,10 +213,6 @@ export function planFromAi(found: AiProduct[], saved: SavedProduct[], profile: P
   for (const product of found) {
     const row = byKey.get(productKey(product));
     if (!row) {
-      continue;
-    }
-    if (!row.in_stock) {
-      limitations.add('out_of_stock_removed');
       continue;
     }
     // A flag says the ingredient is there even when the full list is unknown, so it is checked first.
