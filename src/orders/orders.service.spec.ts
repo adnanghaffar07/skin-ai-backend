@@ -246,6 +246,45 @@ describe('OrdersService.create: live price and stock check before charging', () 
   });
 });
 
+describe('OrdersService.checkStock (wishlist recheck, AI service doc Dec 2026)', () => {
+  const ok = (external_id: string, amount: string) => ({ external_id, status: 'ok', price: { amount, currency: 'USD' }, in_stock: true, url: `https://s.com/${external_id}` });
+
+  it('saves what the store says now: back in stock, or out of stock with the last price', async () => {
+    const checkProducts = vi.fn().mockResolvedValue([ok('a', '18.00'), { external_id: 'b', status: 'out_of_stock', price: null, in_stock: false, url: null }]);
+    const applyCheck = vi.fn().mockResolvedValue('19.52');
+    const { service, repository } = build({}, {}, { checkProducts, applyCheck });
+    const result = await service.checkStock(['a', 'b', 'a'], 'US');
+    expect(checkProducts).toHaveBeenCalledWith(['a', 'b'], 'US');
+    expect(applyCheck).toHaveBeenCalledWith('a', 'US', 'a', { amount: '18.00', currency: 'USD', inStock: true, url: 'https://s.com/a' }, 850);
+    expect(applyCheck).toHaveBeenCalledWith('b', 'US', 'b', expect.objectContaining({ inStock: false }), 850);
+    // Reloaded after saving, so the answer is the saved state.
+    expect(repository.loadProducts).toHaveBeenCalledTimes(2);
+    expect(result.checked).toBe(true);
+    expect(result.items.map((item) => item.product_id)).toEqual(['a', 'b']);
+  });
+
+  it('keeps a product the store does not know right now as it was (try again later)', async () => {
+    const applyCheck = vi.fn();
+    const { service } = build({}, {}, { checkProducts: vi.fn().mockResolvedValue([{ external_id: 'a', status: 'not_found', price: null, in_stock: false, url: null }]), applyCheck });
+    await service.checkStock(['a'], 'US');
+    expect(applyCheck).not.toHaveBeenCalled();
+  });
+
+  it('returns the last known values, unchecked, when the store cannot be reached', async () => {
+    const { service } = build({}, {}, { checkProducts: vi.fn().mockRejectedValue(new Error('502')) });
+    const result = await service.checkStock(['a'], 'US');
+    expect(result.checked).toBe(false);
+    expect(result.items.length).toBeGreaterThan(0);
+  });
+
+  it('asks nothing for an empty list', async () => {
+    const checkProducts = vi.fn();
+    const { service } = build({}, {}, { checkProducts });
+    expect(await service.checkStock([], 'US')).toEqual({ items: [], checked: true });
+    expect(checkProducts).not.toHaveBeenCalled();
+  });
+});
+
 describe('OrdersService.refreshLiveOffers (daily job)', () => {
   it('saves fresh prices and hides products the store no longer has', async () => {
     const listLiveOffers = vi.fn().mockResolvedValue([

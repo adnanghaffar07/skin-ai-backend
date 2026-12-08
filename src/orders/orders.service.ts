@@ -312,6 +312,62 @@ export class OrdersService {
   }
 
   /**
+   * Rechecks store price and stock (POST /v1/product-check) for products someone is waiting for: the wishlist, when it
+   * opens. An out-of-stock product can come back in stock or change price, and the daily job only rechecks products
+   * shown as in stock, so this is how a wishlisted one comes back. What the store says is saved; a product the store
+   * does not know right now ("not_found") is kept as it was, to try again later. When the store cannot be reached the
+   * last known values are returned, with checked false.
+   */
+  async checkStock(productIds: string[], market: string): Promise<{ items: { product_id: string; in_stock: boolean | null; amount: string | null; currency_code: string | null }[]; checked: boolean }> {
+    const ids = [...new Set(productIds)].slice(0, 50);
+    if (ids.length === 0) {
+      return { items: [], checked: true };
+    }
+    let products = await this.repo.loadProducts(ids, market);
+    const live = products.filter((product) => product.offer_source === 'ai' && product.retailer_external_id);
+    let checked = live.length === 0;
+    if (live.length > 0 && this.ai && this.intake && this.markupBp !== null) {
+      let checks: Awaited<ReturnType<AiRecommender['checkProducts']>> = null;
+      try {
+        checks = await this.ai.checkProducts([...new Set(live.map((product) => product.retailer_external_id!))], market);
+      } catch (error) {
+        this.logger.warn(`Stock check failed: ${String(error)}`);
+      }
+      if (checks) {
+        checked = true;
+        const byExternalId = new Map(checks.map((check) => [check.external_id, check]));
+        let saved = false;
+        for (const product of live) {
+          const check = byExternalId.get(product.retailer_external_id!);
+          if (!check || check.status === 'not_found') {
+            continue;
+          }
+          const usable = check.status === 'ok' && check.price && check.price.currency === product.currency_code;
+          const storePrice = usable ? check.price! : { amount: product.store_amount ?? '0', currency: product.currency_code ?? '' };
+          if (!storePrice.currency) {
+            continue;
+          }
+          await this.intake.applyCheck(
+            product.id,
+            market,
+            product.retailer_external_id!,
+            { amount: storePrice.amount, currency: storePrice.currency, inStock: !!usable, url: check.url ?? null },
+            this.markupBp,
+          );
+          saved = true;
+        }
+        if (saved) {
+          products = await this.repo.loadProducts(ids, market);
+        }
+      }
+    }
+    return {
+      items: products.map((product) => ({ product_id: product.id, in_stock: product.in_stock, amount: product.amount, currency_code: product.currency_code })),
+      checked,
+    };
+  }
+
+  /**
    * The daily job: rechecks store price and stock for every product the AI found that Clara shows as in stock, so the
    * shop hides what can no longer be bought (sold out, or not in the store catalogue any more) before anyone adds it.
    */

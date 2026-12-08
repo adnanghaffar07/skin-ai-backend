@@ -96,6 +96,16 @@ describe('parseAiResponse', () => {
     expect(response.safety).toEqual({ refer_to_professional: false, reason: null });
   });
 
+  it('keeps out-of-stock products, and reads can_add_to_cart: false as out of stock (AI service doc, Dec 2026)', () => {
+    const { response, dropped } = parseAiResponse(
+      body([item({ external_id: 'A-1', in_stock: false, can_add_to_cart: false }), item({ external_id: 'A-2', in_stock: true, can_add_to_cart: false }), item({ external_id: 'A-3', can_add_to_cart: true })]),
+      'USD',
+      now,
+    );
+    expect(dropped).toEqual([]);
+    expect(response.products.map((p) => [p.external_id, p.in_stock])).toEqual([['A-1', false], ['A-2', false], ['A-3', true]]);
+  });
+
   it('drops the second copy of the same store product', () => {
     const { response, dropped } = parseAiResponse(body([item(), item({ name: 'Copy' })]), 'USD', now);
     expect(response.products).toHaveLength(1);

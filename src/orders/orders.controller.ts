@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -9,7 +9,7 @@ import {
 } from '@nestjs/swagger';
 import type { AuthenticatedUser } from '../auth/authenticated-user.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
-import { CreatedOrderDto, CreateOrderDto, OrderListDto } from './dto/order.dto.js';
+import { CreatedOrderDto, CreateOrderDto, OrderListDto, StockCheckDto, StockCheckResultDto } from './dto/order.dto.js';
 import { OrdersService } from './orders.service.js';
 
 @ApiTags('Orders')
@@ -32,6 +32,18 @@ export class OrdersController {
     @Body() body: CreateOrderDto,
   ): Promise<CreatedOrderDto> {
     return this.orders.create(user, key, body);
+  }
+
+  @Post('stock-check')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Recheck store stock and price for some products (the wishlist)',
+    description:
+      'At most 50 products. Asks the store now (POST /v1/product-check on the AI service), saves what it says and returns each product: an out-of-stock one can be back in stock or have a new price. `checked` is false when the store could not be reached; the values are then the last known ones.',
+  })
+  @ApiOkResponse({ type: StockCheckResultDto })
+  stockCheck(@Body() body: StockCheckDto): Promise<StockCheckResultDto> {
+    return this.orders.checkStock(body.product_ids, body.market_code);
   }
 
   @Get()

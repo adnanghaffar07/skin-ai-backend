@@ -125,7 +125,8 @@ function product(raw: unknown, currency: string, now: Date): AiProduct | string 
     category: category as AiCategory,
     price,
     compare_at_price: money(raw.compare_at_price, currency),
-    in_stock: raw.in_stock,
+    // The service also says can_add_to_cart (Dec 2026); a product it says cannot be bought counts as out of stock.
+    in_stock: raw.in_stock && raw.can_add_to_cart !== false,
     checked_at: checkedAt.toISOString(),
     image_url: httpsUrl(raw.image_url),
     // An empty list says nothing about the product, so it counts as unknown.

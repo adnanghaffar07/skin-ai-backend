@@ -3,6 +3,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayMinSize,
+  IsArray,
   IsEmail,
   IsIn,
   IsInt,
@@ -189,4 +190,34 @@ export class PaymentsConfigDto {
     ],
   })
   shipping_options!: { id: string; region: string; title: string; eta: string; amount: string; free_over: string | null }[];
+}
+
+/** POST /orders/stock-check: products to recheck with the store (the wishlist, when it opens). */
+export class StockCheckDto {
+  @ApiProperty({ type: [String], description: 'Clara product ids, at most 50.' })
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsUUID('all', { each: true })
+  product_ids!: string[];
+
+  @ApiProperty({ example: 'US' })
+  @IsString()
+  @Matches(/^[A-Z]{2}$/)
+  market_code!: string;
+}
+
+export class StockCheckItemDto {
+  @ApiProperty() product_id!: string;
+  @ApiProperty({ nullable: true, description: 'False when no store has it right now; null when Clara has no store offer.' })
+  in_stock!: boolean | null;
+  @ApiProperty({ nullable: true, example: '17.57', description: "Clara's price now (store price plus markup)." })
+  amount!: string | null;
+  @ApiProperty({ nullable: true, example: 'USD' })
+  currency_code!: string | null;
+}
+
+export class StockCheckResultDto {
+  @ApiProperty({ type: [StockCheckItemDto] }) items!: StockCheckItemDto[];
+  @ApiProperty({ description: 'False when the store could not be reached: the items are the last known values.' })
+  checked!: boolean;
 }
