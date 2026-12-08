@@ -4,6 +4,17 @@ import { DatabaseService } from '../database/database.service.js';
 import { CLEARED_ON_MOVE_BACK, STATUS_TIMESTAMP, type OrderStatus, type StatusChange } from './admin-order-rules.js';
 
 /** A product as it can be ordered right now: Clara's current price and where the team buys it. */
+export interface OutOfStockRow extends QueryResultRow {
+  id: string;
+  name: string;
+  brand: string;
+  image_url: string | null;
+  retailer_name: string | null;
+  retailer_url: string | null;
+  checked_at: Date | null;
+  wishlisted: number;
+}
+
 export interface OrderableProduct extends QueryResultRow {
   id: string;
   name: string;
@@ -98,6 +109,35 @@ const ORDER_COLUMNS = `
 @Injectable()
 export class OrdersRepository {
   constructor(private readonly database: DatabaseService) {}
+
+  /**
+   * Inventory for the team: products out of stock at every store Clara buys from in the market (the catalogue's rule:
+   * no offer in stock and at least one offer on record), with the store, when it was last checked and how many
+   * customers have it on their wishlist. Most-wished first.
+   */
+  adminOutOfStock(market: string): Promise<OutOfStockRow[]> {
+    return this.database.query<OutOfStockRow>(
+      `
+      select p.id, p.name, b.name as brand,
+        (select m.url from public.product_media m where m.product_id = p.id order by m.position limit 1) as image_url,
+        offer.retailer_name, offer.url as retailer_url, offer.checked_at,
+        (select count(*)::int from public.user_saved_lists l where l.wishlist ? p.id::text) as wishlisted
+      from public.products p
+      join public.brands b on b.id = p.brand_id
+      join lateral (
+        select o.retailer_name, o.url, o.checked_at
+        from public.product_offers o
+        where o.product_id = p.id and o.market_code = $1
+        order by o.checked_at desc limit 1
+      ) offer on true
+      where p.status = 'active' and p.deleted_at is null
+        and not exists (select 1 from public.product_offers o where o.product_id = p.id and o.market_code = $1 and o.in_stock)
+      order by wishlisted desc, b.name, p.name
+      limit 500
+      `,
+      [market],
+    );
+  }
 
   /** Current price (cheapest active variant, as in the catalogue) and the freshest store offer for each product. */
   loadProducts(ids: string[], market: string): Promise<OrderableProduct[]> {

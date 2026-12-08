@@ -66,6 +66,8 @@ h2.title{font-size:22px;line-height:1.25}
 /* Page head */
 .head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
 .head p{margin:6px 0 0;color:var(--muted)}
+.stockhead{margin-top:40px}
+.prod{display:flex;align-items:center;gap:12px}
 
 /* Status cards (also the filters) */
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:24px}
@@ -229,6 +231,17 @@ const BODY = `
       </table></div>
       <div class="empty" id="empty" hidden></div>
       <div class="more" id="moreBox" hidden><button class="btn ghost small" id="more">Show older orders</button></div>
+    </div>
+    <div class="head stockhead">
+      <div><h2 class="title">Out of stock</h2><p>Products no store has in stock. Customers can only add these to their wishlist; most-wished first.</p></div>
+    </div>
+    <div class="card">
+      <div class="toolbar"><span class="count" id="stockCount"></span></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Product</th><th class="hide-sm">Store</th><th class="hide-md">Last checked</th><th class="num">Wishlists</th></tr></thead>
+        <tbody id="stockRows"></tbody>
+      </table></div>
+      <div class="empty" id="stockEmpty" hidden>Everything is in stock.</div>
     </div>
   </section>
 
@@ -397,10 +410,18 @@ var again=m.kind!=='team_paid'?el('button',{cls:'btn link small',type:'button',t
 return el('li',{},[el('div',{cls:'what'},[el('strong',{text:EMAIL[m.kind]||m.kind}),' ',el('span',{cls:'tag '+m.status,text:m.status}),el('div',{cls:'small muted',text:'To '+m.to+' · '+when(m.at)}),m.error?el('div',{cls:'small',style:'color:#C0362F',text:m.error}):null]),again]);})):el('p',{cls:'small muted',text:'No emails yet.'})]);
 box.appendChild(head);box.appendChild(el('div',{cls:'layout'},[el('div',{cls:'col'},[items,history]),el('div',{cls:'col'},[status,customer,emails])]));}
 
+/* Inventory: products out of stock at every store (customers can only wishlist them). */
+function loadStock(){return api('/admin/inventory/out-of-stock').then(function(d){var rows=$('stockRows');rows.textContent='';
+d.items.forEach(function(p){var store=p.retailer_name||'-';
+var link=httpsUrl(p.retailer_url)?el('a',{href:p.retailer_url,target:'_blank',rel:'noopener noreferrer',text:store}):store;
+rows.appendChild(el('tr',{},[el('td',{},[el('div',{cls:'prod'},[thumb(p),el('div',{},[el('strong',{text:p.name}),el('div',{cls:'muted',text:p.brand})])])]),
+el('td',{cls:'hide-sm'},[link]),el('td',{cls:'hide-md',text:when(p.checked_at)}),el('td',{cls:'num',text:String(p.wishlisted)})]));});
+$('stockCount').textContent=d.items.length+(d.items.length===1?' product':' products');$('stockEmpty').hidden=d.items.length>0;}).catch(fail);}
+
 function route(){var m=/^#order=([0-9a-f-]{36})$/.exec(location.hash);
 if(!session()){signedOut('');return;}
 if(m){show('detailView');$('detail').textContent='Loading...';api('/admin/orders/'+m[1]).then(render).catch(function(e){$('detail').textContent='';fail(e);});}
-else{show('listView');stats();load(false);counts();}}
+else{show('listView');stats();load(false);counts();loadStock();}}
 function start(){var s=session();$('who').textContent=s?s.email:'';route();}
 start();
 `;

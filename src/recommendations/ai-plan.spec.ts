@@ -129,7 +129,7 @@ describe('planFromAi', () => {
     expect(plan.limitations).toEqual([]);
   });
 
-  it('removes what Clara must not show, whatever the AI says; stock status is not one of them', () => {
+  it('removes what Clara must not show, whatever the AI says', () => {
     const found = [ai('stock'), ai('avoid'), ai('unknown'), ai('ok', 'moisturizers')];
     const rows = [
       saved('stock', { in_stock: false }),
@@ -138,8 +138,8 @@ describe('planFromAi', () => {
       saved('ok', { category_code: 'moisturizers' }),
     ];
     const plan = planFromAi(found, rows, profile({ avoid_codes: ['fragrance'] }));
-    expect(plan.products.map((p) => p.id)).toEqual(['p-stock', 'p-ok']);
-    expect(plan.limitations).toEqual(['avoided_ingredient_removed', 'ingredient_data_missing']);
+    expect(plan.products.map((p) => p.id)).toEqual(['p-ok']);
+    expect(plan.limitations).toEqual(['avoided_ingredient_removed', 'ingredient_data_missing', 'no_product_for_cleansers', 'out_of_stock_removed']);
   });
 
   it('shows a product with unknown ingredients when nothing is avoided', () => {

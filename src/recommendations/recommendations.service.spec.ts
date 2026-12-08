@@ -131,7 +131,7 @@ describe('RecommendationsService.create with the AI service', () => {
   });
 
   it('falls back when nothing the AI found can be shown', async () => {
-    const { repo, service } = setup(vi.fn().mockResolvedValue(result([found('a')])), []);
+    const { repo, service } = setup(vi.fn().mockResolvedValue(result([found('a')])), [savedRow('a', { in_stock: false })]);
     await service.create(user, 'key', body);
     const saved = repo.save.mock.calls[0][0];
     expect(saved.basis).toBe('self_reported');

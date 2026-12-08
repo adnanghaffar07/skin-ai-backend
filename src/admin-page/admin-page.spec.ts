@@ -48,4 +48,14 @@ describe('team orders page', () => {
     // Store links are only made into links when they are https.
     expect(script).toContain('/^https:\\/\\/[^\\s"\'<>]+$/.test(i.retailer_url)');
   });
+
+  it('shows the team the out-of-stock inventory, with store links only when https', () => {
+    const page = adminPage('n', 'https://x.supabase.co', 'k');
+    expect(page).toContain('<h2 class="title">Out of stock</h2>');
+    expect(page).toContain('id="stockRows"');
+    const script = /<script nonce="n">([\s\S]*)<\/script><\/body>/.exec(page)![1]!;
+    expect(script).toContain("api('/admin/inventory/out-of-stock')");
+    expect(script).toContain('httpsUrl(p.retailer_url)');
+    expect(script).toContain('loadStock();');
+  });
 });

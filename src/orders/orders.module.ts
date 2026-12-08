@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { AiModule } from '../ai/ai.module.js';
 import { AdminGuard } from '../auth/admin.guard.js';
 import { UsersModule } from '../users/users.module.js';
+import { AdminInventoryController } from './admin-inventory.controller.js';
 import { AdminOrdersController } from './admin-orders.controller.js';
 import { AdminOrdersService } from './admin-orders.service.js';
 import { OrderEmailsService } from './order-emails.js';
@@ -14,7 +15,7 @@ import { StripeClient } from './stripe.js';
 
 @Module({
   imports: [UsersModule, AiModule],
-  controllers: [OrdersController, PaymentsController, AdminOrdersController],
+  controllers: [OrdersController, PaymentsController, AdminOrdersController, AdminInventoryController],
   providers: [
     OrdersRepository,
     OrdersService,

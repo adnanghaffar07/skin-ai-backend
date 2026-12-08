@@ -120,11 +120,11 @@ export class OrdersService {
       products = await this.repo.loadProducts([...quantities.keys()], body.market_code);
     }
     const byId = new Map(products.map((product) => [product.id, product]));
-    // A product needs a price to be ordered. The store's stock status is not used: the team orders from the store by hand
-    // (Dec 2026 decision), so a product the store lists as sold out can still be ordered.
+    // A product needs a price, and must not be out of stock at the store: an out-of-stock product can only be wishlisted
+    // in the app (CEO, Dec 2026). Unknown stock (no store offer on record) counts as available.
     const unavailable = [...quantities.keys()].filter((id) => {
       const product = byId.get(id);
-      return !product?.amount || !product.currency_code;
+      return !product?.amount || !product.currency_code || product.in_stock === false;
     });
     if (unavailable.length > 0) {
       throw new ApiException(409, ErrorCode.PRODUCT_UNAVAILABLE, 'Some products in the cart are no longer available.', [
