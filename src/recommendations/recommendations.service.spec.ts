@@ -229,6 +229,14 @@ describe('RecommendationsService.create with the AI service', () => {
       expect(saved.safety).toEqual({ refer_to_professional: true, reason: 'Worth a professional look.' });
     });
 
+    it('does not pick products for a finding the AI was unsure of', async () => {
+      const recommend = vi.fn().mockResolvedValue(result([found('a')]));
+      const { service } = setup(recommend, [savedRow('a')]);
+      const unsure = { ...reading, scan_results: [{ code: 'comedones', level: 'moderate', confidence: 'low' }, { code: 'patchy_pigmentation', level: 'mild', confidence: 'high' }] };
+      await service.create(user, 'key', readingBody({ photo_reading: unsure }));
+      expect(recommend.mock.calls[0][0].profile.concerns).toEqual(['dark_spots']);
+    });
+
     it('ignores the earlier reading when the photo itself is sent', async () => {
       const recommend = vi.fn().mockResolvedValue(result([found('a')]));
       const { repo, service } = setup(recommend, [savedRow('a')]);

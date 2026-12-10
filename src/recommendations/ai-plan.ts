@@ -93,7 +93,8 @@ const PHOTO_CONCERN: Record<string, string> = {
 /** The person's concerns plus what an earlier photo reading found (mild or more), so products still answer to it. */
 export function concernsWithReading(concerns: string[], reading: AiPhotoReading | null | undefined): string[] {
   const found = (reading?.scan_results ?? [])
-    .filter(result => result.level === 'mild' || result.level === 'moderate' || result.level === 'high')
+    // The same rule the app uses for a finding: mild or stronger, and not something the AI was unsure of.
+    .filter(result => (result.level === 'mild' || result.level === 'moderate' || result.level === 'high') && result.confidence !== 'low')
     .flatMap(result => (PHOTO_CONCERN[result.code] ? [PHOTO_CONCERN[result.code]] : []));
   return [...new Set([...concerns, ...found])];
 }
