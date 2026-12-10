@@ -312,8 +312,51 @@ export class OrdersRepository {
     return rows.length > 0;
   }
 
-  findOrderTotal(orderId: string): Promise<{ total_amount: string; currency_code: string }[]> {
-    return this.database.query(`select total_amount::text, currency_code from public.orders where id = $1`, [orderId]);
+  /** The customer cancelled their own order before paying (any Stripe payment was stopped first). */
+  async cancelByCustomer(orderId: string, userId: string): Promise<boolean> {
+    const rows = await this.database.query(
+      `
+      with cancelled as (
+        update public.orders set status = 'cancelled', cancelled_at = now()
+        where id = $1 and user_id = $2 and status = 'pending_payment'
+        returning id
+      )
+      insert into public.order_status_events (order_id, from_status, to_status, note)
+      select id, 'pending_payment', 'cancelled', 'Cancelled by the customer in the app' from cancelled
+      returning order_id
+      `,
+      [orderId, userId],
+    );
+    return rows.length > 0;
+  }
+
+  findOrderTotal(orderId: string): Promise<{ total_amount: string; currency_code: string; status?: string }[]> {
+    return this.database.query(`select total_amount::text, currency_code, status::text as status from public.orders where id = $1`, [orderId]);
+  }
+
+  // ---- Saved cards (Stripe Customer) ----
+
+  /** The person's email, name and Stripe Customer (user_profiles.stripe_customer_id), if they have one yet. */
+  async findStripeCustomer(userId: string): Promise<{ email: string | null; display_name: string | null; stripe_customer_id: string | null } | null> {
+    const rows = await this.database.query<{ email: string | null; display_name: string | null; stripe_customer_id: string | null }>(
+      `select u.email::text as email, p.display_name, p.stripe_customer_id
+       from public.users u left join public.user_profiles p on p.user_id = u.id
+       where u.id = $1`,
+      [userId],
+    );
+    return rows[0] ?? null;
+  }
+
+  /** Keeps the first Stripe Customer saved for the person and returns it (a second one made at the same time loses). */
+  async saveStripeCustomer(userId: string, customerId: string): Promise<string> {
+    const rows = await this.database.query<{ stripe_customer_id: string }>(
+      `insert into public.user_profiles (user_id, stripe_customer_id) values ($1, $2)
+       on conflict (user_id) do update
+         set stripe_customer_id = coalesce(public.user_profiles.stripe_customer_id, excluded.stripe_customer_id)
+       returning stripe_customer_id`,
+      [userId, customerId],
+    );
+    return rows[0]?.stripe_customer_id ?? customerId;
   }
 
   /** Store offers found by the AI that Clara shows as in stock, least recently checked first. */

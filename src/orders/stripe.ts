@@ -7,6 +7,9 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 const STRIPE_API = 'https://api.stripe.com/v1';
 
+/** The Nest token for the Stripe client; null while payments are off. */
+export const STRIPE_CLIENT = Symbol('STRIPE_CLIENT');
+
 export interface CheckoutLine {
   name: string;
   /** Unit price in cents. */
@@ -69,6 +72,8 @@ export interface PaymentIntentInput {
   /** The order total in cents. */
   amountCents: number;
   currency: string;
+  /** The buyer's Stripe Customer, so the payment sheet can offer and save their cards. */
+  customerId?: string | null;
 }
 
 /** A PaymentIntent as Stripe returns it; `status` is e.g. requires_payment_method, processing, succeeded or canceled. */
@@ -80,7 +85,52 @@ export interface StripePaymentIntent {
   amount_received?: number | null;
   currency: string;
   client_secret: string | null;
+  customer?: string | null;
   metadata?: Record<string, string>;
+}
+
+/** A saved card as Stripe returns it (GET /v1/payment_methods/:id). */
+export interface StripePaymentMethod {
+  id: string;
+  object: 'payment_method';
+  customer: string | null;
+  card?: { brand: string; last4: string; exp_month: number; exp_year: number } | null;
+}
+
+export interface CustomerInput {
+  userId: string;
+  email: string | null;
+  name: string | null;
+}
+
+/** Stripe's form for a Customer. Pure, so it can be tested. */
+export function customerForm(input: CustomerInput): URLSearchParams {
+  const form = new URLSearchParams();
+  if (input.email) {
+    form.set('email', input.email);
+  }
+  if (input.name) {
+    form.set('name', input.name);
+  }
+  form.set('metadata[user_id]', input.userId);
+  return form;
+}
+
+/**
+ * Stripe's form for a CustomerSession: lets the app's payment sheet show the buyer's saved cards, save a new one (when
+ * the buyer ticks the box) and remove one. Only cards saved for showing again ("always") are offered. Pure, so it can be
+ * tested.
+ */
+export function customerSessionForm(customerId: string): URLSearchParams {
+  const form = new URLSearchParams();
+  const sheet = 'components[mobile_payment_element]';
+  form.set('customer', customerId);
+  form.set(`${sheet}[enabled]`, 'true');
+  form.set(`${sheet}[features][payment_method_save]`, 'enabled');
+  form.set(`${sheet}[features][payment_method_remove]`, 'enabled');
+  form.set(`${sheet}[features][payment_method_redisplay]`, 'enabled');
+  form.set(`${sheet}[features][payment_method_allow_redisplay_filters][0]`, 'always');
+  return form;
 }
 
 /** Stripe's form for a PaymentIntent. Pure, so it can be tested. */
@@ -95,6 +145,9 @@ export function paymentIntentForm(input: PaymentIntentInput): URLSearchParams {
   form.set('metadata[order_id]', input.orderId);
   form.set('metadata[order_number]', input.orderNumber);
   form.set('metadata[flow]', 'payment_sheet');
+  if (input.customerId) {
+    form.set('customer', input.customerId);
+  }
   return form;
 }
 
@@ -102,6 +155,8 @@ export class StripeError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    /** Stripe's error code, e.g. resource_missing or payment_intent_unexpected_state. */
+    readonly code?: string,
   ) {
     super(message);
   }
@@ -150,7 +205,52 @@ export class StripeClient {
     return this.intentCall(`/payment_intents/${encodeURIComponent(id)}/cancel`, new URLSearchParams(), `cancel-${id}`);
   }
 
-  private async intentCall(path: string, body?: URLSearchParams, idempotencyKey?: string): Promise<StripePaymentIntent> {
+  /** Ties the buyer's Stripe Customer to an unpaid PaymentIntent made before Clara used Customers. */
+  async setPaymentIntentCustomer(id: string, customerId: string): Promise<StripePaymentIntent> {
+    const form = new URLSearchParams();
+    form.set('customer', customerId);
+    return this.intentCall(`/payment_intents/${encodeURIComponent(id)}`, form);
+  }
+
+  private intentCall(path: string, body?: URLSearchParams, idempotencyKey?: string): Promise<StripePaymentIntent> {
+    return this.call<StripePaymentIntent>(path, 'payment_intent', body, idempotencyKey);
+  }
+
+  /** Makes the Stripe Customer that holds a person's saved cards. The same key returns the same Customer. */
+  createCustomer(input: CustomerInput, idempotencyKey: string): Promise<{ id: string; object: 'customer' }> {
+    return this.call('/customers', 'customer', customerForm(input), idempotencyKey);
+  }
+
+  /** A short-lived secret that lets the app's payment sheet show, save and remove this Customer's cards. */
+  createCustomerSession(customerId: string): Promise<{ object: 'customer_session'; client_secret: string; customer: string }> {
+    return this.call('/customer_sessions', 'customer_session', customerSessionForm(customerId));
+  }
+
+  /** The Customer's saved cards (at most 100, newest first). */
+  async listCards(customerId: string): Promise<StripePaymentMethod[]> {
+    const list = await this.call<{ object: 'list'; data: StripePaymentMethod[] }>(
+      `/customers/${encodeURIComponent(customerId)}/payment_methods?type=card&limit=100`,
+      'list',
+    );
+    return list.data ?? [];
+  }
+
+  getPaymentMethod(id: string): Promise<StripePaymentMethod> {
+    return this.call(`/payment_methods/${encodeURIComponent(id)}`, 'payment_method');
+  }
+
+  /** Removes a saved card from its Customer; it can no longer be used. */
+  detachPaymentMethod(id: string): Promise<StripePaymentMethod> {
+    return this.call(`/payment_methods/${encodeURIComponent(id)}/detach`, 'payment_method', new URLSearchParams());
+  }
+
+  /** Closes Stripe's payment page for an order that is cancelled, so it can no longer be paid. */
+  async expireCheckoutSession(id: string): Promise<StripeSession> {
+    return this.call<StripeSession>(`/checkout/sessions/${encodeURIComponent(id)}/expire`, 'checkout.session', new URLSearchParams());
+  }
+
+  /** One Stripe call: POST when there is a body, GET otherwise; the answer must be the expected kind of object. */
+  private async call<T>(path: string, object: string, body?: URLSearchParams, idempotencyKey?: string): Promise<T> {
     const response = await this.fetchFn(`${STRIPE_API}${path}`, {
       method: body ? 'POST' : 'GET',
       headers: {
@@ -161,9 +261,9 @@ export class StripeClient {
       ...(body ? { body } : {}),
       signal: AbortSignal.timeout(15000),
     });
-    const result = (await response.json().catch(() => ({}))) as StripePaymentIntent & { error?: { message?: string } };
-    if (!response.ok || !result.id || result.object !== 'payment_intent') {
-      throw new StripeError(result.error?.message ?? `Stripe returned ${response.status}`, response.status);
+    const result = (await response.json().catch(() => ({}))) as T & { object?: string; error?: { message?: string; code?: string } };
+    if (!response.ok || result.object !== object) {
+      throw new StripeError(result.error?.message ?? `Stripe returned ${response.status}`, response.status, result.error?.code);
     }
     return result;
   }

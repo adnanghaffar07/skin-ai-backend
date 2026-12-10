@@ -1,10 +1,13 @@
-import { Controller, Get, Headers, HttpCode, Post, Query, Req, Res } from '@nestjs/common';
+import { Controller, Delete, Get, Headers, HttpCode, Param, Post, Query, Req, Res } from '@nestjs/common';
 import type { RawBodyRequest } from '@nestjs/common';
-import { ApiExcludeEndpoint, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiExcludeEndpoint, ApiNoContentResponse, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
+import type { AuthenticatedUser } from '../auth/authenticated-user.js';
+import { CurrentUser } from '../auth/current-user.decorator.js';
 import { Public } from '../auth/public.decorator.js';
-import { PaymentsConfigDto } from './dto/order.dto.js';
+import { PaymentsConfigDto, SavedCardDto } from './dto/order.dto.js';
 import { OrdersService } from './orders.service.js';
+import { StripeCustomersService } from './stripe-customers.js';
 
 const RETURN_PAGE = (title: string, body: string) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +19,10 @@ const RETURN_PAGE = (title: string, body: string) => `<!doctype html>
 @ApiTags('Payments')
 @Controller('payments')
 export class PaymentsController {
-  constructor(private readonly orders: OrdersService) {}
+  constructor(
+    private readonly orders: OrdersService,
+    private readonly customers: StripeCustomersService,
+  ) {}
 
   @Public()
   @Get('config')
@@ -24,6 +30,29 @@ export class PaymentsController {
   @ApiOkResponse({ type: PaymentsConfigDto })
   config(): PaymentsConfigDto {
     return this.orders.paymentsConfig();
+  }
+
+  @Get('methods')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'The cards the signed-in person saved',
+    description: 'Cards saved with Stripe in the payment sheet (Clara never sees card numbers). Empty when none are saved or checkout is off.',
+  })
+  @ApiOkResponse({ type: [SavedCardDto] })
+  methods(@CurrentUser() user: AuthenticatedUser): Promise<SavedCardDto[]> {
+    return this.customers.listCards(user);
+  }
+
+  @Delete('methods/:id')
+  @HttpCode(204)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Remove a saved card',
+    description: "Only one of the person's own cards; any other id answers 404. 503 while checkout is off.",
+  })
+  @ApiNoContentResponse()
+  async removeMethod(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string): Promise<void> {
+    await this.customers.removeCard(user, id);
   }
 
   /** Stripe calls this; the signature proves it. Needs the untouched request body, so the app keeps rawBody on. */

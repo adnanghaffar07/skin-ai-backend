@@ -9,9 +9,10 @@ import { AdminOrdersService } from './admin-orders.service.js';
 import { OrderEmailsService } from './order-emails.js';
 import { OrdersController } from './orders.controller.js';
 import { OrdersRepository } from './orders.repository.js';
-import { OrdersService, STRIPE_CLIENT } from './orders.service.js';
+import { OrdersService } from './orders.service.js';
 import { PaymentsController } from './payments.controller.js';
-import { StripeClient } from './stripe.js';
+import { StripeCustomersService } from './stripe-customers.js';
+import { STRIPE_CLIENT, StripeClient } from './stripe.js';
 
 @Module({
   imports: [UsersModule, AiModule],
@@ -21,6 +22,7 @@ import { StripeClient } from './stripe.js';
     OrdersService,
     AdminOrdersService,
     OrderEmailsService,
+    StripeCustomersService,
     AdminGuard,
     {
       // No Stripe client while payments are off: checkout reports itself unavailable.

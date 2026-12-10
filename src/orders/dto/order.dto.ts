@@ -163,10 +163,26 @@ export class CreatedOrderDto extends OrderDto {
     type: Object,
     nullable: true,
     description:
-      "For payment_flow sheet: what Stripe's payment sheet needs. client_secret can pay this order's total once and nothing else. Null when the order is not waiting for an in-app payment.",
-    example: { client_secret: 'pi_123_secret_456', publishable_key: 'pk_test_123' },
+      "For payment_flow sheet: what Stripe's payment sheet needs. client_secret can pay this order's total once and nothing else. " +
+      "customer_id and customer_session_client_secret (Stripe Customer and CustomerSession) let the sheet show, save and remove the buyer's cards; " +
+      'they are left out when saved cards are not available right now, and the sheet then works without them. Null when the order is not waiting for an in-app payment.',
+    example: {
+      client_secret: 'pi_123_secret_456',
+      publishable_key: 'pk_test_123',
+      customer_id: 'cus_123',
+      customer_session_client_secret: 'cuss_secret_123',
+    },
   })
-  payment_sheet!: { client_secret: string; publishable_key: string } | null;
+  payment_sheet!: { client_secret: string; publishable_key: string; customer_id?: string; customer_session_client_secret?: string } | null;
+}
+
+/** A card the person saved with Stripe in the payment sheet. Clara never sees the card number. */
+export class SavedCardDto {
+  @ApiProperty({ example: 'pm_123', description: "Stripe's id for the card; use it to remove the card." }) id!: string;
+  @ApiProperty({ example: 'visa', description: 'visa, mastercard, amex, discover, ...' }) brand!: string;
+  @ApiProperty({ example: '4242' }) last4!: string;
+  @ApiProperty({ example: 12 }) exp_month!: number;
+  @ApiProperty({ example: 2030 }) exp_year!: number;
 }
 
 export class OrderListDto {

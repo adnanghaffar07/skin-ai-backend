@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiHeader,
   ApiOkResponse,
@@ -61,5 +62,23 @@ export class OrdersController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ): Promise<CreatedOrderDto> {
     return this.orders.get(user, id);
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Cancel an order that is not paid yet',
+    description:
+      "Only the order's owner, and only while it is waiting for payment. Its Stripe payment is stopped first, so it can no longer be paid. " +
+      'Answers 409 when the order is already paid (contact us for a refund), already cancelled or refunded, or its payment is still being processed. ' +
+      'Returns the cancelled order, the same shape as GET /orders/:id.',
+  })
+  @ApiOkResponse({ type: CreatedOrderDto })
+  @ApiConflictResponse({ description: 'The order can no longer be cancelled here; `message` says why.' })
+  cancel(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<CreatedOrderDto> {
+    return this.orders.cancel(user, id);
   }
 }

@@ -8,7 +8,9 @@ import type { OrderEmailsService } from './order-emails.js';
 import type { AiRecommender } from '../ai/ai-recommender.js';
 import type { ProductIntakeRepository } from '../ai/product-intake.repository.js';
 import { OrdersService } from './orders.service.js';
-import type { StripeClient } from './stripe.js';
+import { StripeError, type StripeClient } from './stripe.js';
+import type { StripeCustomersService } from './stripe-customers.js';
+import type { AlertsService } from '../alerts/alerts.js';
 
 const user = { id: 'u1', email: null, displayName: null };
 const SECRET = 'whsec_test';
@@ -81,7 +83,9 @@ type Live = { checkProducts?: ReturnType<typeof vi.fn>; applyCheck?: ReturnType<
 /** Settings the tests switch on and off (Stripe's publishable key turns the in-app payment sheet on). */
 const settings: { publishableKey?: string } = {};
 
-function build(repo: Partial<Record<keyof OrdersRepository, unknown>> = {}, stripe: Partial<StripeClient> | null = {}, live: Live | null = null) {
+type Extra = { customers?: Partial<Record<keyof StripeCustomersService, unknown>>; alerts?: { notify: ReturnType<typeof vi.fn> } };
+
+function build(repo: Partial<Record<keyof OrdersRepository, unknown>> = {}, stripe: Partial<StripeClient> | null = {}, live: Live | null = null, extra: Extra = {}) {
   const repository = {
     findByIdempotencyKey: vi.fn().mockResolvedValue(null),
     loadProducts: vi.fn().mockResolvedValue([product('a', '19.52'), product('b', '11.82')]),
@@ -107,6 +111,8 @@ function build(repo: Partial<Record<keyof OrdersRepository, unknown>> = {}, stri
     (live ? { checkProducts: live.checkProducts ?? vi.fn().mockResolvedValue(null) } : null) as unknown as AiRecommender | null,
     (live ? { applyCheck: live.applyCheck ?? vi.fn() } : null) as unknown as ProductIntakeRepository | null,
     live ? 850 : null,
+    (extra.customers ?? null) as unknown as StripeCustomersService | null,
+    (extra.alerts ?? null) as unknown as AlertsService | null,
   );
   return { service, repository, client, emails };
 }
@@ -541,4 +547,220 @@ describe('in-app payment (Stripe payment sheet)', () => {
     await page.service.handleStripeEvent(pageRaw, signed(pageRaw));
     expect(page.repository.markPaidByIntent).not.toHaveBeenCalled();
   });
+});
+
+describe('OrdersService.cancel (the customer cancels an unpaid order)', () => {
+  const intent = (status: string) => ({ id: 'pi_1', object: 'payment_intent', status, amount: 5686, currency: 'usd', client_secret: 'pi_1_secret_x' });
+  const inApp = order({ payment_intent_id: 'pi_1' });
+  const cancelledRow = { ...inApp, status: 'cancelled', cancelled_at: new Date('2026-12-11T10:00:00Z') };
+
+  it('stops the in-app payment with Stripe first, then cancels the order and returns it like GET /orders/:id', async () => {
+    const findForUser = vi.fn().mockResolvedValueOnce(inApp).mockResolvedValueOnce(cancelledRow);
+    const getPaymentIntent = vi.fn().mockResolvedValue(intent('requires_payment_method'));
+    const cancelPaymentIntent = vi.fn().mockResolvedValue(intent('canceled'));
+    const cancelByCustomer = vi.fn().mockResolvedValue(true);
+    const { service, emails } = build({ findForUser, cancelByCustomer }, { getPaymentIntent, cancelPaymentIntent });
+    const result = await service.cancel(user, 'o1');
+    expect(cancelPaymentIntent).toHaveBeenCalledWith('pi_1');
+    expect(cancelPaymentIntent.mock.invocationCallOrder[0]!).toBeLessThan(cancelByCustomer.mock.invocationCallOrder[0]!);
+    expect(cancelByCustomer).toHaveBeenCalledWith('o1', 'u1');
+    expect(emails.send).toHaveBeenCalledWith('o1', 'cancelled');
+    expect(emails.send).not.toHaveBeenCalledWith('o1', 'paid');
+    expect(result).toMatchObject({ id: 'o1', status: 'cancelled', cancelled_at: '2026-12-11T10:00:00.000Z', checkout_url: null, payment_sheet: null });
+  });
+
+  it('treats a payment Stripe already cancelled as fine', async () => {
+    const cancelPaymentIntent = vi.fn();
+    const { service, repository } = build(
+      { findForUser: vi.fn().mockResolvedValue(inApp), cancelByCustomer: vi.fn().mockResolvedValue(true) },
+      { getPaymentIntent: vi.fn().mockResolvedValue(intent('canceled')), cancelPaymentIntent },
+    );
+    await service.cancel(user, 'o1');
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    expect(repository.cancelByCustomer).toHaveBeenCalled();
+  });
+
+  it('does not cancel when Stripe says the payment succeeded, leaving it for the webhook', async () => {
+    const cancelByCustomer = vi.fn();
+    const cancelPaymentIntent = vi.fn();
+    const { service } = build({ findForUser: vi.fn().mockResolvedValue(inApp), cancelByCustomer }, { getPaymentIntent: vi.fn().mockResolvedValue(intent('succeeded')), cancelPaymentIntent });
+    await expect(service.cancel(user, 'o1')).rejects.toMatchObject({
+      status: 409,
+      response: { message: "This order is already paid, so it can't be cancelled here. Contact us for a refund." },
+    });
+    expect(cancelPaymentIntent).not.toHaveBeenCalled();
+    expect(cancelByCustomer).not.toHaveBeenCalled();
+  });
+
+  it('rechecks when Stripe refuses the cancel because the payment just went through', async () => {
+    const getPaymentIntent = vi.fn().mockResolvedValueOnce(intent('requires_payment_method')).mockResolvedValueOnce(intent('succeeded'));
+    const cancelPaymentIntent = vi.fn().mockRejectedValue(new StripeError('You cannot cancel this PaymentIntent because it has a status of succeeded.', 400, 'payment_intent_unexpected_state'));
+    const cancelByCustomer = vi.fn();
+    const { service } = build({ findForUser: vi.fn().mockResolvedValue(inApp), cancelByCustomer }, { getPaymentIntent, cancelPaymentIntent });
+    await expect(service.cancel(user, 'o1')).rejects.toMatchObject({ status: 409 });
+    expect(cancelByCustomer).not.toHaveBeenCalled();
+  });
+
+  it('does not cancel while the payment is still being processed', async () => {
+    const { service } = build({ findForUser: vi.fn().mockResolvedValue(inApp), cancelByCustomer: vi.fn() }, { getPaymentIntent: vi.fn().mockResolvedValue(intent('processing')), cancelPaymentIntent: vi.fn() });
+    await expect(service.cancel(user, 'o1')).rejects.toMatchObject({ status: 409, response: { message: expect.stringContaining('still being processed') } });
+  });
+
+  it('answers 502 and keeps the order when Stripe cannot be reached', async () => {
+    const cancelByCustomer = vi.fn();
+    const { service } = build({ findForUser: vi.fn().mockResolvedValue(inApp), cancelByCustomer }, { getPaymentIntent: vi.fn().mockRejectedValue(new Error('timeout')) });
+    await expect(service.cancel(user, 'o1')).rejects.toMatchObject({ status: 502 });
+    expect(cancelByCustomer).not.toHaveBeenCalled();
+  });
+
+  it("closes Stripe's payment page for an order paying there, unless it was paid", async () => {
+    const onPage = order({ payment_session_id: 'cs_1', payment_session_url: 'https://checkout.stripe.com/c/cs_1' });
+    const expireCheckoutSession = vi.fn().mockResolvedValue({ id: 'cs_1', status: 'expired', payment_status: 'unpaid' });
+    const open = build(
+      { findForUser: vi.fn().mockResolvedValue(onPage), cancelByCustomer: vi.fn().mockResolvedValue(true) },
+      { getCheckoutSession: vi.fn().mockResolvedValue({ id: 'cs_1', status: 'open', payment_status: 'unpaid' }), expireCheckoutSession },
+    );
+    await expect(open.service.cancel(user, 'o1')).resolves.toMatchObject({ checkout_url: null });
+    expect(expireCheckoutSession).toHaveBeenCalledWith('cs_1');
+    expect(open.repository.cancelByCustomer).toHaveBeenCalled();
+
+    const paid = build(
+      { findForUser: vi.fn().mockResolvedValue(onPage), cancelByCustomer: vi.fn() },
+      { getCheckoutSession: vi.fn().mockResolvedValue({ id: 'cs_1', status: 'complete', payment_status: 'paid' }), expireCheckoutSession: vi.fn() },
+    );
+    await expect(paid.service.cancel(user, 'o1')).rejects.toMatchObject({ status: 409 });
+    expect(paid.repository.cancelByCustomer).not.toHaveBeenCalled();
+  });
+
+  it('cancels an order with no payment started without asking Stripe, even with payments off', async () => {
+    const { service, repository } = build({ findForUser: vi.fn().mockResolvedValue(order()), cancelByCustomer: vi.fn().mockResolvedValue(true) }, null);
+    await expect(service.cancel(user, 'o1')).resolves.toMatchObject({ id: 'o1' });
+    expect(repository.cancelByCustomer).toHaveBeenCalledWith('o1', 'u1');
+  });
+
+  it('answers 503 when the order has a Stripe payment but payments are off', async () => {
+    const { service } = build({ findForUser: vi.fn().mockResolvedValue(inApp), cancelByCustomer: vi.fn() }, null);
+    await expect(service.cancel(user, 'o1')).rejects.toMatchObject({ status: 503 });
+  });
+
+  it('refuses orders that are not waiting for payment, and other people\'s orders', async () => {
+    const tryCancel = (status: string) =>
+      build({ findForUser: vi.fn().mockResolvedValue(order({ status })), cancelByCustomer: vi.fn() }).service.cancel(user, 'o1');
+    await expect(tryCancel('paid')).rejects.toMatchObject({ status: 409, response: { message: "This order is already paid, so it can't be cancelled here. Contact us for a refund." } });
+    await expect(tryCancel('shipped')).rejects.toMatchObject({ status: 409, response: { message: expect.stringContaining('already paid') } });
+    await expect(tryCancel('cancelled')).rejects.toMatchObject({ status: 409, response: { message: 'This order is already cancelled.' } });
+    await expect(tryCancel('refunded')).rejects.toMatchObject({ status: 409 });
+    await expect(build({ findForUser: vi.fn().mockResolvedValue(null) }).service.cancel(user, 'o1')).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('answers 409 when a payment landed between the Stripe check and the update', async () => {
+    const findForUser = vi.fn().mockResolvedValueOnce(order()).mockResolvedValueOnce(order({ status: 'paid' }));
+    const { service, emails } = build({ findForUser, cancelByCustomer: vi.fn().mockResolvedValue(false) });
+    await expect(service.cancel(user, 'o1')).rejects.toMatchObject({ status: 409, response: { message: expect.stringContaining('already paid') } });
+    expect(emails.send).not.toHaveBeenCalled();
+  });
+});
+
+describe('a payment that arrives for a cancelled order', () => {
+  it('leaves the order cancelled, sends no "paid" email and alerts the team to refund it', async () => {
+    const signed = (raw: Buffer) => {
+      const t = Math.floor(Date.now() / 1000);
+      return `t=${t},v1=${createHmac('sha256', SECRET).update(`${t}.${raw.toString()}`).digest('hex')}`;
+    };
+    const raw = Buffer.from(JSON.stringify({
+      id: 'evt_1',
+      type: 'payment_intent.succeeded',
+      data: { object: { id: 'pi_1', object: 'payment_intent', status: 'succeeded', amount: 5686, amount_received: 5686, currency: 'usd', metadata: { order_id: 'o1', flow: 'payment_sheet' } } },
+    }));
+    const alerts = { notify: vi.fn().mockResolvedValue(undefined) };
+    const { service, emails } = build(
+      { markPaidByIntent: vi.fn().mockResolvedValue(false), findOrderTotal: vi.fn().mockResolvedValue([{ total_amount: '56.86', currency_code: 'USD', status: 'cancelled' }]) },
+      {},
+      null,
+      { alerts },
+    );
+    await expect(service.handleStripeEvent(raw, signed(raw))).resolves.toEqual({ received: true });
+    expect(emails.send).not.toHaveBeenCalled();
+    expect(emails.notifyTeam).not.toHaveBeenCalled();
+    expect(alerts.notify).toHaveBeenCalledWith('paid-cancelled-order-o1', expect.stringContaining('cancelled order'), expect.any(Array));
+  });
+});
+
+describe('payment sheet with saved cards (Stripe Customer)', () => {
+  const intent = (over: Record<string, unknown> = {}) => ({
+    id: 'pi_1', object: 'payment_intent', status: 'requires_payment_method', amount: 5686, currency: 'usd', client_secret: 'pi_1_secret_x', customer: 'cus_1', ...over,
+  });
+  const withKey = <T>(fn: () => Promise<T>) => async () => {
+    settings.publishableKey = 'pk_test_abc123';
+    try {
+      await fn();
+    } finally {
+      settings.publishableKey = undefined;
+    }
+  };
+  const customers = (over: Record<string, unknown> = {}) => ({
+    forPaymentSheet: vi.fn().mockResolvedValue('cus_1'),
+    sessionSecret: vi.fn().mockResolvedValue('cuss_secret_1'),
+    ...over,
+  });
+
+  it('ties the payment to the buyer and hands the sheet their customer and session, keeping the old fields', withKey(async () => {
+    const createPaymentIntent = vi.fn().mockResolvedValue(intent());
+    const extra = { customers: customers() };
+    const { service } = build({ setPaymentIntent: vi.fn().mockResolvedValue(true) }, { createPaymentIntent }, null, extra);
+    const created = await service.create(user, 'k', body({ payment_flow: 'sheet' }));
+    expect(extra.customers.forPaymentSheet).toHaveBeenCalledWith(user);
+    expect(createPaymentIntent).toHaveBeenCalledWith(expect.objectContaining({ orderId: 'o1', amountCents: 5686, customerId: 'cus_1' }), 'clara-order-o1-sheet-cus_1');
+    expect(extra.customers.sessionSecret).toHaveBeenCalledWith('cus_1');
+    expect(created.payment_sheet).toEqual({
+      client_secret: 'pi_1_secret_x',
+      publishable_key: 'pk_test_abc123',
+      customer_id: 'cus_1',
+      customer_session_client_secret: 'cuss_secret_1',
+    });
+  }));
+
+  it('still opens the sheet, without saved cards, when the customer session fails', withKey(async () => {
+    const { service } = build(
+      { setPaymentIntent: vi.fn().mockResolvedValue(true) },
+      { createPaymentIntent: vi.fn().mockResolvedValue(intent()) },
+      null,
+      { customers: customers({ sessionSecret: vi.fn().mockResolvedValue(null) }) },
+    );
+    const created = await service.create(user, 'k', body({ payment_flow: 'sheet' }));
+    expect(created.payment_sheet).toEqual({ client_secret: 'pi_1_secret_x', publishable_key: 'pk_test_abc123' });
+  }));
+
+  it('pays without the customer when Stripe refuses it (e.g. deleted in Stripe)', withKey(async () => {
+    const createPaymentIntent = vi
+      .fn()
+      .mockRejectedValueOnce(new StripeError('No such customer', 400, 'resource_missing'))
+      .mockResolvedValueOnce(intent({ customer: null }));
+    const setPaymentIntentCustomer = vi.fn().mockRejectedValue(new StripeError('No such customer', 400));
+    const { service } = build({ setPaymentIntent: vi.fn().mockResolvedValue(true) }, { createPaymentIntent, setPaymentIntentCustomer }, null, { customers: customers() });
+    const created = await service.create(user, 'k', body({ payment_flow: 'sheet' }));
+    expect(createPaymentIntent).toHaveBeenLastCalledWith(expect.not.objectContaining({ customerId: 'cus_1' }), 'clara-order-o1-sheet');
+    expect(created.payment_sheet).toEqual({ client_secret: 'pi_1_secret_x', publishable_key: 'pk_test_abc123' });
+  }));
+
+  it('ties an older payment without a customer to the buyer when they come back to pay', withKey(async () => {
+    const setPaymentIntentCustomer = vi.fn().mockResolvedValue(intent());
+    const { service } = build(
+      { findByIdempotencyKey: vi.fn().mockResolvedValue(order({ payment_intent_id: 'pi_1' })) },
+      { getPaymentIntent: vi.fn().mockResolvedValue(intent({ customer: null })), setPaymentIntentCustomer },
+      null,
+      { customers: customers() },
+    );
+    const again = await service.create(user, 'k', body({ payment_flow: 'sheet' }));
+    expect(setPaymentIntentCustomer).toHaveBeenCalledWith('pi_1', 'cus_1');
+    expect(again.payment_sheet).toMatchObject({ customer_id: 'cus_1', customer_session_client_secret: 'cuss_secret_1' });
+  }));
+
+  it('works as before when there is no customer', withKey(async () => {
+    const createPaymentIntent = vi.fn().mockResolvedValue(intent({ customer: null }));
+    const { service } = build({ setPaymentIntent: vi.fn().mockResolvedValue(true) }, { createPaymentIntent }, null, { customers: customers({ forPaymentSheet: vi.fn().mockResolvedValue(null) }) });
+    const created = await service.create(user, 'k', body({ payment_flow: 'sheet' }));
+    expect(createPaymentIntent).toHaveBeenCalledWith({ orderId: 'o1', orderNumber: '100001', amountCents: 5686, currency: 'USD' }, 'clara-order-o1-sheet');
+    expect(created.payment_sheet).toEqual({ client_secret: 'pi_1_secret_x', publishable_key: 'pk_test_abc123' });
+  }));
 });

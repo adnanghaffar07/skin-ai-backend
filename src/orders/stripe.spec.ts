@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { checkoutSessionForm, StripeClient, StripeError, verifyStripeSignature, paymentIntentForm } from './stripe.js';
+import { checkoutSessionForm, customerForm, customerSessionForm, StripeClient, StripeError, verifyStripeSignature, paymentIntentForm } from './stripe.js';
 
 const input = {
   orderId: 'o1',
@@ -106,5 +106,57 @@ describe('paymentIntentForm', () => {
     expect([...form.keys()].some((key) => key.startsWith('automatic_payment_methods'))).toBe(false);
     expect(form.get('metadata[order_id]')).toBe('o1');
     expect(form.get('metadata[flow]')).toBe('payment_sheet');
+  });
+});
+
+describe('saved cards (Stripe Customer)', () => {
+  it('ties the PaymentIntent to the Customer only when there is one', () => {
+    const base = { orderId: 'o1', orderNumber: '100001', amountCents: 5686, currency: 'USD' };
+    expect(paymentIntentForm({ ...base, customerId: 'cus_1' }).get('customer')).toBe('cus_1');
+    expect(paymentIntentForm(base).has('customer')).toBe(false);
+    // Saving is the buyer's choice in the sheet, never forced on the payment.
+    expect(paymentIntentForm({ ...base, customerId: 'cus_1' }).has('setup_future_usage')).toBe(false);
+  });
+
+  it('makes the Customer with email, name and the user id', () => {
+    const form = customerForm({ userId: 'u1', email: 'jane@example.com', name: 'Jane' });
+    expect(Object.fromEntries(form)).toEqual({ email: 'jane@example.com', name: 'Jane', 'metadata[user_id]': 'u1' });
+    expect(customerForm({ userId: 'u1', email: null, name: null }).has('email')).toBe(false);
+  });
+
+  it("turns on save, remove and show-again in the mobile payment sheet, offering only cards saved to show again", () => {
+    expect(Object.fromEntries(customerSessionForm('cus_1'))).toEqual({
+      customer: 'cus_1',
+      'components[mobile_payment_element][enabled]': 'true',
+      'components[mobile_payment_element][features][payment_method_save]': 'enabled',
+      'components[mobile_payment_element][features][payment_method_remove]': 'enabled',
+      'components[mobile_payment_element][features][payment_method_redisplay]': 'enabled',
+      'components[mobile_payment_element][features][payment_method_allow_redisplay_filters][0]': 'always',
+    });
+  });
+
+  it('creates the Customer with an idempotency key and the session without one', async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'cus_1', object: 'customer' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ object: 'customer_session', client_secret: 'cuss_secret', customer: 'cus_1' }), { status: 200 }));
+    const client = new StripeClient('sk_test_x', fetchFn as unknown as typeof fetch);
+    await expect(client.createCustomer({ userId: 'u1', email: null, name: null }, 'clara-customer-u1')).resolves.toMatchObject({ id: 'cus_1' });
+    expect(fetchFn.mock.calls[0]![0]).toBe('https://api.stripe.com/v1/customers');
+    expect(fetchFn.mock.calls[0]![1].headers).toMatchObject({ 'Idempotency-Key': 'clara-customer-u1' });
+    await expect(client.createCustomerSession('cus_1')).resolves.toMatchObject({ client_secret: 'cuss_secret' });
+    expect(fetchFn.mock.calls[1]![0]).toBe('https://api.stripe.com/v1/customer_sessions');
+  });
+
+  it("lists the Customer's cards, and passes on Stripe's error code", async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ object: 'list', data: [{ id: 'pm_1', object: 'payment_method', customer: 'cus_1' }] }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: 'No such PaymentMethod', code: 'resource_missing' } }), { status: 404 }));
+    const client = new StripeClient('sk_test_x', fetchFn as unknown as typeof fetch);
+    await expect(client.listCards('cus_1')).resolves.toHaveLength(1);
+    expect(fetchFn.mock.calls[0]![0]).toBe('https://api.stripe.com/v1/customers/cus_1/payment_methods?type=card&limit=100');
+    expect(fetchFn.mock.calls[0]![1].method).toBe('GET');
+    await expect(client.getPaymentMethod('pm_x')).rejects.toMatchObject({ status: 404, code: 'resource_missing' });
   });
 });
