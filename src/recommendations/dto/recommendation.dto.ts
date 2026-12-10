@@ -92,6 +92,13 @@ export class RecommendationDto {
     example: [{ code: 'redness_sensitivity', level: 'mild', confidence: 'medium' }],
   })
   scan_results!: { code: string; level: string; confidence: string | null }[];
+  @ApiProperty({
+    type: [String],
+    description:
+      "The AI service's own photo problems for this plan's scan (heavy_filter_or_makeup, blurry, low_light, face_too_far...). With any of those four, do not call the photo clear: show the AI's sentence from limitations and ask for a new photo. Empty without a fresh photo.",
+    example: [],
+  })
+  photo_issues!: string[];
   @ApiProperty({ enum: ['ai', 'not_implemented'], description: "'ai' when products carry the AI service's explanation." })
   explanation_status!: 'ai' | 'not_implemented';
   @ApiProperty({ example: 'Calm and protect' }) morning_title!: string;

@@ -63,6 +63,7 @@ interface BuiltPlan {
   summary: string | null;
   safety?: { refer_to_professional: boolean; reason: string | null } | null;
   scanResults?: AiScanResult[];
+  photoIssues?: string[];
   plan: { products: PlanProduct[]; best: PlanProduct[]; budget_ceiling: number | null; limitations: string[] };
   /** Present when the AI service was called. */
   run?: Omit<AiRunRecord, 'userId' | 'submissionId' | 'setId'>;
@@ -164,6 +165,7 @@ export class RecommendationsService {
       summary: built.summary,
       safety: built.safety ?? null,
       scanResults: built.scanResults ?? null,
+      photoIssues: built.photoIssues ?? [],
       plan: built.plan,
       steps: buildRoutineSteps(routineProducts(built.plan.products), profile.routine_level),
     });
@@ -243,6 +245,8 @@ export class RecommendationsService {
             ? { refer_to_professional: true, reason: reading.reason }
             : result.response.safety,
         scanResults: reading ? reading.scan_results : result.response.scan_results,
+        // Only from a photo the service looked at now: an earlier reading carries its own (kept by the app).
+        photoIssues: reading ? [] : result.response.photo_issues,
         // Clara's codes first, then the AI service's own sentences.
         plan: { ...plan, limitations: [...plan.limitations, ...result.response.limitations] },
         run,
@@ -293,6 +297,7 @@ export class RecommendationsService {
       summary: set.summary,
       safety: set.safety?.refer_to_professional ? set.safety : null,
       scan_results: set.scan_results ?? [],
+      photo_issues: set.photo_issues ?? [],
       explanation_status: set.basis === 'ai_assisted' ? 'ai' : 'not_implemented',
       morning_title: MORNING_TITLE,
       evening_title: EVENING_TITLE,

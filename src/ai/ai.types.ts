@@ -183,6 +183,8 @@ export interface AiRecommendResponse {
   safety: AiSafety;
   /** What the scan assessed; empty when no scan was used (the service leaves the field out). */
   scan_results: AiScanResult[];
+  /** The service's own photo problems (analysis.photo_issues): heavy_filter_or_makeup, blurry, low_light, face_too_far... */
+  photo_issues: string[];
 }
 
 /** A product the response contained but Clara did not keep, and why. */

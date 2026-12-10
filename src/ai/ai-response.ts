@@ -221,9 +221,15 @@ export function parseAiResponse(
       products: kept,
       safety: safety(body.safety),
       scan_results: scanResults(isObject(body.analysis) ? body.analysis.scan_results : undefined),
+      photo_issues: photoIssues(isObject(body.analysis) ? body.analysis.photo_issues : undefined),
     },
     dropped,
   };
+}
+
+/** analysis.photo_issues: short snake_case codes, once each, at most 10. */
+export function photoIssues(raw: unknown): string[] {
+  return [...new Set(strings(raw, 64).filter((code) => /^[a-z][a-z_]*$/.test(code)))].slice(0, 10);
 }
 
 const SCAN_RESULT_LEVELS: AiScanResult['level'][] = ['none', 'mild', 'moderate', 'high', 'unknown'];

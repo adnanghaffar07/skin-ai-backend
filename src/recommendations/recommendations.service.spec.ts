@@ -91,7 +91,7 @@ describe('RecommendationsService.create with the AI service', () => {
     amount: '108.50', currency_code: 'USD', in_stock: true, restriction_codes: [], flagged_codes: [], ...over,
   });
   const result = (products: AiProduct[]): AiResult => ({
-    response: { schema_version: '1.0', model_version: 'm1', confidence: 'medium', summary: 'S', limitations: ['From AI'], products, safety: { refer_to_professional: false, reason: null }, scan_results: [] },
+    response: { schema_version: '1.0', model_version: 'm1', confidence: 'medium', summary: 'S', limitations: ['From AI'], products, safety: { refer_to_professional: false, reason: null }, scan_results: [], photo_issues: [] },
     dropped: [],
     latencyMs: 12,
   });
@@ -227,6 +227,19 @@ describe('RecommendationsService.create with the AI service', () => {
       const saved = repo.save.mock.calls[0][0];
       expect(saved.scanResults.map((r: { code: string }) => r.code)).toEqual(['comedones', 'patchy_pigmentation', 'enlarged_pores', 'fine_lines']);
       expect(saved.safety).toEqual({ refer_to_professional: true, reason: 'Worth a professional look.' });
+    });
+
+    it('saves the AI\'s photo problems from a fresh photo only, never from an earlier reading', async () => {
+      const withIssues = (products: AiProduct[]) => {
+        const r = result(products);
+        return { ...r, response: { ...r.response, photo_issues: ['heavy_filter_or_makeup'] } };
+      };
+      const fresh = setup(vi.fn().mockResolvedValue(withIssues([found('a')])), [savedRow('a')]);
+      await fresh.service.create(user, 'key', readingBody({ photo_key: 'analysis/u1/a.jpg' }));
+      expect(fresh.repo.save.mock.calls[0][0].photoIssues).toEqual(['heavy_filter_or_makeup']);
+      const rebuilt = setup(vi.fn().mockResolvedValue(withIssues([found('a')])), [savedRow('a')]);
+      await rebuilt.service.create(user, 'key', readingBody());
+      expect(rebuilt.repo.save.mock.calls[0][0].photoIssues).toEqual([]);
     });
 
     it('does not pick products for a finding the AI was unsure of', async () => {

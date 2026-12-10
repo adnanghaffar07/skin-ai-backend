@@ -25,6 +25,17 @@ const item = (over: Record<string, unknown> = {}) => ({
 const body = (products: unknown[], over: Record<string, unknown> = {}) => ({ schema_version: '1.0', model_version: 'm1', confidence: 'high', summary: 'S', limitations: ['L'], products, ...over });
 
 describe('parseAiResponse', () => {
+  it('keeps the AI service\'s own photo problems (analysis.photo_issues), once each, codes only', () => {
+    const { response } = parseAiResponse(
+      body([item()], { analysis: { photo_issues: ['heavy_filter_or_makeup', 'blurry', 'blurry', 'Not A Code', 42], limitations: ['Makeup hides your skin.'] } }),
+      'USD',
+      now,
+    );
+    expect(response.photo_issues).toEqual(['heavy_filter_or_makeup', 'blurry']);
+    expect(response.limitations).toContain('Makeup hides your skin.');
+    expect(parseAiResponse(body([item()]), 'USD', now).response.photo_issues).toEqual([]);
+  });
+
   it('keeps what the scan assessed (analysis.scan_results), checked, and nothing when no scan was used', () => {
     const { response } = parseAiResponse(
       body([item()], {
