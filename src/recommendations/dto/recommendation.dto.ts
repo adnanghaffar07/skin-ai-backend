@@ -20,7 +20,9 @@ export class CreateRecommendationDto {
       '(up to 8: front, left, right, up, down, each with its findings and photo_issues), passed to the AI service as scan.frames. ' +
       'Optional photo_key: the object_key from POST /scans/analysis-upload-url; the AI service then reads every skin issue on the photo ' +
       '(blackheads, pores, fine lines, patchy pigmentation and more) through a 10-minute link, and the photo is deleted afterwards. ' +
-      'Invalid parts are dropped.',
+      'Optional photo_reading ({ scan_results, refer_to_professional, reason }), only without photo_key: what the AI read from this ' +
+      "same scan's photo before, sent when the plan is built again (new goals, say). The plan keeps those findings and doctor advice, " +
+      'and the issues found count as concerns when products are picked. Invalid parts are dropped.',
     example: {
       source: 'on_device',
       captured_at: '2026-11-21T09:10:00Z',

@@ -229,7 +229,7 @@ export function parseAiResponse(
 const SCAN_RESULT_LEVELS: AiScanResult['level'][] = ['none', 'mild', 'moderate', 'high', 'unknown'];
 
 /** analysis.scan_results, checked: a known level and a short code each, once per code, at most 12. */
-function scanResults(raw: unknown): AiScanResult[] {
+export function scanResults(raw: unknown): AiScanResult[] {
   const out: AiScanResult[] = [];
   (Array.isArray(raw) ? raw : []).forEach(item => {
     if (!isObject(item)) {

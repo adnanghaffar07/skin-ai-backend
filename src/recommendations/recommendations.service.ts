@@ -17,7 +17,7 @@ import type {
   RecommendationDto,
 } from './dto/recommendation.dto.js';
 import type { AiScan, AiScanResult } from '../ai/ai.types.js';
-import { cleanScan, countryForWeather, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
+import { cleanScan, concernsWithReading, countryForWeather, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
 import { buildPlan, RULE_VERSION, type RankedProduct } from './ranking.js';
 import {
   RecommendationsRepository,
@@ -199,6 +199,12 @@ export class RecommendationsService {
       return rules([]);
     }
     const provider = this.ai.provider;
+    // Built again without the photo (deleted after its one reading): the earlier reading of this same scan keeps the
+    // plan's findings and doctor advice, and what it found still counts when products are picked.
+    const reading = !imageUrl ? (scan?.photo_reading ?? null) : null;
+    if (reading) {
+      profile = { ...profile, concerns: concernsWithReading(profile.concerns, reading) };
+    }
     try {
       let result: Awaited<ReturnType<AiRecommender['recommend']>>;
       try {
@@ -232,8 +238,11 @@ export class RecommendationsService {
         basis: 'ai_assisted',
         ruleVersion: `ai:${result.response.model_version ?? provider}`,
         summary: result.response.summary,
-        safety: result.response.safety,
-        scanResults: result.response.scan_results,
+        safety:
+          reading?.refer_to_professional && !result.response.safety.refer_to_professional
+            ? { refer_to_professional: true, reason: reading.reason }
+            : result.response.safety,
+        scanResults: reading ? reading.scan_results : result.response.scan_results,
         // Clara's codes first, then the AI service's own sentences.
         plan: { ...plan, limitations: [...plan.limitations, ...result.response.limitations] },
         run,

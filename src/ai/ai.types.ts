@@ -45,6 +45,19 @@ export interface AiScan {
   frames?: AiScanFrameInput[];
   /** Storage key of the face photo the app uploaded for the AI to read (analysis/<user>/<id>.jpg). Never sent to the AI. */
   photo_key?: string;
+  /**
+   * What the AI read from this same scan's photo earlier, sent back by the app when the plan is built again without the
+   * photo (it was deleted after that one reading), for example after the person changes their goals. Never sent to the AI
+   * as is: it keeps the plan's findings and doctor advice, and its found issues are added to the concerns.
+   */
+  photo_reading?: AiPhotoReading;
+}
+
+/** An earlier reading of the scan photo by the AI service: its findings and whether it advised seeing a professional. */
+export interface AiPhotoReading {
+  scan_results: AiScanResult[];
+  refer_to_professional: boolean;
+  reason: string | null;
 }
 
 /** One photo of a continuous scan, as the app sends it. */

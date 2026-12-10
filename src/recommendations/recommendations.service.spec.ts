@@ -200,6 +200,43 @@ describe('RecommendationsService.create with the AI service', () => {
       expect(store.delete).toHaveBeenCalledWith(key);
     });
   });
+
+  describe('built again without the photo, with its earlier reading', () => {
+    const reading = {
+      scan_results: [
+        { code: 'comedones', level: 'moderate', confidence: 'medium' },
+        { code: 'patchy_pigmentation', level: 'mild', confidence: 'medium' },
+        { code: 'enlarged_pores', level: 'mild', confidence: 'medium' },
+        { code: 'fine_lines', level: 'none', confidence: 'medium' },
+      ],
+      refer_to_professional: true,
+      reason: 'Worth a professional look.',
+    };
+    const readingBody = (extra: Record<string, unknown> = {}) => ({
+      ...body,
+      scan: { captured_at: new Date().toISOString(), findings: [{ feature: 'redness', level: 'mild', score: 30 }], photo_reading: reading, ...extra },
+    });
+
+    it('keeps the findings and doctor advice, and picks products for what the photo found', async () => {
+      const recommend = vi.fn().mockResolvedValue(result([found('a')]));
+      const { repo, service } = setup(recommend, [savedRow('a')]);
+      await service.create(user, 'key', readingBody());
+      const request = recommend.mock.calls[0][0];
+      expect(request.profile.concerns).toEqual(['acne_breakouts', 'dark_spots']);
+      expect(JSON.stringify(request)).not.toContain('photo_reading');
+      const saved = repo.save.mock.calls[0][0];
+      expect(saved.scanResults.map((r: { code: string }) => r.code)).toEqual(['comedones', 'patchy_pigmentation', 'enlarged_pores', 'fine_lines']);
+      expect(saved.safety).toEqual({ refer_to_professional: true, reason: 'Worth a professional look.' });
+    });
+
+    it('ignores the earlier reading when the photo itself is sent', async () => {
+      const recommend = vi.fn().mockResolvedValue(result([found('a')]));
+      const { repo, service } = setup(recommend, [savedRow('a')]);
+      await service.create(user, 'key', readingBody({ photo_key: 'analysis/u1/bad.jpg' }));
+      expect(recommend.mock.calls[0][0].profile.concerns).toEqual([]);
+      expect(repo.save.mock.calls[0][0].scanResults).toEqual([]);
+    });
+  });
 });
 
 describe('budgetSummary', () => {

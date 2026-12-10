@@ -1,4 +1,5 @@
-import { AI_FRAME_ANGLES, AI_SCHEMA_VERSION, type AiFrameAngle, type AiProduct, type AiRecommendRequest, type AiScan, type AiScanFrame, type AiScanFrameInput, type AiScanLevels } from '../ai/ai.types.js';
+import { scanResults } from '../ai/ai-response.js';
+import { AI_FRAME_ANGLES, AI_SCHEMA_VERSION, type AiFrameAngle, type AiPhotoReading, type AiProduct, type AiRecommendRequest, type AiScan, type AiScanFrame, type AiScanFrameInput, type AiScanLevels } from '../ai/ai.types.js';
 
 /**
  * The phone's photo problems in the AI service's words. Problems with no AI equivalent (too bright, tilted...) are left out:
@@ -57,7 +58,44 @@ export function cleanScan(raw: unknown, now: Date = new Date()): AiScan | null {
     photo_issues: cleanIssues(input.photo_issues),
     ...(frames.length ? { frames } : {}),
     ...(typeof input.photo_key === 'string' && input.photo_key.length <= 200 ? { photo_key: input.photo_key } : {}),
+    // An earlier reading only matters when the photo itself is not sent again.
+    ...(typeof input.photo_key !== 'string' && photoReading(input.photo_reading) ? { photo_reading: photoReading(input.photo_reading)! } : {}),
   };
+}
+
+/** An earlier photo reading the app sent back, checked like the AI service's own answer; null when it has no findings. */
+export function photoReading(raw: unknown): AiPhotoReading | null {
+  if (!raw || typeof raw !== 'object') {
+    return null;
+  }
+  const input = raw as Record<string, unknown>;
+  const results = scanResults(input.scan_results);
+  if (!results.length) {
+    return null;
+  }
+  const refer = input.refer_to_professional === true;
+  const reason = refer && typeof input.reason === 'string' && input.reason.trim() ? input.reason.trim().slice(0, 300) : null;
+  return { scan_results: results, refer_to_professional: refer, reason };
+}
+
+/** Photo codes in the questionnaire's concern words (the only ones profile.concerns takes, contract 4a). */
+const PHOTO_CONCERN: Record<string, string> = {
+  acne_breakouts: 'acne_breakouts',
+  comedones: 'acne_breakouts',
+  dark_spots: 'dark_spots',
+  patchy_pigmentation: 'dark_spots',
+  dryness_dehydration: 'dryness_dehydration',
+  fine_lines: 'fine_lines',
+  redness_sensitivity: 'redness_sensitivity',
+  uneven_texture: 'uneven_texture',
+};
+
+/** The person's concerns plus what an earlier photo reading found (mild or more), so products still answer to it. */
+export function concernsWithReading(concerns: string[], reading: AiPhotoReading | null | undefined): string[] {
+  const found = (reading?.scan_results ?? [])
+    .filter(result => result.level === 'mild' || result.level === 'moderate' || result.level === 'high')
+    .flatMap(result => (PHOTO_CONCERN[result.code] ? [PHOTO_CONCERN[result.code]] : []));
+  return [...new Set([...concerns, ...found])];
 }
 
 /** Known features with known levels, once each, score kept to 0-100. */
