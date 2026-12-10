@@ -18,6 +18,8 @@ export class CreateRecommendationDto {
     description:
       'What the phone read from the newest face scan (findings only, never the photo). A continuous scan also sends `frames` ' +
       '(up to 8: front, left, right, up, down, each with its findings and photo_issues), passed to the AI service as scan.frames. ' +
+      'Optional photo_key: the object_key from POST /scans/analysis-upload-url; the AI service then reads every skin issue on the photo ' +
+      '(blackheads, pores, fine lines, patchy pigmentation and more) through a 10-minute link, and the photo is deleted afterwards. ' +
       'Invalid parts are dropped.',
     example: {
       source: 'on_device',

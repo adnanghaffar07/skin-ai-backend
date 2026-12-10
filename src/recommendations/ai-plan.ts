@@ -56,6 +56,7 @@ export function cleanScan(raw: unknown, now: Date = new Date()): AiScan | null {
     findings: unique,
     photo_issues: cleanIssues(input.photo_issues),
     ...(frames.length ? { frames } : {}),
+    ...(typeof input.photo_key === 'string' && input.photo_key.length <= 200 ? { photo_key: input.photo_key } : {}),
   };
 }
 
@@ -97,6 +98,14 @@ function aiFrame(frame: AiScanFrameInput): AiScanFrame {
  * frames may leave a feature out, so the readings that were made still count instead of the whole scan being dropped
  * ("No photo was analysed"). A missing reading is never sent as "none".
  */
+/** The scan with the photo link added, or the photo link alone when the phone sent no readings. */
+export function withPhoto(scan: AiRecommendRequest['scan'], imageUrl: string | null): AiRecommendRequest['scan'] {
+  if (!imageUrl) {
+    return scan;
+  }
+  return scan ? { ...scan, image_url: imageUrl } : { image_url: imageUrl };
+}
+
 export function scanLevels(scan: AiScan | null): AiScanLevels | { frames: AiScanFrame[] } | null {
   if (!scan) {
     return null;
@@ -146,6 +155,8 @@ export function toAiRequest(
   requestId: string,
   scan: AiScan | null = null,
   country: string | null = null,
+  /** A 10-minute link to the face photo, for the AI service to read every skin issue on it. */
+  imageUrl: string | null = null,
 ): AiRecommendRequest {
   return {
     schema_version: AI_SCHEMA_VERSION,
@@ -167,7 +178,7 @@ export function toAiRequest(
       product_interests: profile.categories,
       owned_products: (profile.owned_products ?? []).slice(0, AI_MAX_OWNED),
     },
-    scan: scanLevels(scan),
+    scan: withPhoto(scanLevels(scan), imageUrl),
     environment: country ? { country } : null,
     limits: { max_products: AI_MAX_PRODUCTS, categories: wantedCategories(profile.categories) },
   };

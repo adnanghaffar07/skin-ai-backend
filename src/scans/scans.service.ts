@@ -18,6 +18,7 @@ import type {
 import {
   assertCanCreateScan,
   assertImageMatches,
+  analysisObjectKey,
   assertUploadAllowed,
   cleanQuality,
   scanObjectKey,
@@ -105,6 +106,26 @@ export class ScansService {
       );
     }
     return toScan(raced);
+  }
+
+  /**
+   * A signed link to upload the face photo that the AI service reads for skin issues. Needs the face-scan consent (not the
+   * one for keeping photos): this photo is deleted as soon as the plan is built.
+   */
+  async analysisUploadUrl(user: AuthenticatedUser, body: UploadUrlDto): Promise<UploadUrlResponseDto> {
+    await this.assertConsentStillLive(user.id);
+    if (body.content_type !== 'image/jpeg') {
+      throw new ApiException(415, ErrorCode.UNSUPPORTED_MEDIA_TYPE, 'The scan photo must be a JPEG.');
+    }
+    assertUploadAllowed(body.content_type, body.byte_size);
+    const objectKey = analysisObjectKey(user.id, randomUUID());
+    const signed = await this.storage.createSignedUpload({
+      key: objectKey,
+      contentType: body.content_type,
+      byteSize: body.byte_size,
+      expiresInSeconds: UPLOAD_URL_TTL_SECONDS,
+    });
+    return { ...signed, object_key: objectKey };
   }
 
   async uploadUrl(

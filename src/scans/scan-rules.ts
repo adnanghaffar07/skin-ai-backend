@@ -150,3 +150,13 @@ export function assertImageMatches(
     );
   }
 }
+
+/**
+ * A face photo uploaded only so the AI service can read the skin issues on it (extended scan, Dec 2026). It is sent to the
+ * service as a signed link valid for 10 minutes and deleted right after the plan is built; it is never kept.
+ */
+export const analysisObjectKey = (userId: string, nonce: string) => `analysis/${userId}/${nonce}.jpg`;
+
+/** True for a key made by analysisObjectKey for this person. */
+export const isAnalysisKey = (userId: string, key: unknown): key is string =>
+  typeof key === 'string' && key.startsWith(`analysis/${userId}/`) && /^analysis\/[^/]+\/[0-9a-f-]{36}\.jpg$/i.test(key);

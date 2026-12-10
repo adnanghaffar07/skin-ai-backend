@@ -27,6 +27,10 @@ export const DIARY_CONCERNS = [
   'uneven_texture',
   'oiliness',
   'itching',
+  // Read by the extended face scan (AI layer contract 1.1).
+  'comedones',
+  'enlarged_pores',
+  'patchy_pigmentation',
 ] as const;
 export const DIARY_REACTIONS = ['none', 'mild', 'severe'] as const;
 /** How bad a ticked concern was: 1 mild, 2 moderate, 3 strong. */

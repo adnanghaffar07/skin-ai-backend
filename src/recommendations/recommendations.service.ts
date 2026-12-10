@@ -2,6 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { AiRecommender, AiServiceError } from '../ai/ai-recommender.js';
 import { MARKUP_BP } from '../ai/ai.module.js';
+import { ObjectStorage } from '../storage/object-storage.js';
+import { isAnalysisKey } from '../scans/scan-rules.js';
+
+/** How long the AI service may read the face photo (contract: a signed link valid for 10 minutes). */
+const PHOTO_LINK_SECONDS = 600;
 import { ProductIntakeRepository } from '../ai/product-intake.repository.js';
 import type { AuthenticatedUser } from '../auth/authenticated-user.js';
 import { ErrorCode } from '../common/filters/error-codes.js';
@@ -75,7 +80,24 @@ export class RecommendationsService {
     // then quietly passes nothing, which turned the AI off for every plan.
     @Optional() @Inject(ProductIntakeRepository) private readonly intake: ProductIntakeRepository | null = null,
     @Optional() @Inject(MARKUP_BP) private readonly markupBp: number = 850,
+    @Optional() @Inject(ObjectStorage) private readonly storage: ObjectStorage | null = null,
   ) {}
+
+  /**
+   * A 10-minute link to the face photo the app uploaded for the AI to read (scan.photo_key), or null when there is none,
+   * it is not this person's, or it was never uploaded. The photo is deleted after the plan is built (see create).
+   */
+  private async photoLink(userId: string, key: string | undefined): Promise<string | null> {
+    if (!this.storage || !isAnalysisKey(userId, key)) {
+      return null;
+    }
+    try {
+      return (await this.storage.head(key)) ? await this.storage.createSignedDownload(key, PHOTO_LINK_SECONDS) : null;
+    } catch (error) {
+      this.logger.warn(`Scan photo link failed: ${String(error)}`);
+      return null;
+    }
+  }
 
   async create(
     user: AuthenticatedUser,
@@ -120,7 +142,18 @@ export class RecommendationsService {
       );
     }
     // The AI allows for the weather and season where the person is: their chosen country, else their connection's, else the market.
-    const built = await this.build(profile, market, cleanScan(body.scan), countryForWeather(body.country, connectionCountry, market));
+    const scan = cleanScan(body.scan);
+    const photoKey = scan?.photo_key;
+    let built: BuiltPlan;
+    try {
+      const imageUrl = await this.photoLink(user.id, photoKey);
+      built = await this.build(profile, market, scan, countryForWeather(body.country, connectionCountry, market), imageUrl);
+    } finally {
+      // The photo was only for this reading: it is never kept (the person's separate "keep my photos" choice uploads its own copy).
+      if (this.storage && isAnalysisKey(user.id, photoKey)) {
+        await this.storage.delete(photoKey).catch((error: unknown) => this.logger.warn(`Scan photo delete failed: ${String(error)}`));
+      }
+    }
     const saved = await this.repo.save({
       userId: user.id,
       submissionId: body.submission_id,
@@ -151,7 +184,7 @@ export class RecommendationsService {
    * The AI service's picks when it is configured and answers with something usable; otherwise Clara's own rules over
    * the products already saved, with a limitation saying why.
    */
-  private async build(profile: ProfileContext, market: string, scan: AiScan | null = null, country: string | null = null): Promise<BuiltPlan> {
+  private async build(profile: ProfileContext, market: string, scan: AiScan | null = null, country: string | null = null, imageUrl: string | null = null): Promise<BuiltPlan> {
     const rules = async (reasons: string[]): Promise<BuiltPlan> => {
       const plan = buildPlan(await this.repo.candidates(market), profile);
       return {
@@ -167,7 +200,17 @@ export class RecommendationsService {
     }
     const provider = this.ai.provider;
     try {
-      const result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan, country));
+      let result: Awaited<ReturnType<AiRecommender['recommend']>>;
+      try {
+        result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan, country, imageUrl));
+      } catch (error) {
+        if (!imageUrl) {
+          throw error;
+        }
+        // The photo could not be read (the service refused it or could not fetch it): try again with the phone's readings.
+        this.logger.warn(`AI recommendation with the photo failed, retrying without it: ${error instanceof Error ? error.message : String(error)}`);
+        result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan, country));
+      }
       const found = result.response.products;
       const saved = await this.intake.save(found, market, this.markupBp, provider === 'stub' ? 'stub' : 'ai');
       const plan = planFromAi(found, saved, profile);

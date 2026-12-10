@@ -43,6 +43,8 @@ export interface AiScan {
   photo_issues: string[];
   /** A continuous scan's photos (front, sides, up, down), each with its own findings (AI layer, Dec 2026). */
   frames?: AiScanFrameInput[];
+  /** Storage key of the face photo the app uploaded for the AI to read (analysis/<user>/<id>.jpg). Never sent to the AI. */
+  photo_key?: string;
 }
 
 /** One photo of a continuous scan, as the app sends it. */
@@ -66,6 +68,15 @@ export type AiScanLevels = Record<'redness' | 'shine' | 'darkCircles' | 'blemish
   photo_issues?: string[];
 };
 
+/**
+ * The face photo for the AI service to read (extended scan, contract 1.1): a signed link valid for 10 minutes. With it the
+ * service judges every skin issue it knows (blackheads, pores, fine lines, patchy pigmentation and the rest), not only the
+ * four the phone measures. The service must not keep or train on the photo.
+ */
+export interface AiScanPhoto {
+  image_url?: string;
+}
+
 /** Where the person is, so the AI allows for the weather and season (client integration, Dec 2026). Country is enough. */
 export interface AiEnvironment {
   /** ISO 3166 two-letter code, e.g. "US", "PK". */
@@ -80,7 +91,7 @@ export interface AiRecommendRequest {
   profile: AiProfile;
   /** The newest face scan's levels when the app sent all four, otherwise null (questionnaire only). */
   /** One set of levels (a single photo), or `frames` (a continuous scan the service combines into one result). */
-  scan: AiScanLevels | { frames: AiScanFrame[] } | null;
+  scan: ((AiScanLevels | { frames: AiScanFrame[] }) & AiScanPhoto) | AiScanPhoto | null;
   /** Where the person is (at least the country), so the AI allows for the weather and season. */
   environment: AiEnvironment | null;
   limits: { max_products: number; categories: string[] };

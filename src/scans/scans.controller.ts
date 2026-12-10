@@ -71,6 +71,20 @@ export class ScansController {
     return this.scans.get(user, id);
   }
 
+  @Post('analysis-upload-url')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Get a signed URL to upload the face photo the AI reads for skin issues',
+    description:
+      'JPEG only, up to 8388608 bytes; the URL expires in 10 minutes. Needs the face-scan consent. Pass the returned object_key ' +
+      'as scan.photo_key in POST /recommendations: the AI service reads the photo through a 10-minute link, and the photo is ' +
+      'deleted as soon as the plan is built.',
+  })
+  @ApiOkResponse({ type: UploadUrlResponseDto })
+  analysisUploadUrl(@CurrentUser() user: AuthenticatedUser, @Body() body: UploadUrlDto): Promise<UploadUrlResponseDto> {
+    return this.scans.analysisUploadUrl(user, body);
+  }
+
   @Post(':id/upload-url')
   @HttpCode(200)
   @ApiOperation({

@@ -55,6 +55,9 @@ const CONCERN_WORDS: Record<string, string> = {
   fine_lines: 'fine lines and wrinkles',
   redness_sensitivity: 'redness and sensitive skin',
   uneven_texture: 'rough, uneven texture',
+  comedones: 'blackheads and whiteheads',
+  enlarged_pores: 'enlarged pores',
+  patchy_pigmentation: 'patchy pigmentation and uneven tone',
 };
 
 export function suitableFor(concernCodes: string[]): string | null {

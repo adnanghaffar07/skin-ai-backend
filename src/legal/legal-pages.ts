@@ -6,7 +6,7 @@
  * owner of the policy should check it before launch, and update it (and LAST_UPDATED) whenever data handling changes.
  */
 
-export const LAST_UPDATED = '23 November 2026';
+export const LAST_UPDATED = '10 December 2026';
 export const COMPANY = 'CodeAutomation.ai LLC';
 
 type Section = { heading: string; paragraphs: string[] };
@@ -23,7 +23,7 @@ export const PRIVACY: Section[] = [
     paragraphs: [
       'Account details: your name, email address and password (the password goes to our sign-in provider and never to Clara\'s own servers), and, if you add them, your date of birth, state or province and profile photo. If you sign in with Google or Apple, we receive your name and email address from them.',
       'Your skin questionnaire: answers such as your age range, skin type, concerns, sensitivities, past reactions to products, your current routine and your monthly budget.',
-      'Face scans: a face scan is analysed on your phone. The photo does not leave your phone unless you choose to let Clara keep it (see below). What the analysis found, such as levels of redness, shine, dark circles and blemishes, is sent to us so your recommendations can take it into account.',
+      'Face scans: your phone first checks the photo and reads some features (redness, shine, dark circles and blemishes). When you are signed in, the photo is then sent over an encrypted connection to private storage and read once by our AI recommendation service, which looks for other common skin features too (such as blackheads and whiteheads, enlarged pores, fine lines, dark spots, patchy pigmentation and uneven texture) so your product suggestions fit your skin. That copy is deleted as soon as your suggestions are ready; it is not kept and not used to train any model. What the scan found is saved with your recommendations. A photo is only kept longer if you choose to let Clara keep it (see below).',
       'Skin diary: the entries you write, such as how your skin feels, which routine steps you did, new products and any reactions.',
       'Routine progress: which routine steps you marked as done, and on which day.',
       'Orders: the products you buy, and the name, email address, phone number and delivery address you give for an order. Card details are entered on Stripe\'s secure payment page and never reach Clara.',
@@ -49,7 +49,7 @@ export const PRIVACY: Section[] = [
     heading: 'Who helps us',
     paragraphs: [
       'We use a small number of service providers, each only for the job described, under agreements that require them to protect your information:',
-      'Supabase (database, sign-in and private photo storage); Vercel (runs Clara\'s servers); our AI recommendation service (receives your questionnaire answers and scan findings, never your photos, and returns product suggestions); Stripe (payments); Resend (sends account and order emails); Google and Apple (only if you choose to sign in with them).',
+      'Supabase (database, sign-in and private photo storage); Vercel (runs Clara\'s servers); our AI recommendation service (receives your questionnaire answers, scan findings and, for each new scan, a link to the scan photo that works for 10 minutes; it must not keep the photo or train on it, and it returns product suggestions); Stripe (payments); Resend (sends account and order emails); Google and Apple (only if you choose to sign in with them).',
       'We may also share information if the law requires it, to protect people\'s safety, or as part of a sale or reorganisation of the business, in which case this policy continues to apply.',
     ],
   },

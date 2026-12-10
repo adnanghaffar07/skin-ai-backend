@@ -1,3 +1,4 @@
+import type { ObjectStorage } from '../storage/object-storage.js';
 import { describe, expect, it, vi } from 'vitest';
 import { AiServiceError, type AiRecommender, type AiResult } from '../ai/ai-recommender.js';
 import type { AiProduct } from '../ai/ai.types.js';
@@ -27,7 +28,7 @@ const profile = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-function build(repo: Record<string, unknown>, ai: AiRecommender | null = null, intake: Partial<ProductIntakeRepository> | null = null) {
+function build(repo: Record<string, unknown>, ai: AiRecommender | null = null, intake: Partial<ProductIntakeRepository> | null = null, storage: unknown = null) {
   const users = { getMe: vi.fn().mockResolvedValue({}) };
   return new RecommendationsService(
     users as unknown as UsersService,
@@ -39,6 +40,7 @@ function build(repo: Record<string, unknown>, ai: AiRecommender | null = null, i
     ai,
     intake as ProductIntakeRepository | null,
     850,
+    storage as ObjectStorage | null,
   );
 }
 
@@ -150,6 +152,53 @@ describe('RecommendationsService.create with the AI service', () => {
     await build(repo).create(user, 'key', body);
     expect(repo.save.mock.calls[0][0]).toMatchObject({ basis: 'self_reported' });
     expect(repo.recordAiRun).not.toHaveBeenCalled();
+  });
+
+  describe('with the face photo for the AI to read', () => {
+    const key = `analysis/${user.id}/11111111-1111-4111-8111-111111111111.jpg`;
+    const scanBody = (photoKey: string) => ({
+      ...body,
+      scan: { captured_at: new Date().toISOString(), findings: [{ feature: 'redness', level: 'mild', score: 30 }], photo_key: photoKey },
+    });
+    const storage = () => ({
+      head: vi.fn().mockResolvedValue({ contentType: 'image/jpeg', byteSize: 10 }),
+      createSignedDownload: vi.fn().mockResolvedValue('https://signed/photo'),
+      delete: vi.fn().mockResolvedValue(undefined),
+    });
+    const withStorage = (recommend: AiRecommender['recommend'], store: ReturnType<typeof storage>) => {
+      const { repo, intake } = setup(recommend, [savedRow('a')]);
+      return { repo, service: build(repo, ai(recommend), intake, store) };
+    };
+
+    it('sends a 10-minute link to the photo and deletes the photo afterwards', async () => {
+      const recommend = vi.fn().mockResolvedValue(result([found('a')]));
+      const store = storage();
+      await withStorage(recommend, store).service.create(user, 'key', scanBody(key));
+      expect(store.createSignedDownload).toHaveBeenCalledWith(key, 600);
+      expect(recommend.mock.calls[0][0].scan).toMatchObject({ image_url: 'https://signed/photo' });
+      expect(JSON.stringify(recommend.mock.calls[0][0])).not.toContain('photo_key');
+      expect(store.delete).toHaveBeenCalledWith(key);
+    });
+
+    it("ignores a key that is not this person's analysis photo", async () => {
+      const recommend = vi.fn().mockResolvedValue(result([found('a')]));
+      const store = storage();
+      await withStorage(recommend, store).service.create(user, 'key', scanBody('analysis/someone-else/11111111-1111-4111-8111-111111111111.jpg'));
+      expect(store.createSignedDownload).not.toHaveBeenCalled();
+      expect(recommend.mock.calls[0][0].scan).not.toHaveProperty('image_url');
+      expect(store.delete).not.toHaveBeenCalled();
+    });
+
+    it('retries without the photo when the AI cannot use it, and still deletes it', async () => {
+      const recommend = vi.fn().mockRejectedValueOnce(new AiServiceError('AI_BAD_RESPONSE', 'image')).mockResolvedValue(result([found('a')]));
+      const store = storage();
+      const { repo, service } = withStorage(recommend, store);
+      await service.create(user, 'key', scanBody(key));
+      expect(recommend).toHaveBeenCalledTimes(2);
+      expect(recommend.mock.calls[1][0].scan).not.toHaveProperty('image_url');
+      expect(repo.save.mock.calls[0][0]).toMatchObject({ basis: 'ai_assisted' });
+      expect(store.delete).toHaveBeenCalledWith(key);
+    });
   });
 });
 

@@ -64,6 +64,10 @@ export const CONCERN_KEYWORDS: Record<string, string[]> = {
   fine_lines: ['fine line', 'wrinkle', 'firming', 'anti-aging'],
   redness_sensitivity: ['redness', 'sensitive', 'calm', 'soothe'],
   uneven_texture: ['texture', 'smooth', 'exfoliat', 'rough'],
+  // Read by the extended face scan (AI layer contract 1.1, Dec 2026).
+  comedones: ['blackhead', 'whitehead', 'clarifying', 'salicylic', 'bha', 'unclog'],
+  enlarged_pores: ['pore', 'minimiz', 'refin', 'niacinamide', 'oil-free'],
+  patchy_pigmentation: ['pigment', 'brighten', 'even tone', 'azelaic', 'vitamin c', 'discolor'],
 };
 
 const GOAL_TO_CONCERN: Record<string, string> = {
