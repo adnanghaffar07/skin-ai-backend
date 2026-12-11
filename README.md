@@ -55,9 +55,9 @@ Each feature is a folder with `controller`, `service`, `repository` (raw SQL thr
 
 The marketing website lives in `website/`: a Next.js app exported as static pages (its own `package.json`, see `website/README.md`). It is deployed with the API in the same Vercel project:
 
-- `vercel.json` runs `npm run build:website && npm run build`. The first builds the site for `https://www.claraskin.ai` and copies it to `public/`, which Vercel serves from its CDN. The second builds the API.
+- `vercel.json` runs `npm run build:website && npm run build`. The first builds the site for `https://www.claraskin.ai` into `public/`; the second builds the API. Vercel's NestJS preset sends every request to the API function (it does not serve `public/` from its CDN), so `src/website/website.middleware.ts` serves the pages for every path outside `/api`, and Vercel's file tracing ships `public/` with the function.
 - `public/` is generated on every deploy and is not in git. Never edit it; change `website/` instead.
-- The API keeps every route under `/api/...`, so the site and the API never share a path. `/` and the site's pages come from `public/`; `/api` leads to the API docs.
+- The API keeps every route under `/api/...`, so the site and the API never share a path. `/` and the site's pages come from `public/` (unknown paths get the site's 404 page); `/api` leads to the API docs.
 
 Working on the site:
 

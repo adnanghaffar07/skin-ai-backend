@@ -8,6 +8,7 @@ import { AlertsService } from './alerts/alerts.js';
 import { RequestIdMiddleware } from './common/middleware/request-id.middleware.js';
 import { createRateLimiter } from './common/security/rate-limit.middleware.js';
 import { securityHeaders } from './common/security/security-headers.middleware.js';
+import { websiteMiddleware } from './website/website.middleware.js';
 
 export function configureApp(app: INestApplication): void {
   const config = app.get(ConfigService);
@@ -35,6 +36,8 @@ export function configureApp(app: INestApplication): void {
   });
   const requestIds = new RequestIdMiddleware();
   app.use(requestIds.use.bind(requestIds));
+  // The website's pages (everything outside /api) come before the API's JSON-only headers and its rate limit.
+  app.use(websiteMiddleware());
   app.use(securityHeaders);
   const limiter = createRateLimiter(
     config.get<number>('RATE_LIMIT_PER_MINUTE', 120),
@@ -79,7 +82,7 @@ export function configureApp(app: INestApplication): void {
     )
     .build();
   const document = SwaggerModule.createDocument(app, swagger);
-  // The website (public/, built from website/) is served at the bare domain by Vercel's CDN; /api leads to the docs.
+  // The website (public/, built from website/) answers the bare domain (see websiteMiddleware); /api leads to the docs.
   const http = app.getHttpAdapter();
   http.get('/api', (_request: Request, response: Response) =>
     response.redirect('/api/docs'),
