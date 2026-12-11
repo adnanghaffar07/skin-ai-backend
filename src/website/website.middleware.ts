@@ -1,18 +1,16 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { NextFunction, Request, Response } from 'express';
 
 /**
  * Serves the website (www.claraskin.ai) built from `website/` into `public/` by `npm run build:website`.
  *
  * On Vercel the NestJS preset sends every request to this function, the CDN does not serve `public/`, so the API serves
- * the pages itself. Every API route lives under /api, so the two never meet. `new URL(..., import.meta.url)` lets
- * Vercel's file tracing find the folder and ship it with the function; the path is the same from src/ and dist/.
+ * the pages itself. Every API route lives under /api, so the two never meet. The folder is found from the directory
+ * the server runs in (the project root, locally and on Vercel). Nothing here may stop the API from starting: when the
+ * folder is missing, requests simply go on to the API.
  */
-const TRACED_DIR = fileURLToPath(new URL('../../public/', import.meta.url));
-/** Where the pages are: next to the code (traced), else the project folder the server runs in (a bundled build). */
-const SITE_DIR = existsSync(join(TRACED_DIR, 'index.html')) ? TRACED_DIR : join(process.cwd(), 'public') + sep;
+const SITE_DIR = join(process.cwd(), 'public');
 
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -98,16 +96,23 @@ export function websiteMiddleware(root = SITE_DIR) {
       next();
       return;
     }
-    const head = request.method === 'HEAD';
-    const file = siteFile(path, root);
-    if (file) {
-      send(response, file, 200, head);
-      return;
-    }
-    const notFound = join(root, '404.html');
-    if (existsSync(notFound)) {
-      send(response, notFound, 404, head);
-      return;
+    try {
+      const head = request.method === 'HEAD';
+      const file = siteFile(path, root);
+      if (file) {
+        send(response, file, 200, head);
+        return;
+      }
+      const notFound = join(root, '404.html');
+      if (existsSync(notFound)) {
+        send(response, notFound, 404, head);
+        return;
+      }
+    } catch {
+      // A website problem never takes the API down: the request goes on as if there were no website.
+      if (response.headersSent) {
+        return;
+      }
     }
     next();
   };
