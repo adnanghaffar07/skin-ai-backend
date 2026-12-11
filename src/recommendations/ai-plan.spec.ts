@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AiProduct } from '../ai/ai.types.js';
 import type { SavedProduct } from '../ai/product-intake.repository.js';
-import { guidanceOf, cleanScan, countryForWeather, planFromAi, routineProducts, toAiRequest, wellnessForPlan } from './ai-plan.js';
+import { guidanceOf, cleanScan, concernsWithReading, countryForWeather, planFromAi, routineProducts, toAiRequest, wellnessForPlan } from './ai-plan.js';
 import type { ProfileContext } from './recommendations.repository.js';
 
 const profile = (over: Partial<ProfileContext> = {}): ProfileContext => ({
@@ -328,5 +328,18 @@ describe('wellnessForPlan', () => {
 
   it('keeps a product wellness tip in its guidance', () => {
     expect(guidanceOf({ ...ai('a'), wellness_tip: 'Helps support comfort.' })).toEqual({ periods: [], frequency: null, cautions: [], wellness_tip: 'Helps support comfort.' });
+  });
+});
+
+describe('concernsWithReading', () => {
+  it('keeps dark circles from an earlier photo, so the AI can still pick an eye cream', () => {
+    const reading = {
+      scan_results: [
+        { code: 'dark_circles', level: 'moderate', confidence: 'medium' },
+        { code: 'comedones', level: 'mild', confidence: 'high' },
+        { code: 'dark_spots', level: 'none', confidence: 'high' },
+      ],
+    } as unknown as Parameters<typeof concernsWithReading>[1];
+    expect(concernsWithReading(['dryness_dehydration'], reading)).toEqual(['dryness_dehydration', 'dark_circles', 'acne_breakouts']);
   });
 });

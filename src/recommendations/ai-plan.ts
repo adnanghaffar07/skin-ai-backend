@@ -78,10 +78,11 @@ export function photoReading(raw: unknown): AiPhotoReading | null {
   return { scan_results: results, refer_to_professional: refer, reason };
 }
 
-/** Photo codes in the questionnaire's concern words (the only ones profile.concerns takes, contract 4a). */
+/** Photo codes in the concern words profile.concerns takes (contract 4a; dark_circles since the 2026-12-11 AI version). */
 const PHOTO_CONCERN: Record<string, string> = {
   acne_breakouts: 'acne_breakouts',
   comedones: 'acne_breakouts',
+  dark_circles: 'dark_circles',
   dark_spots: 'dark_spots',
   patchy_pigmentation: 'dark_spots',
   dryness_dehydration: 'dryness_dehydration',
