@@ -5,6 +5,7 @@ import type { ObjectStorage } from '../storage/object-storage.js';
 import type { AlertsService } from '../alerts/alerts.js';
 import { RetentionController, RetentionService, retentionSettings, sameSecret } from './retention.js';
 import type { OrdersService } from '../orders/orders.service.js';
+import type { NotificationsJob } from '../notifications/notifications-job.js';
 
 function service(answer: (sql: string) => unknown[] = () => []) {
   const database = { query: vi.fn(async (sql: string, _params?: unknown[]) => answer(sql)) };
@@ -55,9 +56,10 @@ describe('retention', () => {
     const { retention } = service();
     const alerts = { dailySummary: vi.fn(async () => { throw new Error('mail down'); }) } as unknown as AlertsService;
     const orders = { syncPendingPayments: vi.fn(async () => ({ checked: 1, paid: 1, expired: 0 })), refreshLiveOffers: vi.fn(async () => ({ checked: 3, unavailable: 1, repriced: 0 })) } as unknown as OrdersService;
-    const off = new RetentionController(retention, { get: () => undefined } as unknown as ConfigService, alerts, orders);
+    const notifications = { run: vi.fn(async () => ({ enabled: false, pushes: 0 })) } as unknown as NotificationsJob;
+    const off = new RetentionController(retention, { get: () => undefined } as unknown as ConfigService, alerts, orders, notifications);
     await expect(off.run('Bearer x')).rejects.toMatchObject({ status: 404 });
-    const on = new RetentionController(retention, { get: (key: string) => (key === 'CRON_SECRET' ? 'right' : undefined) } as unknown as ConfigService, alerts, orders);
+    const on = new RetentionController(retention, { get: (key: string) => (key === 'CRON_SECRET' ? 'right' : undefined) } as unknown as ConfigService, alerts, orders, notifications);
     await expect(on.run('Bearer wrong')).rejects.toMatchObject({ status: 401 });
     // Every part runs, and one failing is reported without stopping the others.
     await expect(on.run('Bearer right')).resolves.toEqual({
@@ -65,6 +67,19 @@ describe('retention', () => {
       pending_payments: { checked: 1, paid: 1, expired: 0 },
       live_offers: { checked: 3, unavailable: 1, repriced: 0 },
       daily_check: { error: 'daily check failed: mail down' },
+      notifications: { enabled: false, pushes: 0 },
     });
+  });
+
+  it('guards the push job with the same secret', async () => {
+    const { retention } = service();
+    const job = { run: vi.fn(async () => ({ enabled: true, pushes: 3 })) };
+    const make = (secret: string | undefined) =>
+      new RetentionController(retention, { get: (key: string) => (key === 'CRON_SECRET' ? secret : undefined) } as unknown as ConfigService, {} as AlertsService, {} as OrdersService, job as unknown as NotificationsJob);
+    await expect(make(undefined).notify('Bearer right')).rejects.toMatchObject({ status: 404 });
+    await expect(make('right').notify(undefined)).rejects.toMatchObject({ status: 401 });
+    await expect(make('right').notify('Bearer wrong')).rejects.toMatchObject({ status: 401 });
+    expect(job.run).not.toHaveBeenCalled();
+    await expect(make('right').notify('Bearer right')).resolves.toEqual({ enabled: true, pushes: 3 });
   });
 });

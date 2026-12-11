@@ -10,6 +10,8 @@ import { ObjectStorage } from '../storage/object-storage.js';
 import { AlertsService } from '../alerts/alerts.js';
 import { OrdersModule } from '../orders/orders.module.js';
 import { OrdersService } from '../orders/orders.service.js';
+import { NotificationsModule } from '../notifications/notifications.js';
+import { NotificationsJob, NotificationsResult } from '../notifications/notifications-job.js';
 
 /**
  * Automatic deletion after a retention period (compliance plan: "Nothing deletes old photos or scans today").
@@ -108,20 +110,25 @@ export class RetentionController {
     private readonly config: ConfigService,
     private readonly alerts: AlertsService,
     private readonly orders: OrdersService,
+    private readonly notifications: NotificationsJob,
   ) {}
 
-  /** The once-a-day job: retention, unpaid orders checked with Stripe, store stock and prices rechecked, then the daily check email. One part failing does not stop the rest. */
-  @Get('daily')
-  @HttpCode(200)
-  async run(@Headers('authorization') authorization: string | undefined): Promise<Record<string, unknown>> {
+  /** Without CRON_SECRET the cron routes are off and look like they do not exist; a wrong secret is refused. */
+  private authorize(authorization: string | undefined): void {
     const secret = this.config.get<string>('CRON_SECRET');
-    // Without a secret the job is off, and the route looks like it does not exist.
     if (!secret) {
       throw new ApiException(404, ErrorCode.NOT_FOUND, 'Not found.');
     }
     if (!sameSecret(authorization?.replace(/^Bearer /, ''), secret)) {
       throw new ApiException(401, ErrorCode.UNAUTHENTICATED, 'Not allowed.');
     }
+  }
+
+  /** The once-a-day job: retention, unpaid orders checked with Stripe, store stock and prices rechecked, the daily check email, then the push job. One part failing does not stop the rest. */
+  @Get('daily')
+  @HttpCode(200)
+  async run(@Headers('authorization') authorization: string | undefined): Promise<Record<string, unknown>> {
+    this.authorize(authorization);
     const part = async <T>(name: string, work: () => Promise<T>): Promise<T | { error: string }> => {
       try {
         return await work();
@@ -134,12 +141,24 @@ export class RetentionController {
       pending_payments: await part('pending payments', () => this.orders.syncPendingPayments(50)),
       live_offers: await part('live offers', () => this.orders.refreshLiveOffers(200)),
       daily_check: await part('daily check', () => this.alerts.dailySummary()),
+      notifications: await part('notifications', () => this.notifications.run()),
     };
+  }
+
+  /**
+   * The shopping push job (cart reminders, wishlist back in stock), every 15 minutes from the database's scheduler
+   * (supabase/notifications-schedule.example.sql) with the same secret. Returns counts only.
+   */
+  @Get('notifications')
+  @HttpCode(200)
+  async notify(@Headers('authorization') authorization: string | undefined): Promise<NotificationsResult> {
+    this.authorize(authorization);
+    return this.notifications.run();
   }
 }
 
 @Module({
-  imports: [OrdersModule],
+  imports: [OrdersModule, NotificationsModule],
   controllers: [RetentionController],
   providers: [RetentionService],
 })

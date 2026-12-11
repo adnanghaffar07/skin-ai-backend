@@ -137,6 +137,13 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsString()
   SUPABASE_EMAIL_HOOK_SECRET?: string;
+
+  /**
+   * Firebase service-account JSON (or base64 of it), for push notifications through FCM. Without it no push is sent.
+   */
+  @IsOptional()
+  @IsString()
+  FIREBASE_SERVICE_ACCOUNT?: string;
 }
 
 export function validateEnv(
@@ -168,6 +175,7 @@ export function validateEnv(
       EMAIL_REPLY_TO: config.EMAIL_REPLY_TO || undefined,
       SUPABASE_EMAIL_HOOK_SECRET: config.SUPABASE_EMAIL_HOOK_SECRET || undefined,
       SUPABASE_SECRET_KEY: config.SUPABASE_SECRET_KEY || undefined,
+      FIREBASE_SERVICE_ACCOUNT: config.FIREBASE_SERVICE_ACCOUNT || undefined,
     },
     { enableImplicitConversion: true },
   );

@@ -7,7 +7,7 @@ select json_build_object(
   'account', (select row_to_json(x) from (
     select u.id, u.email, u.role, u.status, u.created_at from public.users u where u.id = $1) x),
   'profile', (select row_to_json(x) from (
-    select display_name, birth_date, state_province, address_line, market_code, locale, created_at, updated_at
+    select display_name, birth_date, state_province, address_line, market_code, locale, shopping_notifications, created_at, updated_at
     from public.user_profiles where user_id = $1) x),
   'consents', coalesce((select json_agg(x order by x.granted_at) from (
     select purpose, policy_version, granted, granted_at, revoked_at, source
@@ -65,6 +65,8 @@ select json_build_object(
     select client_id, analysed_at, source, metrics, issues from public.scan_results where user_id = $1) x), '[]'),
   'profile_photo', (select avatar_object_key is not null from public.user_profiles where user_id = $1),
   'saved_lists', (select json_build_object('wishlist', wishlist, 'cart', cart) from public.user_saved_lists where user_id = $1),
+  'push_devices', coalesce((select json_agg(x order by x.created_at) from (
+    select platform, time_zone, created_at, updated_at from public.push_devices where user_id = $1) x), '[]'),
   'consultation_notes', coalesce((select json_agg(x order by x.visited_on) from (
     select doctor_name, visited_on, title, notes, photo_object_key is not null as has_photo, created_at
     from public.consultation_notes where user_id = $1) x), '[]'),
