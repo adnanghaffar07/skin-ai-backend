@@ -1,0 +1,60 @@
+/*
+ * Clara design tokens.
+ * Colours and typefaces come from the Clara app (APK v1.0.3, build 21):
+ * they appear in the app's style values and bundled font files.
+ */
+:root {
+  /* Brand (verified in the app bundle) */
+  --rose: #9c6470;          /* main accent: buttons, active states */
+  --rose-deep: #936670;     /* pressed / hover accent */
+  --plum: #3b2a2e;          /* primary text, dark chapter background */
+  --plum-ink: #2e1d21;      /* deepest plum used for dark surfaces */
+  --mauve: #71636a;         /* secondary text */
+  --pink: #ffb6b0;          /* soft highlight */
+  --cream: #fef8f5;         /* app background */
+  --cream-soft: #fffdfc;    /* raised surfaces */
+  --blush: #e8cfc6;         /* borders, dividers */
+  --blush-soft: #fdecea;    /* tinted fills (app: #FDECEB) */
+  --blush-mid: #f0e2e0;
+  --sand: #d8c7b9;
+  --success: #3f945a;
+
+  --rose-08: rgba(156, 100, 112, 0.08);
+  --rose-20: rgba(156, 100, 112, 0.2);
+  --plum-60: rgba(59, 42, 46, 0.6);
+  --plum-12: rgba(59, 42, 46, 0.12);
+
+  /* Type (app fonts: Bodoni Moda, GFS Didot, Inter) */
+  --font-display: var(--ff-bodoni), "Bodoni Moda", "Didot", "Times New Roman", serif;
+  --font-didot: var(--ff-didot), "GFS Didot", "Didot", serif;
+  --font-body: var(--ff-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --fs-hero: clamp(3rem, 5.5vw, 6.4rem);
+  --fs-display: clamp(2.6rem, 6vw, 6rem);
+  --fs-h2: clamp(2.2rem, 4.6vw, 4.4rem);
+  --fs-h3: clamp(1.6rem, 2.4vw, 2.3rem);
+  --fs-lead: clamp(1.05rem, 1.25vw, 1.25rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-eyebrow: 0.75rem;
+
+  /* Space & shape */
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --maxw: 1440px;
+  --radius-s: 10px;
+  --radius-m: 18px;
+  --radius-l: 28px;
+  --radius-pill: 999px;
+  --arch: 999px 999px 28px 28px;
+
+  /* Elevation (soft, warm shadows like the app) */
+  --shadow-soft: 0 18px 40px -18px rgba(59, 42, 46, 0.28);
+  --shadow-float: 0 50px 90px -30px rgba(59, 42, 46, 0.45), 0 20px 40px -20px rgba(59, 42, 46, 0.25);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 0.35s;
+  --dur: 0.7s;
+  --dur-slow: 1.2s;
+}

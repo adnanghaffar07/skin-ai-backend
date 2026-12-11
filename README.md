@@ -51,6 +51,24 @@ Each feature is a folder with `controller`, `service`, `repository` (raw SQL thr
 
 `src/storage/` holds the photo storage interface. Until a provider is bound in `StorageModule`, photo routes answer 503.
 
+## Website (www.claraskin.ai)
+
+The marketing website lives in `website/`: a Next.js app exported as static pages (its own `package.json`, see `website/README.md`). It is deployed with the API in the same Vercel project:
+
+- `vercel.json` runs `npm run build:website && npm run build`. The first builds the site for `https://www.claraskin.ai` and copies it to `public/`, which Vercel serves from its CDN. The second builds the API.
+- `public/` is generated on every deploy and is not in git. Never edit it; change `website/` instead.
+- The API keeps every route under `/api/...`, so the site and the API never share a path. `/` and the site's pages come from `public/`; `/api` leads to the API docs.
+
+Working on the site:
+
+```bash
+npm run website:dev     # http://localhost:3000, hot reload
+npm run website:lint    # type-checks the site
+npm run build:website   # the exact build Vercel runs, into public/
+```
+
+Store links, the contact email and social accounts are in `website/src/config/site.ts` (empty values are hidden on the site). The site's privacy and terms pages (`website/app/privacy`, `website/app/terms`) are separate from the ones the app links to (`src/legal/`), so change both when the policy changes.
+
 ## Security and privacy notes
 
 - Every route needs a valid token except `/health` and the active questionnaire.

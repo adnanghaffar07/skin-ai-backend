@@ -8,6 +8,9 @@
   "type": "module",
   "scripts": {
     "build": "nest build",
+    "build:website": "npm --prefix website ci --no-audit --no-fund && NEXT_PUBLIC_SITE_URL=https://www.claraskin.ai npm --prefix website run build && rm -rf public && cp -R website/out public",
+    "website:dev": "npm --prefix website run dev",
+    "website:lint": "npm --prefix website run lint",
     "deploy": "nest deploy",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",

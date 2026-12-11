@@ -1,0 +1,312 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 88px;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--plum);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: var(--pink);
+  color: var(--plum);
+}
+
+:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  background: var(--plum);
+  color: var(--cream);
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--radius-pill);
+  transition: top var(--dur-fast) var(--ease-out);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* ---------- Layout helpers ---------- */
+.container {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-body);
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--rose-text);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+.display em,
+.accent {
+  font-style: normal;
+  color: var(--rose);
+}
+
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h2);
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+}
+
+.h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-h3);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.lead {
+  font-size: var(--fs-lead);
+  line-height: 1.6;
+  color: var(--mauve);
+  font-weight: 300;
+  max-width: 34rem;
+}
+
+.note {
+  font-size: var(--fs-small);
+  color: var(--mauve);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  --btn-bg: var(--plum);
+  --btn-fg: var(--cream);
+  --btn-fill: var(--rose);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.6rem 0.5rem 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+.btn::before {
+  /* fill grows from the pointer position (set by JS, default centre) */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: var(--btn-fill);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s var(--ease-out), height 0.6s var(--ease-out);
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  width: 260%;
+  height: 520%;
+}
+.btn__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--plum);
+  transition: transform 0.5s var(--ease-out);
+}
+.btn:hover .btn__icon {
+  transform: rotate(-45deg);
+}
+.btn--light {
+  --btn-bg: var(--cream);
+  --btn-fg: var(--plum);
+  --btn-fill: var(--pink);
+}
+.btn--light .btn__icon {
+  background: var(--plum);
+  color: var(--cream);
+}
+
+.link-arrow {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.link-arrow span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  transition: background-size 0.5s var(--ease-out);
+}
+.link-arrow:hover span {
+  background-size: 0% 1px;
+  background-position: 100% 100%;
+}
+.link-arrow svg {
+  transition: transform 0.4s var(--ease-out);
+}
+.link-arrow:hover svg {
+  transform: translateY(3px);
+}
+
+/* Text roll used in navigation links */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+.roll__a,
+.roll__b {
+  display: block;
+  transition: transform 0.5s var(--ease-out);
+}
+.roll__b {
+  position: absolute;
+  inset: 0;
+  transform: translateY(105%);
+}
+a:hover .roll__a,
+a:focus-visible .roll__a {
+  transform: translateY(-105%);
+}
+a:hover .roll__b,
+a:focus-visible .roll__b {
+  transform: translateY(0);
+}
+
+/* Section layering: each chapter slides over the previous one */
+.chapter {
+  position: relative;
+}
+.chapter--lift {
+  border-radius: 40px 40px 0 0;
+  margin-top: -40px;
+  z-index: 2;
+}
+
+/* Reveal helpers. Visible by default; JS hides them only when motion is on. */
+.mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.mask > * {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

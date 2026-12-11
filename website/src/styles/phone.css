@@ -1,0 +1,272 @@
+/*
+ * Physical phone mockup built with CSS 3D.
+ * Size is set with --pw (phone width). Everything else scales from it.
+ * The screen is a size container, so the UI inside uses cqw units and
+ * stays proportional at any phone size.
+ */
+.phone {
+  --pw: 300px;
+  /* iPhone 15: 71.6 x 147.6 mm */
+  --ph: calc(var(--pw) * 2.061);
+  --depth: calc(var(--pw) * 0.034);
+  --r: calc(var(--pw) * 0.168);
+  --frame: calc(var(--pw) * 0.011);
+  --bezel: calc(var(--pw) * 0.028);
+  position: relative;
+  width: var(--pw);
+  height: var(--ph);
+  transform-style: preserve-3d;
+  perspective: none;
+}
+
+.phone__body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* Thickness: stacked aluminium rims behind the glass (pink iPhone 15 finish) */
+.phone__rim {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  background: linear-gradient(100deg, #b8a0a1 0%, #f1e2df 14%, #c9b1b1 30%, #fbefec 52%, #bfa6a7 74%, #e8d6d3 90%, #a98f91 100%);
+  transform: translateZ(calc(var(--depth) * var(--z) * -1));
+  backface-visibility: hidden;
+}
+
+/* Frosted colour-infused glass back */
+.phone__back {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  background: linear-gradient(150deg, #f6e6e3, #ecd5d2 55%, #dfc4c2);
+  transform: translateZ(calc(var(--depth) * -1)) rotateY(180deg);
+}
+
+/* Aluminium band seen from the front */
+.phone__front {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r);
+  padding: var(--frame);
+  background: linear-gradient(135deg, #fbf0ed 0%, #cdb4b4 22%, #f4e5e2 48%, #b79d9e 72%, #efdfdc 100%);
+  box-shadow:
+    0 0 0 0.5px rgba(80, 55, 60, 0.35),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.7);
+  transform: translateZ(0.5px);
+}
+
+/* Thin black border around the display */
+.phone__bezel {
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--r) - var(--frame));
+  padding: var(--bezel);
+  background: #050405;
+  box-shadow: inset 0 0 0 calc(var(--pw) * 0.003) #2a2326;
+}
+
+/* Side buttons: action + volume on the left, side button on the right */
+.phone__btn {
+  position: absolute;
+  width: calc(var(--pw) * 0.012);
+  background: linear-gradient(90deg, #a98f91, #f3e4e1 55%, #c3aaab);
+  transform: translateZ(calc(var(--depth) * -0.5));
+}
+.phone__btn--action,
+.phone__btn--volup,
+.phone__btn--voldown {
+  left: calc(var(--pw) * -0.009);
+  border-radius: 2px 0 0 2px;
+}
+.phone__btn--power {
+  right: calc(var(--pw) * -0.009);
+  border-radius: 0 2px 2px 0;
+  top: 22.5%;
+  height: 11.5%;
+}
+.phone__btn--action { top: 15%; height: 4.2%; }
+.phone__btn--volup { top: 23%; height: 7.6%; }
+.phone__btn--voldown { top: 32.5%; height: 7.6%; }
+
+.phone__screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--r) - var(--frame) - var(--bezel));
+  background: var(--cream);
+  container-type: size;
+  isolation: isolate;
+}
+
+/* Dynamic Island */
+.phone__island {
+  position: absolute;
+  z-index: 30;
+  top: 2.9cqw;
+  left: 50%;
+  width: 31cqw;
+  height: 9.2cqw;
+  border-radius: 99px;
+  background: #000;
+  transform: translateX(-50%);
+}
+.phone__island i {
+  position: absolute;
+  right: 3.2cqw;
+  top: 50%;
+  width: 3cqw;
+  height: 3cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #3d3a52 0 22%, #121018 48%, #000 70%);
+  transform: translateY(-50%);
+}
+
+/* iOS status bar, centred on the island */
+.phone__status {
+  position: absolute;
+  z-index: 29;
+  top: 2.9cqw;
+  left: 0;
+  right: 0;
+  height: 9.2cqw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7.5cqw 0 11cqw;
+  color: #1b1416;
+  font-family: -apple-system, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+  font-size: 4.3cqw;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  pointer-events: none;
+}
+.phone__icons {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+}
+.phone__icons svg {
+  fill: currentColor;
+  height: 2.9cqw;
+  width: auto;
+}
+.phone__batt {
+  position: relative;
+  width: 6.4cqw;
+  height: 3cqw;
+  border: 0.3cqw solid rgba(27, 20, 22, 0.4);
+  border-radius: 1cqw;
+  padding: 0.35cqw;
+}
+.phone__batt::after {
+  content: "";
+  position: absolute;
+  right: -1cqw;
+  top: 50%;
+  width: 0.5cqw;
+  height: 1.1cqw;
+  border-radius: 0 0.4cqw 0.4cqw 0;
+  background: rgba(27, 20, 22, 0.4);
+  transform: translateY(-50%);
+}
+.phone__batt i {
+  display: block;
+  width: 78%;
+  height: 100%;
+  border-radius: 0.5cqw;
+  background: currentColor;
+}
+
+/* Home indicator */
+.phone__home {
+  position: absolute;
+  z-index: 29;
+  left: 50%;
+  bottom: 2.1cqw;
+  width: 35cqw;
+  height: 1.3cqw;
+  border-radius: 99px;
+  background: rgba(20, 14, 16, 0.88);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Glass reflection: moves with --glare (set from rotation) */
+.phone__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) calc(30% + var(--glare, 0%)),
+      rgba(255, 255, 255, 0.16) calc(40% + var(--glare, 0%)),
+      rgba(255, 255, 255, 0) calc(52% + var(--glare, 0%))
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 30%);
+  mix-blend-mode: screen;
+}
+
+/* Soft contact shadow under the floating device */
+.phone__shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -7%;
+  height: 7%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(59, 42, 46, 0.32), rgba(59, 42, 46, 0));
+  filter: blur(8px);
+  transform: translateZ(-40px) rotateX(80deg);
+  pointer-events: none;
+}
+
+.phone--flat .phone__rim,
+.phone--flat .phone__back {
+  display: none;
+}
+
+/* Screens stack */
+.screens {
+  position: absolute;
+  inset: 0;
+}
+.screen {
+  position: absolute;
+  inset: 0;
+  font-size: 3.9cqw;
+  line-height: 1.4;
+  color: var(--plum);
+  background: var(--cream);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, 4%, 0) scale(1.02);
+  transition:
+    opacity 0.6s var(--ease-out),
+    transform 0.8s var(--ease-out),
+    visibility 0s linear 0.8s;
+}
+.screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity 0.6s var(--ease-out) 0.1s,
+    transform 0.9s var(--ease-out) 0.05s,
+    visibility 0s;
+}
+.screen.is-leaving {
+  transform: translate3d(0, -3%, 0) scale(0.97);
+}
+.screen__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

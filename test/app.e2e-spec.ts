@@ -18,7 +18,7 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it.each(['/', '/api'])('%s redirects to the API docs', async (path) => {
+  it.each(['/api'])('%s redirects to the API docs', async (path) => {
     await request(app.getHttpServer())
       .get(path)
       .expect(302)
