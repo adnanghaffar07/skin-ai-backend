@@ -1,5 +1,5 @@
 import { scanResults } from '../ai/ai-response.js';
-import { AI_FRAME_ANGLES, AI_SCHEMA_VERSION, type AiFrameAngle, type AiPhotoReading, type AiProduct, type AiRecommendRequest, type AiScan, type AiScanFrame, type AiScanFrameInput, type AiScanLevels } from '../ai/ai.types.js';
+import { AI_FRAME_ANGLES, AI_SCHEMA_VERSION, type AiFrameAngle, type AiPhotoReading, type AiProduct, type AiRecommendRequest, type AiScan, type AiScanFrame, type AiScanFrameInput, type AiScanLevels, type AiWellness } from '../ai/ai.types.js';
 
 /**
  * The phone's photo problems in the AI service's words. Problems with no AI equivalent (too bright, tilted...) are left out:
@@ -234,15 +234,69 @@ export interface PlanGuidance {
   periods: ('morning' | 'evening')[];
   frequency: string | null;
   cautions: string[];
+  /** The AI's wellness line for this product, shown exactly as sent; left out when it sent none. */
+  wellness_tip?: string | null;
 }
 
 /** The AI's routine advice for a product, with the product's own caution first and the person's after it. */
 export function guidanceOf(product: AiProduct): PlanGuidance | null {
   const cautions = [...(product.cautions ? [product.cautions] : []), ...product.person_cautions];
-  if (!product.routine && !cautions.length) {
+  if (!product.routine && !cautions.length && !product.wellness_tip) {
     return null;
   }
-  return { periods: product.routine?.periods ?? [], frequency: product.routine?.frequency ?? null, cautions };
+  return {
+    periods: product.routine?.periods ?? [],
+    frequency: product.routine?.frequency ?? null,
+    cautions,
+    ...(product.wellness_tip ? { wellness_tip: product.wellness_tip } : {}),
+  };
+}
+
+/** A wellness note as Clara keeps it: the AI's words, with its product ids turned into Clara's product ids. */
+export interface PlanWellnessNote {
+  concern_code: string;
+  level: 'mild' | 'moderate' | 'high';
+  source: 'questionnaire' | 'photo';
+  note: string;
+  habit: string | null;
+  product_ids: string[];
+}
+
+export interface PlanWellness {
+  intro: string | null;
+  notes: PlanWellnessNote[];
+  reminder: string;
+}
+
+/**
+ * The AI's wellness notes for the saved plan. Each note's products become Clara's product ids, keeping only products
+ * the plan actually shows (in budget or best pick); a product Clara left out (out of stock, avoided) is dropped.
+ */
+export function wellnessForPlan(wellness: AiWellness | null, found: AiProduct[], saved: SavedProduct[], plan: Pick<AiPlan, 'products' | 'best'>): PlanWellness | null {
+  if (!wellness) {
+    return null;
+  }
+  const byKey = new Map(saved.map((item) => [item.key, item.product_id]));
+  const shown = new Set([...plan.products, ...plan.best].map((item) => item.id));
+  const idFor = new Map<string, string>();
+  for (const product of found) {
+    const id = byKey.get(productKey(product));
+    if (id && shown.has(id) && !idFor.has(product.external_id)) {
+      idFor.set(product.external_id, id);
+    }
+  }
+  return {
+    intro: wellness.intro,
+    reminder: wellness.reminder,
+    notes: wellness.notes.map((note) => ({
+      concern_code: note.concern_code,
+      level: note.level,
+      source: note.source,
+      note: note.note,
+      habit: note.habit,
+      product_ids: [...new Set(note.product_external_ids.map((external) => idFor.get(external)).filter((id): id is string => !!id))],
+    })),
+  };
 }
 
 export interface AiPlan extends Plan {

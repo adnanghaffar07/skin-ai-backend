@@ -17,7 +17,7 @@ import type {
   RecommendationDto,
 } from './dto/recommendation.dto.js';
 import type { AiScan, AiScanResult } from '../ai/ai.types.js';
-import { cleanScan, concernsWithReading, countryForWeather, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
+import { cleanScan, concernsWithReading, countryForWeather, planFromAi, routineProducts, toAiRequest, wellnessForPlan, type PlanWellness } from './ai-plan.js';
 import { buildPlan, RULE_VERSION, type RankedProduct } from './ranking.js';
 import {
   RecommendationsRepository,
@@ -55,7 +55,7 @@ export function budgetSummary(ceiling: string | null, inBudget: ItemRow[], best:
 /** The currency the AI service is asked to price in, per market. A market not listed here uses Clara's own rules. */
 const MARKET_CURRENCY: Record<string, string> = { US: 'USD' };
 
-type PlanProduct = RankedProduct & { explanation?: string | null; guidance?: { periods: string[]; frequency: string | null; cautions: string[] } | null };
+type PlanProduct = RankedProduct & { explanation?: string | null; guidance?: { periods: string[]; frequency: string | null; cautions: string[]; wellness_tip?: string | null } | null };
 
 interface BuiltPlan {
   basis: 'self_reported' | 'ai_assisted';
@@ -64,6 +64,7 @@ interface BuiltPlan {
   safety?: { refer_to_professional: boolean; reason: string | null } | null;
   scanResults?: AiScanResult[];
   photoIssues?: string[];
+  wellness?: PlanWellness | null;
   plan: { products: PlanProduct[]; best: PlanProduct[]; budget_ceiling: number | null; limitations: string[] };
   /** Present when the AI service was called. */
   run?: Omit<AiRunRecord, 'userId' | 'submissionId' | 'setId'>;
@@ -166,6 +167,7 @@ export class RecommendationsService {
       safety: built.safety ?? null,
       scanResults: built.scanResults ?? null,
       photoIssues: built.photoIssues ?? [],
+      wellness: built.wellness ?? null,
       plan: built.plan,
       steps: buildRoutineSteps(routineProducts(built.plan.products), profile.routine_level),
     });
@@ -247,6 +249,7 @@ export class RecommendationsService {
         scanResults: reading ? reading.scan_results : result.response.scan_results,
         // Only from a photo the service looked at now: an earlier reading carries its own (kept by the app).
         photoIssues: reading ? [] : result.response.photo_issues,
+        wellness: wellnessForPlan(result.response.wellness, found, saved, plan),
         // Clara's codes first, then the AI service's own sentences.
         plan: { ...plan, limitations: [...plan.limitations, ...result.response.limitations] },
         run,
@@ -298,6 +301,7 @@ export class RecommendationsService {
       safety: set.safety?.refer_to_professional ? set.safety : null,
       scan_results: set.scan_results ?? [],
       photo_issues: set.photo_issues ?? [],
+      wellness: set.wellness ?? null,
       explanation_status: set.basis === 'ai_assisted' ? 'ai' : 'not_implemented',
       morning_title: MORNING_TITLE,
       evening_title: EVENING_TITLE,

@@ -25,6 +25,38 @@ const item = (over: Record<string, unknown> = {}) => ({
 const body = (products: unknown[], over: Record<string, unknown> = {}) => ({ schema_version: '1.0', model_version: 'm1', confidence: 'high', summary: 'S', limitations: ['L'], products, ...over });
 
 describe('parseAiResponse', () => {
+  it('keeps analysis.wellness notes and each product\'s wellness tip, as sent', () => {
+    const wellness = {
+      intro: 'Winter weather can be tricky.',
+      notes: [
+        { concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'The scan noticed mild redness.', habit: 'Keep indoor air humid.', product_external_ids: ['A-1', 'A-1', 'B-2', 'C-3', 'D-4'] },
+        { concern_code: 'redness_sensitivity', level: 'high', note: 'Duplicate code is dropped.' },
+        { concern_code: 'Bad Code', level: 'mild', note: 'x' },
+        { concern_code: 'acne_breakouts', level: 'severe', note: 'Unknown level is dropped.' },
+        { concern_code: 'dryness_dehydration', level: 'moderate', note: 'You said your skin feels tight.' },
+      ],
+      reminder: 'Results vary.',
+    };
+    const { response } = parseAiResponse(body([item({ wellness_tip: 'Helps support comfort.' })], { schema_version: '1.1', analysis: { wellness } }), 'USD', now);
+    expect(response.products[0].wellness_tip).toBe('Helps support comfort.');
+    expect(response.wellness).toEqual({
+      intro: 'Winter weather can be tricky.',
+      reminder: 'Results vary.',
+      notes: [
+        { concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'The scan noticed mild redness.', habit: 'Keep indoor air humid.', product_external_ids: ['A-1', 'B-2', 'C-3'] },
+        { concern_code: 'dryness_dehydration', level: 'moderate', source: 'questionnaire', note: 'You said your skin feels tight.', habit: null, product_external_ids: [] },
+      ],
+    });
+  });
+
+  it('has no wellness without usable notes, and adds the reminder when it is missing', () => {
+    expect(parseAiResponse(body([item()]), 'USD', now).response.wellness).toBeNull();
+    expect(parseAiResponse(body([item()], { analysis: { wellness: { notes: [] } } }), 'USD', now).response.wellness).toBeNull();
+    const { response } = parseAiResponse(body([item()], { analysis: { wellness: { notes: [{ concern_code: 'shine_oiliness', level: 'high', note: 'N' }] } } }), 'USD', now);
+    expect(response.wellness?.reminder).toMatch(/not medical advice/);
+    expect(response.products[0].wellness_tip).toBeNull();
+  });
+
   it('keeps the AI service\'s own photo problems (analysis.photo_issues), once each, codes only', () => {
     const { response } = parseAiResponse(
       body([item()], { analysis: { photo_issues: ['heavy_filter_or_makeup', 'blurry', 'blurry', 'Not A Code', 42], limitations: ['Makeup hides your skin.'] } }),

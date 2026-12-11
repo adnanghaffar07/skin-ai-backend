@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AiProduct } from '../ai/ai.types.js';
 import type { SavedProduct } from '../ai/product-intake.repository.js';
-import { guidanceOf, cleanScan, countryForWeather, planFromAi, routineProducts, toAiRequest } from './ai-plan.js';
+import { guidanceOf, cleanScan, countryForWeather, planFromAi, routineProducts, toAiRequest, wellnessForPlan } from './ai-plan.js';
 import type { ProfileContext } from './recommendations.repository.js';
 
 const profile = (over: Partial<ProfileContext> = {}): ProfileContext => ({
@@ -46,6 +46,7 @@ const ai = (id: string, category = 'cleansers', reason: string | null = `Why ${i
   person_cautions: [],
   ingredient_flags: [],
   ingredient_flags_basis: null,
+  wellness_tip: null,
 });
 
 const saved = (id: string, over: Partial<SavedProduct> = {}): SavedProduct => ({
@@ -302,5 +303,25 @@ describe('guidanceOf', () => {
   });
   it('is null when the AI gave no advice', () => {
     expect(guidanceOf(ai('x'))).toBeNull();
+  });
+});
+
+describe('wellnessForPlan', () => {
+  it('turns the AI product ids into the plan\'s own product ids and drops products the plan does not show', () => {
+    const found = [ai('a'), ai('gone'), ai('b', 'moisturizers')];
+    const rows = [saved('a'), saved('gone', { in_stock: false }), saved('b', { category_code: 'moisturizers' })];
+    const plan = planFromAi(found, rows, profile());
+    const wellness = wellnessForPlan(
+      { intro: 'I', reminder: 'R', notes: [{ concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'N', habit: 'H', product_external_ids: ['b', 'gone', 'missing', 'a'] }] },
+      found,
+      rows,
+      plan,
+    );
+    expect(wellness).toEqual({ intro: 'I', reminder: 'R', notes: [{ concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'N', habit: 'H', product_ids: ['p-b', 'p-a'] }] });
+    expect(wellnessForPlan(null, found, rows, plan)).toBeNull();
+  });
+
+  it('keeps a product wellness tip in its guidance', () => {
+    expect(guidanceOf({ ...ai('a'), wellness_tip: 'Helps support comfort.' })).toEqual({ periods: [], frequency: null, cautions: [], wellness_tip: 'Helps support comfort.' });
   });
 });

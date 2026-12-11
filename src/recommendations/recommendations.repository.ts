@@ -4,6 +4,7 @@ import { DatabaseService } from '../database/database.service.js';
 import type { Candidate, ProfileInput, RankedProduct } from './ranking.js';
 import type { RoutineStepDraft } from './routine-template.js';
 import type { AiScanResult } from '../ai/ai.types.js';
+import type { PlanWellness } from './ai-plan.js';
 
 export interface SetRow extends QueryResultRow {
   id: string;
@@ -15,12 +16,13 @@ export interface SetRow extends QueryResultRow {
   safety: { refer_to_professional: boolean; reason: string | null } | null;
   scan_results: AiScanResult[] | null;
   photo_issues: string[] | null;
+  wellness: PlanWellness | null;
 }
 
 /** A product to save in a plan: rule-based picks have no explanation, AI picks may. */
 export type PlanItem = Pick<RankedProduct, 'id' | 'variant_id' | 'rank' | 'currency_code' | 'amount' | 'reason_codes'> & {
   explanation?: string | null;
-  guidance?: { periods: string[]; frequency: string | null; cautions: string[] } | null;
+  guidance?: { periods: string[]; frequency: string | null; cautions: string[]; wellness_tip?: string | null } | null;
 };
 
 export interface AiRunRecord {
@@ -38,7 +40,7 @@ export interface AiRunRecord {
   errorCode: string | null;
 }
 
-const SET_COLUMNS = 'id, basis::text as basis, rule_version, limitations, summary, budget_ceiling::text as budget_ceiling, safety, scan_results, photo_issues';
+const SET_COLUMNS = 'id, basis::text as basis, rule_version, limitations, summary, budget_ceiling::text as budget_ceiling, safety, scan_results, photo_issues, wellness';
 
 export interface ItemRow extends QueryResultRow {
   product_id: string;
@@ -51,7 +53,7 @@ export interface ItemRow extends QueryResultRow {
   amount: string;
   reason_codes: string[];
   explanation: string | null;
-  guidance: { periods: string[]; frequency: string | null; cautions: string[] } | null;
+  guidance: { periods: string[]; frequency: string | null; cautions: string[]; wellness_tip?: string | null } | null;
   tier: 'budget' | 'best';
 }
 
@@ -202,17 +204,18 @@ export class RecommendationsRepository {
     safety?: { refer_to_professional: boolean; reason: string | null } | null;
     scanResults?: AiScanResult[] | null;
     photoIssues?: string[];
+    wellness?: PlanWellness | null;
     plan: { products: PlanItem[]; best: PlanItem[]; budget_ceiling: number | null; limitations: string[] };
     steps: RoutineStepDraft[];
   }): Promise<SetRow | null> {
     return this.database.transaction(async (db) => {
       const created = await db.query<SetRow>(
         `insert into public.recommendation_sets
-           (user_id, submission_id, basis, rule_version, market_code, idempotency_key, limitations, summary, budget_ceiling, safety, scan_results, photo_issues)
-         values ($1, $2, $3::public.recommendation_basis, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12)
+           (user_id, submission_id, basis, rule_version, market_code, idempotency_key, limitations, summary, budget_ceiling, safety, scan_results, photo_issues, wellness)
+         values ($1, $2, $3::public.recommendation_basis, $4, $5, $6, $7, $8, $9, $10::jsonb, $11::jsonb, $12, $13::jsonb)
          on conflict do nothing
          returning ${SET_COLUMNS}`,
-        [input.userId, input.submissionId, input.basis, input.ruleVersion.slice(0, 32), input.market, input.idempotencyKey, input.plan.limitations, input.summary, input.plan.budget_ceiling, input.safety ? JSON.stringify(input.safety) : null, input.scanResults?.length ? JSON.stringify(input.scanResults) : null, input.photoIssues ?? []],
+        [input.userId, input.submissionId, input.basis, input.ruleVersion.slice(0, 32), input.market, input.idempotencyKey, input.plan.limitations, input.summary, input.plan.budget_ceiling, input.safety ? JSON.stringify(input.safety) : null, input.scanResults?.length ? JSON.stringify(input.scanResults) : null, input.photoIssues ?? [], input.wellness ? JSON.stringify(input.wellness) : null],
       );
       const set = created[0];
       if (!set) {

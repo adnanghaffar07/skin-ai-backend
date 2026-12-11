@@ -60,7 +60,7 @@ export class RecommendedProductDto {
   reason_codes!: string[];
   @ApiProperty({ type: String, nullable: true, example: null }) explanation!: string | null;
   @ApiProperty({ type: Object, nullable: true, description: 'From the AI service: { periods: ["morning"|"evening"], frequency: "daily"|"alternate_days"|"2_3_per_week"|"weekly"|null, cautions: string[] }.' })
-  guidance!: { periods: string[]; frequency: string | null; cautions: string[] } | null;
+  guidance!: { periods: string[]; frequency: string | null; cautions: string[]; wellness_tip?: string | null } | null;
 }
 
 export class BudgetSummaryDto {
@@ -99,6 +99,18 @@ export class RecommendationDto {
     example: [],
   })
   photo_issues!: string[];
+  @ApiProperty({
+    type: Object,
+    nullable: true,
+    description:
+      'Wellness notes from the AI service (analysis.wellness): an intro, one note per main concern with one everyday habit and up to 3 of the plan\'s products (product_ids), and a reminder. Show the words exactly as sent, near the findings, and always show reminder with the notes. Null when the service sent none.',
+    example: {
+      intro: 'Winter weather can be tricky...',
+      notes: [{ concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'The photo scan noticed a mild level of redness...', habit: 'Try keeping your indoor humidity steady...', product_ids: [] }],
+      reminder: 'Results vary from person to person. This is general skin wellness advice, not medical advice.',
+    },
+  })
+  wellness!: { intro: string | null; notes: { concern_code: string; level: string; source: string; note: string; habit: string | null; product_ids: string[] }[]; reminder: string } | null;
   @ApiProperty({ enum: ['ai', 'not_implemented'], description: "'ai' when products carry the AI service's explanation." })
   explanation_status!: 'ai' | 'not_implemented';
   @ApiProperty({ example: 'Calm and protect' }) morning_title!: string;

@@ -8,6 +8,8 @@ import {
   type AiFrequency,
   type AiIngredientFlag,
   type AiProduct,
+  type AiWellness,
+  type AiWellnessNote,
   type AiRecommendResponse,
   type AiRoutine,
   type AiSafety,
@@ -146,6 +148,7 @@ function product(raw: unknown, currency: string, now: Date): AiProduct | string 
       raw.ingredient_flags_basis === 'ingredient_list' || raw.ingredient_flags_basis === 'name_and_description'
         ? raw.ingredient_flags_basis
         : null,
+    wellness_tip: text(raw.wellness_tip, 300),
   };
 }
 
@@ -222,9 +225,46 @@ export function parseAiResponse(
       safety: safety(body.safety),
       scan_results: scanResults(isObject(body.analysis) ? body.analysis.scan_results : undefined),
       photo_issues: photoIssues(isObject(body.analysis) ? body.analysis.photo_issues : undefined),
+      wellness: wellness(isObject(body.analysis) ? body.analysis.wellness : undefined),
     },
     dropped,
   };
+}
+
+/** The service's fallback reminder, used when a note list comes without one: notes are never shown without it. */
+export const WELLNESS_REMINDER = 'Results vary from person to person. This is general skin wellness advice, not medical advice.';
+
+const WELLNESS_LEVELS: AiWellnessNote['level'][] = ['mild', 'moderate', 'high'];
+
+/** analysis.wellness, checked: notes need a known concern code, level and text; at most 6 notes, 3 products each. */
+export function wellness(raw: unknown): AiWellness | null {
+  if (!isObject(raw)) {
+    return null;
+  }
+  const notes: AiWellnessNote[] = [];
+  (Array.isArray(raw.notes) ? raw.notes : []).forEach((item) => {
+    if (!isObject(item)) {
+      return;
+    }
+    const code = text(item.concern_code, 64);
+    const note = text(item.note, 600);
+    const level = item.level as AiWellnessNote['level'];
+    if (!code || !/^[a-z][a-z_]*$/.test(code) || !note || !WELLNESS_LEVELS.includes(level) || notes.some((found) => found.concern_code === code)) {
+      return;
+    }
+    notes.push({
+      concern_code: code,
+      level,
+      source: item.source === 'photo' ? 'photo' : 'questionnaire',
+      note,
+      habit: text(item.habit, 400),
+      product_external_ids: [...new Set(strings(item.product_external_ids, 255))].slice(0, 3),
+    });
+  });
+  if (!notes.length) {
+    return null;
+  }
+  return { intro: text(raw.intro, 400), notes: notes.slice(0, 6), reminder: text(raw.reminder, 300) ?? WELLNESS_REMINDER };
 }
 
 /** analysis.photo_issues: short snake_case codes, once each, at most 10. */

@@ -137,6 +137,8 @@ export interface AiProduct {
   ingredient_flags: AiIngredientFlag[];
   /** Null when the AI service did not say (older contract). */
   ingredient_flags_basis: AiIngredientFlagsBasis | null;
+  /** One short wellness line about what steady use can help support (products[].wellness_tip); null when none. */
+  wellness_tip: string | null;
 }
 
 /** One product from POST /v1/product-check (contract 1.1). */
@@ -185,6 +187,26 @@ export interface AiRecommendResponse {
   scan_results: AiScanResult[];
   /** The service's own photo problems (analysis.photo_issues): heavy_filter_or_makeup, blurry, low_light, face_too_far... */
   photo_issues: string[];
+  /** Wellness notes per main concern (analysis.wellness, contract v1.1); null when the service sent none. */
+  wellness: AiWellness | null;
+}
+
+/** One wellness note: what was noted for a concern, one everyday habit, and the picked products that go with it. */
+export interface AiWellnessNote {
+  concern_code: string;
+  level: 'mild' | 'moderate' | 'high';
+  /** Who found it: the person's own answers or the photo scan. */
+  source: 'questionnaire' | 'photo';
+  note: string;
+  habit: string | null;
+  product_external_ids: string[];
+}
+
+/** analysis.wellness. The words are shown exactly as received, and the reminder always with the notes. */
+export interface AiWellness {
+  intro: string | null;
+  notes: AiWellnessNote[];
+  reminder: string;
 }
 
 /** A product the response contained but Clara did not keep, and why. */
