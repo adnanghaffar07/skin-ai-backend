@@ -17,7 +17,7 @@ const AI_PHOTO_ISSUES: Record<string, string> = {
 };
 import { productKey, type SavedProduct } from '../ai/product-intake.repository.js';
 import { ceilingFor, fitToBudget } from './budget.js';
-import { budgetLimitations, CATEGORY_ORDER, ranked, wantedCategories, type Plan, type RankedProduct } from './ranking.js';
+import { aiCategories, budgetLimitations, CATEGORY_ORDER, ranked, wantedCategories, type Plan, type RankedProduct } from './ranking.js';
 import type { ProfileContext } from './recommendations.repository.js';
 
 /** How many products to ask the AI service for. */
@@ -219,7 +219,7 @@ export function toAiRequest(
     },
     scan: withPhoto(scanLevels(scan), imageUrl),
     environment: country ? { country } : null,
-    limits: { max_products: AI_MAX_PRODUCTS, categories: wantedCategories(profile.categories) },
+    limits: { max_products: AI_MAX_PRODUCTS, categories: aiCategories(profile.categories) },
   };
 }
 
@@ -262,9 +262,18 @@ export interface PlanWellnessNote {
   product_ids: string[];
 }
 
+export interface PlanWellnessSuggestion {
+  topic: string;
+  title: string;
+  text: string;
+  product_ids: string[];
+}
+
 export interface PlanWellness {
   intro: string | null;
   notes: PlanWellnessNote[];
+  /** Suggestions beyond the findings (goals, everyday life, season); empty from older AI versions. */
+  suggestions: PlanWellnessSuggestion[];
   reminder: string;
 }
 
@@ -285,16 +294,18 @@ export function wellnessForPlan(wellness: AiWellness | null, found: AiProduct[],
       idFor.set(product.external_id, id);
     }
   }
+  const ids = (externals: string[]) => [...new Set(externals.map((external) => idFor.get(external)).filter((id): id is string => !!id))];
   return {
     intro: wellness.intro,
     reminder: wellness.reminder,
+    suggestions: wellness.suggestions.map((item) => ({ topic: item.topic, title: item.title, text: item.text, product_ids: ids(item.product_external_ids) })),
     notes: wellness.notes.map((note) => ({
       concern_code: note.concern_code,
       level: note.level,
       source: note.source,
       note: note.note,
       habit: note.habit,
-      product_ids: [...new Set(note.product_external_ids.map((external) => idFor.get(external)).filter((id): id is string => !!id))],
+      product_ids: ids(note.product_external_ids),
     })),
   };
 }

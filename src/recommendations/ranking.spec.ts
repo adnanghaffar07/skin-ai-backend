@@ -4,6 +4,7 @@ import {
   type Candidate,
   type ProfileInput,
   wantedCategories,
+  aiCategories,
 } from './ranking.js';
 import { buildRoutineSteps } from './routine-template.js';
 
@@ -41,6 +42,14 @@ describe('wantedCategories', () => {
   });
   it('uses the selected categories otherwise', () => {
     expect(wantedCategories(['serums'])).toEqual(['serums']);
+  });
+});
+
+describe('aiCategories', () => {
+  it('asks the AI for eye care with serums or no choice, never otherwise', () => {
+    expect(aiCategories(['recommend_for_me'])).toEqual(['cleansers', 'moisturizers', 'serums', 'sunscreens', 'eye_care']);
+    expect(aiCategories(['serums', 'moisturizers'])).toEqual(['serums', 'moisturizers', 'eye_care']);
+    expect(aiCategories(['moisturizers'])).toEqual(['moisturizers']);
   });
 });
 

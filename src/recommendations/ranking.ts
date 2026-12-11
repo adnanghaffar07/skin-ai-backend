@@ -12,6 +12,7 @@ export const CATEGORY_ORDER = [
   'cleansers',
   'exfoliants',
   'serums',
+  'eye_care',
   'moisturizers',
   'sunscreens',
 ] as const;
@@ -101,6 +102,16 @@ export const ranked = <T extends RankedProduct>(items: T[]): T[] => items.map((i
 
 const matches = (text: string, words: string[]): boolean =>
   words.some((word) => text.includes(word));
+
+/**
+ * The categories asked of the AI service. Eye care (AI layer: `eye_care`) rides along with serums or no choice at all;
+ * the AI adds an eye cream only when it sees dark circles or the person names them, so it is never a missing step.
+ */
+export function aiCategories(selected: string[]): string[] {
+  const wanted = wantedCategories(selected);
+  const eyes = wanted.includes('serums') || selected.includes('not_sure') || !selected.some((c) => c !== 'recommend_for_me');
+  return eyes && !wanted.includes('eye_care') ? [...wanted, 'eye_care'] : wanted;
+}
 
 export function wantedCategories(selected: string[]): string[] {
   const real = selected.filter((c) => c !== 'recommend_for_me');

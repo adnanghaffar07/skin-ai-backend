@@ -35,6 +35,12 @@ describe('parseAiResponse', () => {
         { concern_code: 'acne_breakouts', level: 'severe', note: 'Unknown level is dropped.' },
         { concern_code: 'dryness_dehydration', level: 'moderate', note: 'You said your skin feels tight.' },
       ],
+      suggestions: [
+        { topic: 'goal', title: 'For a more even-looking tone', text: 'Daily sunscreen supports an even look.', product_external_ids: ['A-1', 'A-1'] },
+        { topic: 'Bad Topic', title: 'Sleep', text: 'Aim for regular sleep.' },
+        { topic: 'sleep', title: 'Sleep', text: 'Duplicate title is dropped.' },
+        { topic: 'diet', title: '', text: 'No title is dropped.' },
+      ],
       reminder: 'Results vary.',
     };
     const { response } = parseAiResponse(body([item({ wellness_tip: 'Helps support comfort.' })], { schema_version: '1.1', analysis: { wellness } }), 'USD', now);
@@ -46,6 +52,10 @@ describe('parseAiResponse', () => {
         { concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'The scan noticed mild redness.', habit: 'Keep indoor air humid.', product_external_ids: ['A-1', 'B-2', 'C-3'] },
         { concern_code: 'dryness_dehydration', level: 'moderate', source: 'questionnaire', note: 'You said your skin feels tight.', habit: null, product_external_ids: [] },
       ],
+      suggestions: [
+        { topic: 'goal', title: 'For a more even-looking tone', text: 'Daily sunscreen supports an even look.', product_external_ids: ['A-1'] },
+        { topic: 'general', title: 'Sleep', text: 'Aim for regular sleep.', product_external_ids: [] },
+      ],
     });
   });
 
@@ -55,6 +65,16 @@ describe('parseAiResponse', () => {
     const { response } = parseAiResponse(body([item()], { analysis: { wellness: { notes: [{ concern_code: 'shine_oiliness', level: 'high', note: 'N' }] } } }), 'USD', now);
     expect(response.wellness?.reminder).toMatch(/not medical advice/);
     expect(response.products[0].wellness_tip).toBeNull();
+    // Suggestions alone are enough.
+    const only = parseAiResponse(body([item()], { analysis: { wellness: { suggestions: [{ topic: 'sleep', title: 'Sleep', text: 'Rest well.' }] } } }), 'USD', now);
+    expect(only.response.wellness?.suggestions).toHaveLength(1);
+    expect(only.response.wellness?.notes).toEqual([]);
+  });
+
+  it('accepts eye care products from the AI (category eye_care)', () => {
+    const { response, dropped } = parseAiResponse(body([item({ category: 'eye_care' })]), 'USD', now);
+    expect(dropped).toEqual([]);
+    expect(response.products[0].category).toBe('eye_care');
   });
 
   it('keeps the AI service\'s own photo problems (analysis.photo_issues), once each, codes only', () => {

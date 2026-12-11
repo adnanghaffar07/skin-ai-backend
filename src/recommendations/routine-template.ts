@@ -21,6 +21,7 @@ type Slot = Omit<RoutineStepDraft, 'position' | 'period' | 'product_id'> & {
 const MORNING: Slot[] = [
   { category: 'cleansers', step_type: 'cleanse', title: 'Cleanse', duration_label: '1 min' },
   { category: 'serums', step_type: 'treat', title: 'Treat', duration_label: null },
+  { category: 'eye_care', step_type: 'treat', title: 'Eye care', duration_label: null },
   { category: 'moisturizers', step_type: 'moisturise', title: 'Moisturise', duration_label: null },
   { category: 'sunscreens', step_type: 'nourish', title: 'Protect', duration_label: null },
 ];
@@ -29,6 +30,7 @@ const EVENING: Slot[] = [
   { category: 'cleansers', step_type: 'cleanse', title: 'Cleanse', duration_label: '1 min' },
   { category: 'exfoliants', step_type: 'treat', title: 'Smooth', duration_label: null },
   { category: 'serums', step_type: 'treat', title: 'Treat', duration_label: null },
+  { category: 'eye_care', step_type: 'treat', title: 'Eye care', duration_label: null },
   { category: 'moisturizers', step_type: 'moisturise', title: 'Moisturise', duration_label: null },
 ];
 

@@ -312,12 +312,17 @@ describe('wellnessForPlan', () => {
     const rows = [saved('a'), saved('gone', { in_stock: false }), saved('b', { category_code: 'moisturizers' })];
     const plan = planFromAi(found, rows, profile());
     const wellness = wellnessForPlan(
-      { intro: 'I', reminder: 'R', notes: [{ concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'N', habit: 'H', product_external_ids: ['b', 'gone', 'missing', 'a'] }] },
+      { intro: 'I', reminder: 'R', notes: [{ concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'N', habit: 'H', product_external_ids: ['b', 'gone', 'missing', 'a'] }], suggestions: [{ topic: 'goal', title: 'T', text: 'X', product_external_ids: ['a', 'gone'] }] },
       found,
       rows,
       plan,
     );
-    expect(wellness).toEqual({ intro: 'I', reminder: 'R', notes: [{ concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'N', habit: 'H', product_ids: ['p-b', 'p-a'] }] });
+    expect(wellness).toEqual({
+      intro: 'I',
+      reminder: 'R',
+      notes: [{ concern_code: 'redness_sensitivity', level: 'mild', source: 'photo', note: 'N', habit: 'H', product_ids: ['p-b', 'p-a'] }],
+      suggestions: [{ topic: 'goal', title: 'T', text: 'X', product_ids: ['p-a'] }],
+    });
     expect(wellnessForPlan(null, found, rows, plan)).toBeNull();
   });
 

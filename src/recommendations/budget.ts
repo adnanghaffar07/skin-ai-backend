@@ -13,7 +13,7 @@ export const BUDGET_CEILING: Record<string, number> = {
 };
 
 /** Optional steps, dropped in this order when even the cheapest choices do not fit. Other categories are never dropped. */
-export const DROP_ORDER = ['exfoliants', 'serums'];
+export const DROP_ORDER = ['eye_care', 'exfoliants', 'serums'];
 
 export const ceilingFor = (band: string | null | undefined): number | null => (band ? (BUDGET_CEILING[band] ?? null) : null);
 

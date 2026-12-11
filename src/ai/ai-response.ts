@@ -10,6 +10,7 @@ import {
   type AiProduct,
   type AiWellness,
   type AiWellnessNote,
+  type AiWellnessSuggestion,
   type AiRecommendResponse,
   type AiRoutine,
   type AiSafety,
@@ -261,10 +262,33 @@ export function wellness(raw: unknown): AiWellness | null {
       product_external_ids: [...new Set(strings(item.product_external_ids, 255))].slice(0, 3),
     });
   });
-  if (!notes.length) {
+  const suggestions: AiWellnessSuggestion[] = [];
+  (Array.isArray(raw.suggestions) ? raw.suggestions : []).forEach((item) => {
+    if (!isObject(item)) {
+      return;
+    }
+    const title = text(item.title, 120);
+    const body = text(item.text, 600);
+    const topic = text(item.topic, 32);
+    if (!title || !body || suggestions.some((found) => found.title === title)) {
+      return;
+    }
+    suggestions.push({
+      topic: topic && /^[a-z][a-z_]*$/.test(topic) ? topic : 'general',
+      title,
+      text: body,
+      product_external_ids: [...new Set(strings(item.product_external_ids, 255))].slice(0, 3),
+    });
+  });
+  if (!notes.length && !suggestions.length) {
     return null;
   }
-  return { intro: text(raw.intro, 400), notes: notes.slice(0, 6), reminder: text(raw.reminder, 300) ?? WELLNESS_REMINDER };
+  return {
+    intro: text(raw.intro, 400),
+    notes: notes.slice(0, 6),
+    suggestions: suggestions.slice(0, 6),
+    reminder: text(raw.reminder, 300) ?? WELLNESS_REMINDER,
+  };
 }
 
 /** analysis.photo_issues: short snake_case codes, once each, at most 10. */

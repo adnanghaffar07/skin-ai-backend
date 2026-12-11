@@ -2,7 +2,7 @@
 
 export const AI_SCHEMA_VERSION = '1.1';
 
-export const AI_CATEGORIES = ['cleansers', 'serums', 'moisturizers', 'sunscreens', 'exfoliants'] as const;
+export const AI_CATEGORIES = ['cleansers', 'serums', 'moisturizers', 'sunscreens', 'exfoliants', 'eye_care'] as const;
 export type AiCategory = (typeof AI_CATEGORIES)[number];
 
 export interface AiProfile {
@@ -203,9 +203,18 @@ export interface AiWellnessNote {
 }
 
 /** analysis.wellness. The words are shown exactly as received, and the reminder always with the notes. */
+/** A wellness suggestion beyond the findings (AI layer: analysis.wellness.suggestions): goals, everyday life, season. */
+export interface AiWellnessSuggestion {
+  topic: string;
+  title: string;
+  text: string;
+  product_external_ids: string[];
+}
+
 export interface AiWellness {
   intro: string | null;
   notes: AiWellnessNote[];
+  suggestions: AiWellnessSuggestion[];
   reminder: string;
 }
 
