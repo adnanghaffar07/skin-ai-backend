@@ -14,7 +14,7 @@ export type AiServiceMode = (typeof AI_SERVICE_MODES)[number];
 
 export const DEFAULT_SUPABASE_URL =
   'https://iwfcfomrrsltczksyoaz.supabase.co';
-export const DEFAULT_PUBLIC_BASE_URL = 'https://clara-skin-api.vercel.app';
+export const DEFAULT_PUBLIC_BASE_URL = 'https://www.claraskin.ai';
 /** Supabase's publishable key is meant to be public (the app ships it too); the password-reset page needs it. */
 export const DEFAULT_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_mc89QElgn31NiMWUX08kMw_4u1tdih2';
 

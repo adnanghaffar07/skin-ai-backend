@@ -17,7 +17,7 @@ const payload = (type: string, over: Partial<HookPayload['email_data']> = {}, us
   email_data: {
     token: '123456',
     token_hash: 'hash_a',
-    redirect_to: 'https://clara-skin-api.vercel.app/api/v1/auth/confirmed',
+    redirect_to: 'https://www.claraskin.ai/api/v1/auth/confirmed',
     email_action_type: type,
     site_url: 'https://clara.test',
     token_new: '',
@@ -50,7 +50,7 @@ describe('Supabase hook emails', () => {
     expect(email!.subject).toBe('Confirm your email for Clara');
     expect(email!.html).toContain('Hi Ayesha,');
     expect(email!.text).toContain(
-      'https://x.supabase.co/auth/v1/verify?token=hash_a&type=signup&redirect_to=https%3A%2F%2Fclara-skin-api.vercel.app%2Fapi%2Fv1%2Fauth%2Fconfirmed',
+      'https://x.supabase.co/auth/v1/verify?token=hash_a&type=signup&redirect_to=https%3A%2F%2Fwww.claraskin.ai%2Fapi%2Fv1%2Fauth%2Fconfirmed',
     );
   });
 
