@@ -56,6 +56,12 @@ export function authorName(displayName: string | null): string {
   return parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.` : parts[0];
 }
 
+/** Reviews the viewer ($2) may see: their own, plus others' that are not hidden, not reported by them and not by someone they hid. */
+const VISIBLE_TO_VIEWER = `(r.user_id = $2 or (
+           r.hidden_at is null
+           and not exists (select 1 from public.product_review_reports x where x.review_id = r.id and x.user_id = $2)
+           and not exists (select 1 from public.user_blocks b where b.user_id = $2 and b.blocked_user_id = r.user_id)))`;
+
 type Row = { id: string; display_name: string | null; rating: number; body: string; created_at: Date; helpful_count: number; helpful_by_me: boolean; mine: boolean };
 
 @Injectable()
@@ -78,17 +84,14 @@ export class ReviewsService {
        from public.product_reviews r
        left join public.user_profiles p on p.user_id = r.user_id
        where r.product_id = $1
-         and (r.user_id = $2 or (
-           r.hidden_at is null
-           and not exists (select 1 from public.product_review_reports x where x.review_id = r.id and x.user_id = $2)
-           and not exists (select 1 from public.user_blocks b where b.user_id = $2 and b.blocked_user_id = r.user_id)))
+         and ${VISIBLE_TO_VIEWER}
        order by r.created_at desc
        limit ${MAX_REVIEWS}`,
       [productId, viewer],
     );
     const stats = await this.database.query<{ count: number; average: string | null }>(
-      'select count(*)::int as count, round(avg(rating)::numeric, 1)::text as average from public.product_reviews where product_id = $1 and hidden_at is null',
-      [productId],
+      `select count(*)::int as count, round(avg(r.rating)::numeric, 1)::text as average from public.product_reviews r where r.product_id = $1 and ${VISIBLE_TO_VIEWER}`,
+      [productId, viewer],
     );
     return {
       items: rows.map(row => ({
