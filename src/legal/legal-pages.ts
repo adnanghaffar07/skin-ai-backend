@@ -49,7 +49,7 @@ export const PRIVACY: Section[] = [
     heading: 'Who helps us',
     paragraphs: [
       'We use a small number of service providers, each only for the job described, under agreements that require them to protect your information:',
-      'Supabase (database, sign-in and private photo storage); Vercel (runs Clara\'s servers); our AI recommendation service (receives your questionnaire answers, scan findings and, for each new scan, a link to the scan photo that works for 10 minutes; it must not keep the photo or train on it, and it returns product suggestions); Stripe (payments); Resend (sends account and order emails); Google and Apple (only if you choose to sign in with them).',
+      'Supabase (database, sign-in and private photo storage); Vercel (runs Clara\'s servers); our AI recommendation service (receives your questionnaire answers, scan findings and, for each new scan, a link to the scan photo that works for 10 minutes; it must not keep the photo or train on it, and it returns product suggestions); Stripe (payments); Resend (sends account and order emails); Google and Apple (only if you choose to sign in with them); Google Firebase and Apple (deliver push notifications to your phone, using a device token).',
       'We may also share information if the law requires it, to protect people\'s safety, or as part of a sale or reorganisation of the business, in which case this policy continues to apply.',
     ],
   },

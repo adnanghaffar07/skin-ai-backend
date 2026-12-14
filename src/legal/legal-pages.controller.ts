@@ -5,6 +5,9 @@ import type { Response } from 'express';
 import { Public } from '../auth/public.decorator.js';
 import { legalPage, PRIVACY, TERMS } from './legal-pages.js';
 
+/** Shown on the legal pages when EMAIL_REPLY_TO is not set: Google Play and the App Store require a contact address. */
+export const SUPPORT_EMAIL = 'hello@claraskin.ai';
+
 /** The plain address out of "Clara Team <team@example.com>" or "team@example.com"; undefined when there is none. */
 export function contactAddress(replyTo: string | undefined): string | undefined {
   const match = replyTo?.match(/<([^<>\s@]+@[^<>\s@]+)>|^\s*([^<>\s@]+@[^<>\s@]+)\s*$/);
@@ -30,7 +33,7 @@ export class LegalPagesController {
   }
 
   private contact(): string | undefined {
-    return contactAddress(this.config.get<string>('EMAIL_REPLY_TO'));
+    return contactAddress(this.config.get<string>('EMAIL_REPLY_TO')) ?? SUPPORT_EMAIL;
   }
 
   private send(response: Response, html: string): void {

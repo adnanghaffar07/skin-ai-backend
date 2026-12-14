@@ -2199,6 +2199,16 @@
   display: grid;
   gap: 0.4rem;
 }
+.legal__body ol {
+  list-style: decimal;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.legal__body a {
+  color: inherit;
+  text-decoration: underline;
+}
 .legal__back {
   margin-top: 2rem;
 }

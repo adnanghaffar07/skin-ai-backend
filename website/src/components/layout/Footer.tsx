@@ -57,6 +57,9 @@ export default function Footer() {
                   <li>
                     <a href="/terms/">Terms &amp; Conditions</a>
                   </li>
+                  <li>
+                    <a href="/delete-account/">Delete your account</a>
+                  </li>
                 </ul>
               </nav>
               {site.social.length ? (

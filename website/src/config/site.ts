@@ -18,13 +18,13 @@ export const site = {
   description:
     "Clara is an AI skincare app. Answer ten questions, take a guided face scan, and get skin observations, a morning and evening routine and product picks that explain why they suit you, then shop them in the app.",
   locale: "en_US",
-  /** Store links are unknown at the moment. Leave null to show "coming soon". */
+  /** Store links. Leave one null to show "coming soon" for that store. */
   stores: {
     googlePlay: null as string | null,
-    appStore: null as string | null,
+    appStore: "https://apps.apple.com/app/id6827121924" as string | null,
   },
-  /** No contact address or social accounts were found in the app or the docs. */
-  contactEmail: null as string | null,
+  /** Public support address (Google Play, App Store and the account-deletion page show it too). */
+  contactEmail: "hello@claraskin.ai" as string | null,
   social: [] as { label: string; href: string }[],
 };
 
