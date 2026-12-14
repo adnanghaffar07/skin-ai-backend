@@ -136,6 +136,7 @@ export const TERMS: Section[] = [
     heading: 'Acceptable use',
     paragraphs: [
       'Do not misuse Clara: do not upload photos of other people without their permission, try to get into other people\'s accounts or Clara\'s systems, copy or resell Clara\'s content, interfere with the service, or use it for anything unlawful.',
+      'Product reviews are shown to other people with your first name and last initial. Keep them about the product and honest: no insults, hate, harassment, spam, personal details, links or medical claims. Anyone can report a review or hide reviews from a person; we check reports, remove reviews that break these rules and may stop people who keep breaking them from writing reviews.',
     ],
   },
   {

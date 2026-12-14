@@ -43,3 +43,43 @@ describe('reviews', () => {
     expect(database.query.mock.calls.some(call => String(call[0]).startsWith('insert into public.product_review_votes'))).toBe(true);
   });
 });
+
+describe('reporting and hiding reviews', () => {
+  it('records a report, hides the review after enough reports and emails the team', async () => {
+    const { database } = setup();
+    database.query.mockImplementation(async (sql: string) => {
+      if (sql.startsWith('select user_id from public.product_reviews')) return [{ user_id: 'author' }];
+      if (sql.startsWith('update public.product_reviews set hidden_at')) return [{ id: 'r1' }];
+      if (sql.startsWith('select r.body')) return [{ body: 'Bad <b>words</b>', product: 'Cleanser' }];
+      return [];
+    });
+    const email = { send: vi.fn().mockResolvedValue('id') };
+    const service = new ReviewsService({ getMe: vi.fn().mockResolvedValue({}) } as unknown as UsersService, database as unknown as DatabaseService, email as never);
+    await service.report(user, 'r1', 'offensive');
+    const insert = database.query.mock.calls.find(call => String(call[0]).startsWith('insert into public.product_review_reports'));
+    expect(insert?.[1]).toEqual(['r1', 'u1', 'offensive']);
+    expect(email.send).toHaveBeenCalledWith(expect.objectContaining({ subject: 'Review reported (offensive), now hidden' }));
+    expect(email.send.mock.calls[0][0].html).toContain('Bad &lt;b&gt;words&lt;/b&gt;');
+  });
+  it('does not let people report or hide themselves, and 404s a missing review', async () => {
+    await expect(setup('u1').service.report(user, 'r1', 'spam')).rejects.toMatchObject({ status: 400 });
+    await expect(setup('u1').service.hideAuthor(user, 'r1')).rejects.toMatchObject({ status: 400 });
+    const { service, database } = setup();
+    database.query.mockResolvedValue([]);
+    await expect(service.report(user, 'r1', 'spam')).rejects.toMatchObject({ status: 404 });
+  });
+  it('hides every review by the author from the caller', async () => {
+    const { service, database } = setup('author');
+    await service.hideAuthor(user, 'r1');
+    const insert = database.query.mock.calls.find(call => String(call[0]).startsWith('insert into public.user_blocks'));
+    expect(insert?.[1]).toEqual(['u1', 'author']);
+  });
+  it('leaves out hidden, reported and blocked reviews for other people', async () => {
+    const { service, database } = setup();
+    await service.list(user, 'p1');
+    const listSql = String(database.query.mock.calls.find(call => String(call[0]).startsWith('select r.id'))?.[0]);
+    expect(listSql).toContain('r.hidden_at is null');
+    expect(listSql).toContain('public.product_review_reports');
+    expect(listSql).toContain('public.user_blocks');
+  });
+});
