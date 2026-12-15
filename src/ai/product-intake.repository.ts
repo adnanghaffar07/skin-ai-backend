@@ -121,8 +121,19 @@ export class ProductIntakeRepository {
       [productId, market, product.in_stock],
     );
 
-    const amount = sellingPrice(product.price.amount, markupBp);
-    const compareAt = product.compare_at_price ? sellingPrice(product.compare_at_price.amount, markupBp) : null;
+    // The search price can differ from what the store charges (it has shown sale prices the store's own check does not),
+    // and checkout trusts the store's check. So an offer checked in the last 36 hours keeps its price; the daily check
+    // runs every day, so the checked price always wins over the search's.
+    const known = await db.query<{ store_amount: string; store_compare_at_amount: string | null; checked_at: string }>(
+      `select store_amount::text, store_compare_at_amount::text, checked_at::text from public.product_offers
+       where retailer_domain = $1 and external_id = $2 and market_code = $3 and store_currency_code = $4
+         and checked_at > now() - interval '36 hours'`,
+      [product.retailer.domain, product.external_id, market, product.price.currency],
+    );
+    const storeAmount = known[0]?.store_amount ?? product.price.amount;
+    const storeCompareAt = known[0] ? known[0].store_compare_at_amount : (product.compare_at_price?.amount ?? null);
+    const amount = sellingPrice(storeAmount, markupBp);
+    const compareAt = storeCompareAt ? sellingPrice(storeCompareAt, markupBp) : null;
     await this.setPrice(db, variantId, market, product.price.currency, amount, compareAt);
 
     await db.query(`delete from public.product_media where product_id = $1`, [productId]);
@@ -171,8 +182,8 @@ export class ProductIntakeRepository {
          in_stock = excluded.in_stock, checked_at = excluded.checked_at, source = excluded.source`,
       [
         productId, market, product.retailer.name, product.retailer.domain, product.external_id, product.url,
-        product.price.currency, product.price.amount, product.compare_at_price?.amount ?? null, markupBp,
-        product.in_stock, product.checked_at, source,
+        product.price.currency, storeAmount, storeCompareAt, markupBp,
+        product.in_stock, known[0]?.checked_at ?? product.checked_at, source,
       ],
     );
 
