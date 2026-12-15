@@ -1,39 +1,29 @@
 import { Controller, Get, Module, Res } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { ApiExcludeController } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Public } from '../auth/public.decorator.js';
 import { legalPage, PRIVACY, TERMS } from './legal-pages.js';
 
-/** Shown on the legal pages when EMAIL_REPLY_TO is not set: Google Play and the App Store require a contact address. */
+/**
+ * The public contact address on the legal pages. It stays the same as on Google Play, the App Store and the website,
+ * whatever EMAIL_REPLY_TO is set to (that only decides where replies to Clara's emails go).
+ */
 export const SUPPORT_EMAIL = 'hello@claraskin.ai';
-
-/** The plain address out of "Clara Team <team@example.com>" or "team@example.com"; undefined when there is none. */
-export function contactAddress(replyTo: string | undefined): string | undefined {
-  const match = replyTo?.match(/<([^<>\s@]+@[^<>\s@]+)>|^\s*([^<>\s@]+@[^<>\s@]+)\s*$/);
-  return match ? match[1] ?? match[2] : undefined;
-}
 
 /** The privacy policy and terms of service, public pages the app and the store listings link to. */
 @ApiExcludeController()
 @Controller('legal')
 export class LegalPagesController {
-  constructor(private readonly config: ConfigService) {}
-
   @Public()
   @Get('privacy')
   privacy(@Res() response: Response): void {
-    this.send(response, legalPage('Privacy Policy', PRIVACY, this.contact()));
+    this.send(response, legalPage('Privacy Policy', PRIVACY, SUPPORT_EMAIL));
   }
 
   @Public()
   @Get('terms')
   terms(@Res() response: Response): void {
-    this.send(response, legalPage('Terms of Service', TERMS, this.contact()));
-  }
-
-  private contact(): string | undefined {
-    return contactAddress(this.config.get<string>('EMAIL_REPLY_TO')) ?? SUPPORT_EMAIL;
+    this.send(response, legalPage('Terms of Service', TERMS, SUPPORT_EMAIL));
   }
 
   private send(response: Response, html: string): void {

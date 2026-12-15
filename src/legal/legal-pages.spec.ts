@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { contactAddress } from './legal-pages.controller.js';
 import { legalPage, PRIVACY, TERMS } from './legal-pages.js';
 
 describe('legal pages', () => {
@@ -16,11 +15,5 @@ describe('legal pages', () => {
       expect(privacy).toContain(needed);
     }
     expect(JSON.stringify(TERMS)).toContain('not medical advice');
-  });
-  it('reads the plain address out of the reply-to setting', () => {
-    expect(contactAddress('Clara Team <team@example.com>')).toBe('team@example.com');
-    expect(contactAddress('team@example.com')).toBe('team@example.com');
-    expect(contactAddress(undefined)).toBeUndefined();
-    expect(contactAddress('not an address')).toBeUndefined();
   });
 });
