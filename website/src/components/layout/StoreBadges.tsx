@@ -2,8 +2,8 @@ import { site } from "@/config/site";
 import { AppleIcon, PlayStoreIcon } from "./Icons";
 
 /**
- * Store badges. No store listing was found in the app or the documents, so a
- * badge only becomes a link once its URL is set in src/config/site.ts.
+ * Store badges, linked from the store URLs in src/config/site.ts. A store whose
+ * URL is null shows as "coming soon".
  */
 export function StoreBadges({ tone = "dark", className = "" }: { tone?: "dark" | "light" | "solid"; className?: string }) {
   const items = [

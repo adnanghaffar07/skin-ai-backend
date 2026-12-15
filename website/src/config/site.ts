@@ -20,7 +20,7 @@ export const site = {
   locale: "en_US",
   /** Store links. Leave one null to show "coming soon" for that store. */
   stores: {
-    googlePlay: null as string | null,
+    googlePlay: "https://play.google.com/store/apps/details?id=com.claraskinai" as string | null,
     appStore: "https://apps.apple.com/app/id6827121924" as string | null,
   },
   /** Public support address (Google Play, App Store and the account-deletion page show it too). */
