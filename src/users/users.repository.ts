@@ -49,20 +49,32 @@ export class UsersRepository {
       const rows = await this.database.query<ProfileRow>(
         `
         with upserted as (
+          -- Runs on every signed-in request, so it writes only when something changed: a new account or a new email.
           insert into public.users (id, email)
           values ($1, $2)
           on conflict (id) do update
             set email = coalesce(excluded.email, public.users.email),
                 updated_at = now()
+            where excluded.email is not null and public.users.email is distinct from excluded.email
           returning id, email::text as email, role::text as role, status::text as status, deleted_at
         ),
+        -- The row as written now, or (nothing changed) as it already was. One statement sees the table as it was
+        -- before its own writes, so a brand-new account comes only from "upserted".
+        u as (
+          select * from upserted
+          union all
+          select id, email::text, role::text, status::text, deleted_at
+          from public.users
+          where id = $1 and not exists (select 1 from upserted)
+        ),
         ensured as (
+          -- Creates the profile once, and fills a missing name; otherwise leaves the row alone.
           insert into public.user_profiles (user_id, display_name)
-          select id, $3::text from upserted
+          select id, $3::text from u
           on conflict (user_id) do update
-            set display_name = coalesce(public.user_profiles.display_name, excluded.display_name),
+            set display_name = excluded.display_name,
                 updated_at = now()
-          returning user_id
+            where public.user_profiles.display_name is null and excluded.display_name is not null
         )
         select
           u.id,
@@ -92,8 +104,7 @@ export class UsersRepository {
           ) as last_scan_at,
           sub.status as onboarding_status,
           sub.id as submission_id
-        from upserted u
-        join ensured e on e.user_id = u.id
+        from u
         left join public.user_profiles p on p.user_id = u.id
         left join public.skin_profiles sp on sp.user_id = u.id
         left join lateral (

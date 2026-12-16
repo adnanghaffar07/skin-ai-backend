@@ -70,6 +70,9 @@ interface BuiltPlan {
   run?: Omit<AiRunRecord, 'userId' | 'submissionId' | 'setId'>;
 }
 
+/** The plan is asked for again without the photo only when the first answer came back within this time. */
+const PHOTO_RETRY_WITHIN_MS = 15000;
+
 @Injectable()
 export class RecommendationsService {
   private readonly logger = new Logger(RecommendationsService.name);
@@ -211,10 +214,14 @@ export class RecommendationsService {
     }
     try {
       let result: Awaited<ReturnType<AiRecommender['recommend']>>;
+      const asked = Date.now();
       try {
         result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan, country, imageUrl));
       } catch (error) {
-        if (!imageUrl) {
+        // A second try is only worth it when the service answered quickly and was not just busy: otherwise the person
+        // would wait twice, and Clara's own picks are the better answer.
+        const busy = error instanceof AiServiceError && error.code === 'AI_BUSY';
+        if (!imageUrl || busy || Date.now() - asked > PHOTO_RETRY_WITHIN_MS) {
           throw error;
         }
         // The photo could not be read (the service refused it or could not fetch it): try again with the phone's readings.

@@ -108,6 +108,10 @@ export class DatabaseService implements Queryable, OnModuleDestroy {
       connectionString: withoutSslParams(connectionString),
       // Each Vercel instance keeps few connections, so many instances cannot exhaust the database pooler.
       max: process.env.VERCEL ? 3 : 10,
+      // Under heavy traffic a request that cannot get a connection fails after 10 s (and the app shows "try again")
+      // instead of hanging until the platform kills it; idle connections are closed after 10 s.
+      connectionTimeoutMillis: 10000,
+      idleTimeoutMillis: 10000,
       ssl: this.sslOptions(connectionString),
     });
     this.pool.on('error', (error) => {

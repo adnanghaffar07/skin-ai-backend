@@ -68,10 +68,79 @@ describe('HttpAiRecommender', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('does not retry when the service found no products (502), so Clara falls back at once', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(json(502, { code: 'UPSTREAM_SEARCH_FAILED' }));
-    const ai = new HttpAiRecommender('https://ai.example.com', 'k', 1000, fetchMock);
+  it('retries a failed store search (502 UPSTREAM_SEARCH_FAILED) once, after 2.5 s, with the same request_id', async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(json(502, { code: 'UPSTREAM_SEARCH_FAILED' })).mockResolvedValueOnce(json(200, okBody));
+    const sleep = vi.fn(async () => {});
+    const ai = new HttpAiRecommender('https://ai.example.com', 'k', 1000, fetchMock, { sleep });
+    await expect(ai.recommend(request)).resolves.toBeTruthy();
+    expect(sleep).toHaveBeenCalledWith(2500);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls.map(([, init]) => JSON.parse(init.body).request_id)).toEqual(['req-1', 'req-1']);
+  });
+
+  it('gives up after the one retry of a failed store search, and does not retry other 502s', async () => {
+    const search = vi.fn().mockResolvedValue(json(502, { code: 'UPSTREAM_SEARCH_FAILED' }));
+    const ai = new HttpAiRecommender('https://ai.example.com', 'k', 1000, search, { sleep: async () => {} });
     await expect(ai.recommend(request)).rejects.toMatchObject({ code: 'AI_HTTP_502' });
+    expect(search).toHaveBeenCalledTimes(2);
+    const other = vi.fn().mockResolvedValue(json(502, { code: 'NO_PRODUCTS' }));
+    const ai2 = new HttpAiRecommender('https://ai.example.com', 'k', 1000, other, { sleep: async () => {} });
+    await expect(ai2.recommend(request)).rejects.toMatchObject({ code: 'AI_HTTP_502' });
+    expect(other).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for Retry-After on 429 (at most 10 s), then retries once', async () => {
+    const limited = new Response('{}', { status: 429, headers: { 'Retry-After': '3' } });
+    const fetchMock = vi.fn().mockResolvedValueOnce(limited).mockResolvedValueOnce(json(200, okBody));
+    const sleep = vi.fn(async () => {});
+    const ai = new HttpAiRecommender('https://ai.example.com', 'k', 1000, fetchMock, { sleep });
+    await expect(ai.recommend(request)).resolves.toBeTruthy();
+    expect(sleep).toHaveBeenCalledWith(3000);
+    const long = vi.fn().mockResolvedValueOnce(new Response('{}', { status: 429, headers: { 'Retry-After': '120' } })).mockResolvedValueOnce(json(200, okBody));
+    const sleep2 = vi.fn(async () => {});
+    await new HttpAiRecommender('https://ai.example.com', 'k', 1000, long, { sleep: sleep2 }).recommend(request);
+    expect(sleep2).toHaveBeenCalledWith(10000);
+  });
+
+  it('skips a retry that would keep the person waiting past the budget', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 429, headers: { 'Retry-After': '5' } }));
+    const ai = new HttpAiRecommender('https://ai.example.com', 'k', 1000, fetchMock, { sleep: async () => {}, retryBudgetMs: 1000 });
+    await expect(ai.recommend(request)).rejects.toMatchObject({ code: 'AI_HTTP_429' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps at most maxInFlight plan requests at the service, and lets the rest wait their turn', async () => {
+    const pending: Array<(r: Response) => void> = [];
+    const fetchMock = vi.fn(() => new Promise<Response>((resolve) => pending.push(resolve)));
+    const ai = new HttpAiRecommender('https://ai.example.com', 'k', 60000, fetchMock, { maxInFlight: 2 });
+    const calls = ['a', 'b', 'c'].map((id) => ai.recommend({ ...request, request_id: id }));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    pending.shift()!(json(200, okBody));
+    await calls[0];
+    await new Promise((r) => setTimeout(r, 0));
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    pending.splice(0).forEach((resolve) => resolve(json(200, okBody)));
+    await Promise.all(calls);
+  });
+
+  it('answers AI_BUSY when a request waits too long for a place', async () => {
+    const fetchMock = vi.fn(() => new Promise<Response>(() => {}));
+    const ai = new HttpAiRecommender('https://ai.example.com', 'k', 60000, fetchMock, { maxInFlight: 1, queueWaitMs: 10 });
+    void ai.recommend({ ...request, request_id: 'first' }).catch(() => {});
+    await expect(ai.recommend({ ...request, request_id: 'second' })).rejects.toMatchObject({ code: 'AI_BUSY' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends a repeat of a request that is still running only once', async () => {
+    let finish!: (r: Response) => void;
+    const fetchMock = vi.fn(() => new Promise<Response>((resolve) => (finish = resolve)));
+    const ai = new HttpAiRecommender('https://ai.example.com', 'k', 60000, fetchMock);
+    const first = ai.recommend(request);
+    const repeat = ai.recommend(request);
+    await new Promise((r) => setTimeout(r, 0));
+    finish(json(200, okBody));
+    expect(await repeat).toBe(await first);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
