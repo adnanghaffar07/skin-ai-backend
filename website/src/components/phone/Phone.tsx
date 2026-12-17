@@ -41,7 +41,7 @@ export const Phone = forwardRef<HTMLDivElement, PhoneProps>(function Phone(
       style={{ ...(width ? ({ "--pw": width } as CSSProperties) : null), ...style }}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative ? true : undefined}
-      aria-label={decorative ? undefined : `Clara app: ${SCREEN_LABELS[current]}`}
+      aria-label={decorative ? undefined : SCREEN_LABELS[current]}
     >
       <div className="phone__body">
         {!flat &&

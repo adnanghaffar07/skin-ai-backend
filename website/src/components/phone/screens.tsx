@@ -41,17 +41,17 @@ export const SCREEN_IMAGES: Partial<Record<ScreenId, string>> = {
 };
 
 export const SCREEN_LABELS: Record<ScreenId, string> = {
-  welcome: "Clara welcome screen",
-  question: "Skin questionnaire question about skin type",
-  scan: "Guided face scan asking to centre the face in the circle",
-  analysing: "Analysing screen while Clara reads the skin photo",
-  insights: "Skin observations, each labelled with its source",
-  routine: "Morning routine built from the user's answers and scan",
-  home: "Clara home screen with today's skin focus",
-  product: "Product detail showing why it is picked for you",
-  cart: "Cart with subtotal and delivery",
-  checkout: "Checkout with delivery options",
-  ready: "Skincare profile ready screen",
+  welcome: "Clara app welcome screen",
+  question: "Skin questionnaire in the Clara app asking about skin type",
+  scan: "Guided face scan in the Clara app with a circle to centre your face",
+  analysing: "Clara app analysing a face photo",
+  insights: "Clara skin results describing redness, shine and dark spots in plain words",
+  routine: "Morning and evening skincare routine in the Clara app",
+  home: "Clara app home screen showing today’s skin focus and routine",
+  product: "Product page in Clara showing why the product was picked for you",
+  cart: "Cart and secure checkout in the Clara app",
+  checkout: "Secure checkout in the Clara app with delivery options",
+  ready: "Skincare profile ready screen in the Clara app",
 };
 
 const I = {

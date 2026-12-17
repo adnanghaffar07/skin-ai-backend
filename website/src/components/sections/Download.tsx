@@ -65,8 +65,7 @@ export default function Download() {
               Start with your skin.
             </h2>
             <p className="download__lead">
-              Download Clara, answer ten questions and see what your skin has been trying to tell you. No account is
-              needed to start: continue as a guest and decide later.
+              A few questions, one quick scan, and a routine that suits you. Free on Google Play.
             </p>
             <StoreBadges tone="light" />
             <p className="download__fine">Cosmetic guidance, not a medical diagnosis.</p>

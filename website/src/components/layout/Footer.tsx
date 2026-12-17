@@ -11,8 +11,7 @@ export default function Footer() {
           <div className="footer__brand">
             <Logo tone="ink" width={240} className="footer__logo" />
             <p className="footer__tag">
-              An AI skincare app that listens to your answers, looks closely at your skin and explains every pick it
-              makes for you.
+              Clara. Your skin, clearly understood.
             </p>
             <a className="footer__cta" href="/#download">
               Get the Clara app
@@ -25,7 +24,7 @@ export default function Footer() {
               <nav className="footer__col" aria-label="Explore">
                 <h2>Explore</h2>
                 <ul>
-                  {nav.map((l) => (
+                  {nav.filter((l) => l.href !== "/#faq").map((l) => (
                     <li key={l.href}>
                       <a href={l.href}>{l.label}</a>
                     </li>
@@ -43,7 +42,7 @@ export default function Footer() {
                   </li>
                   {site.contactEmail ? (
                     <li>
-                      <a href={`mailto:${site.contactEmail}`}>Contact</a>
+                      <a href={`mailto:${site.contactEmail}`}>Contact us ({site.contactEmail})</a>
                     </li>
                   ) : null}
                 </ul>
@@ -79,10 +78,12 @@ export default function Footer() {
           </div>
         </div>
         <div className="footer__base">
-          <p>© {year} {site.name}</p>
+          <p>
+            © {year} {site.shortName}, a product of {site.company}.
+          </p>
           <p className="footer__disclaimer">
-            Cosmetic skincare guidance, not a medical diagnosis. See a doctor or dermatologist about anything that
-            worries you.
+            Clara describes visible, cosmetic features of the skin and is not a medical device. It does not diagnose or
+            treat any condition. Built on Google’s Gemini AI models. Brand names belong to their owners.
           </p>
           <a className="footer__top-link" href="#top">
             Back to top

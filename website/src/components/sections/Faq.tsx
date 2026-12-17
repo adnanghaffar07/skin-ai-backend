@@ -76,7 +76,7 @@ export default function Faq() {
           <div className="faq__stage" aria-hidden="true">
             {FAQ.map((f, i) => (
               <img
-                key={f.img}
+                key={i}
                 className={`faq__img${i === shown ? " is-on" : ""}`}
                 src={f.img}
                 alt=""

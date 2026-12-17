@@ -7,9 +7,9 @@ import { gsap, ScrollTrigger, MQ } from "@/motion/gsap";
 import { useIsoLayoutEffect } from "@/motion/useIsoLayoutEffect";
 
 const STEPS: { t: string; d: string; screen: ScreenId }[] = [
-  { t: "Product details", d: "Why it’s picked for you, key benefits, an ingredient check and how to use it.", screen: "product" },
-  { t: "Cart", d: "Your picks in one place, with the subtotal and delivery fee before you commit.", screen: "cart" },
-  { t: "Checkout", d: "Choose Standard, Express or Next Day delivery, then review and place your order.", screen: "checkout" },
+  { t: "Product details", d: "Why it’s picked, key benefits, ingredient check, how to use, and reviews from other users.", screen: "product" },
+  { t: "Cart", d: "Save favourites to your wishlist and get an alert when something is back in stock.", screen: "cart" },
+  { t: "Checkout", d: "Secure card payment through Stripe, a choice of delivery options, and order tracking from start to finish.", screen: "checkout" },
 ];
 
 export default function Shop() {
@@ -128,9 +128,8 @@ export default function Shop() {
         <div>
           <h3 className="h3">Buy only what is missing.</h3>
           <p>
-            Add the products you already use to My Skincare Shelf, from Clara’s shop or anywhere else. Your routine
-            shows which steps they cover, and after you order you can follow it from placed to delivered with Track
-            order.
+            Add what’s already on your bathroom shelf to My Skincare Shelf. Clara builds your routine around it, so you
+            only buy what you actually need.
           </p>
         </div>
       </div>

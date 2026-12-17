@@ -10,35 +10,35 @@ const PANELS = [
     img: "/images/products-stone.webp",
     alt: "Skincare bottles and jars arranged on pale stone",
     label: "Why it’s picked for you",
-    body: "Every recommendation names the answer or observation it responds to, so you can judge it for yourself.",
+    body: "The skin need each product is for, in one or two plain sentences.",
     shape: "arch",
   },
   {
     img: "/images/products-blocks.webp",
     alt: "Cream jars on soft pink blocks beside peonies",
     label: "Within your budget",
-    body: "Set a monthly budget and Clara shows the closest matches inside it. When a step needs more, it tells you, and shows the closest match above it.",
+    body: "Picks that fit the monthly budget you set, with options above it if you want to look.",
     shape: "tall",
   },
   {
     img: "/images/products-botanical.webp",
     alt: "Aloe vera leaves next to a serum bottle and a jar of cream",
     label: "Ingredient check",
-    body: "See ingredient cautions before you buy, including anything you told Clara you would rather avoid.",
+    body: "Ingredients you asked to avoid are flagged, with any cautions to know about.",
     shape: "square",
   },
   {
     img: "/images/portrait-apply.webp",
     alt: "Woman with freckles applying cream to her cheek",
     label: "How to use",
-    body: "Clear steps and a sensible start, such as two or three times a week, building up if your skin stays comfortable.",
+    body: "When to apply it, how much, and where it sits in your routine.",
     shape: "arch",
   },
   {
     img: "/images/products-lineup.webp",
     alt: "A row of pink and white skincare bottles, jars and a tube",
     label: "Compare with similar products",
-    body: "Line up a pick against similar products, or tell Clara you already own something and let your routine count it.",
+    body: "See close alternatives side by side before you decide.",
     shape: "tall",
   },
 ];
@@ -115,13 +115,13 @@ export default function Personalised() {
   return (
     <section ref={root} className="pers chapter chapter--lift" id="personalised" aria-labelledby="pers-title">
       <div className="container pers__head">
-        <p className="eyebrow">Personalized skincare</p>
+        <p className="eyebrow">Personal picks</p>
         <h2 id="pers-title" className="h2 pers__title">
           Reason first. <em className="accent">Product second.</em>
         </h2>
         <p className="pers__statement">
-          Clara uses what you tell it and what your scan shows to narrow the shelf down to products that fit your skin,
-          your routine and your budget. Then it shows its working.
+          Clara doesn’t show you a list of bestsellers. Every pick is matched to your scan, your answers and your
+          budget, and tells you why.
         </p>
       </div>
 
@@ -157,6 +157,11 @@ export default function Personalised() {
           </span>
         </div>
       </div>
+      <p className="container pers__more">
+        <a className="link-arrow" href="/#faq">
+          <span>See how picks work</span>
+        </a>
+      </p>
       <p className="container pers__foot note">
         Photography from the Clara app. The products Clara suggests depend on your answers, your budget and what is in
         stock.

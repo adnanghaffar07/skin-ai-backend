@@ -2243,3 +2243,308 @@
     width: 22vw;
   }
 }
+
+/* ============================================================
+   SEO content additions (Dec 2026)
+   ============================================================ */
+
+/* Problem: three short points under the scroll story */
+.problem__points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding-block: clamp(3rem, 6vw, 5rem) clamp(5rem, 8vw, 7rem);
+}
+.problem__points li {
+  border-top: 1px solid var(--blush);
+  padding-top: 1.25rem;
+}
+.problem__points .h3 {
+  margin-bottom: 0.6rem;
+}
+.problem__points p {
+  color: var(--mauve);
+  font-weight: 300;
+  max-width: 24rem;
+}
+
+/* Intro: note under the source cards */
+.intro__note {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* How it works: call to action after the steps */
+.how__cta {
+  display: flex;
+  justify-content: center;
+  padding-block: 1rem clamp(5rem, 8vw, 7rem);
+}
+
+/* Personal picks: link to the FAQ */
+.pers__more {
+  margin-top: 2.5rem;
+  color: var(--cream);
+}
+
+/* What the scan looks for */
+.reads {
+  background: var(--blush-soft);
+  padding: clamp(5rem, 9vw, 8rem) 0 clamp(6rem, 10vw, 9rem);
+}
+.reads__head .h2 {
+  margin-block: 1rem 1.5rem;
+  max-width: 18ch;
+}
+.reads__scale {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+.reads__scale li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background: var(--cream-soft);
+  border: 1px solid var(--blush);
+  font-size: var(--fs-small);
+}
+.reads__scale i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--rose);
+  opacity: calc(0.15 + var(--i) * 0.28);
+}
+.reads__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.reads__item {
+  position: relative;
+  padding: 1.5rem 1.5rem 1.6rem;
+  border-radius: var(--radius-m);
+  background: var(--cream-soft);
+  border: 1px solid var(--blush);
+}
+.reads__n {
+  display: block;
+  font-size: var(--fs-eyebrow);
+  color: var(--rose-text, var(--rose));
+  margin-bottom: 1.25rem;
+}
+.reads__item .h3 {
+  font-size: clamp(1.35rem, 1.8vw, 1.7rem);
+  margin-bottom: 0.5rem;
+}
+.reads__item dd {
+  margin: 0;
+  color: var(--mauve);
+  font-weight: 300;
+}
+.reads__foot {
+  margin-top: 2.5rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+
+/* Your routine */
+.routine {
+  background: var(--cream-soft);
+  padding: clamp(5rem, 9vw, 8rem) 0 clamp(6rem, 10vw, 9rem);
+}
+.routine__head .h2 {
+  margin-block: 1rem 1.5rem;
+  max-width: 20ch;
+}
+.routine__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.routine__card {
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  border-radius: var(--radius-l);
+  background: var(--blush-soft);
+}
+.routine__card--evening {
+  background: var(--plum-ink);
+  color: var(--cream);
+}
+.routine__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--cream-soft);
+  color: var(--rose);
+}
+.routine__card--evening .routine__icon {
+  background: rgba(254, 248, 245, 0.1);
+  color: var(--pink);
+}
+.routine__icon svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.routine__when {
+  margin-top: 1.25rem;
+  font-size: var(--fs-eyebrow);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.routine__card .h3 {
+  margin-top: 0.35rem;
+}
+.routine__card ol {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.routine__card li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--blush);
+}
+.routine__card--evening li {
+  border-top-color: rgba(254, 248, 245, 0.14);
+}
+.routine__card li span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+.routine__points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2.5rem);
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+.routine__points li {
+  color: var(--mauve);
+  font-weight: 300;
+}
+.routine__points b {
+  color: var(--plum);
+  font-weight: 500;
+}
+
+/* Brands and products */
+.brands {
+  background: var(--blush-soft);
+  padding: clamp(5rem, 9vw, 8rem) 0 clamp(6rem, 10vw, 9rem);
+}
+.brands__head .h2 {
+  margin-block: 1rem 1.5rem;
+  max-width: 20ch;
+}
+.brands__strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem 2rem;
+  max-width: var(--maxw);
+  margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+  padding: 1.75rem var(--gutter);
+  border-block: 1px solid var(--blush);
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  color: var(--plum);
+}
+.brands__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.brands__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-m);
+  background: var(--cream-soft);
+}
+.brands__card p {
+  color: var(--mauve);
+  font-weight: 300;
+  flex: 1;
+}
+.brands__count {
+  align-self: flex-start;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--rose-08);
+  color: var(--rose);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.brands__fine {
+  margin-top: 2rem;
+  max-width: 48rem;
+}
+
+/* Track your skin */
+.track {
+  background: var(--blush-soft);
+  padding: clamp(5rem, 9vw, 8rem) 0 clamp(6rem, 10vw, 9rem);
+}
+.track__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+.track__head .h2 {
+  margin-top: 1rem;
+}
+.track__list li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--blush);
+}
+.track__n {
+  grid-row: span 2;
+  font-size: var(--fs-small);
+  color: var(--rose);
+  padding-top: 0.35rem;
+}
+.track__list h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 1.8vw, 1.7rem);
+}
+.track__list p {
+  color: var(--mauve);
+  font-weight: 300;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 860px) {
+  .problem__points,
+  .routine__grid,
+  .routine__points,
+  .track__grid {
+    grid-template-columns: 1fr;
+  }
+}

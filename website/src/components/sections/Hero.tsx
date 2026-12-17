@@ -7,12 +7,13 @@ import { useIsoLayoutEffect } from "@/motion/useIsoLayoutEffect";
 
 /*
  * Scan frames placed on the portrait, in % of the portrait box (707 x 846).
- * Labels are concern names the Clara app itself uses.
+ * Labels are features a Clara scan reads.
  */
 const FRAMES = [
-  { label: "Oiliness", x: 39, y: 10, s: 12, side: "in" },
-  { label: "Under-eye darkness", x: 27.5, y: 28.5, s: 11, side: "out" },
-  { label: "Uneven tone", x: 50, y: 34, s: 13, side: "in" },
+  { label: "Shine", x: 39, y: 10, s: 12, side: "in" },
+  { label: "Dark circles", x: 27.5, y: 28.5, s: 11, side: "out" },
+  { label: "Even tone", x: 50, y: 34, s: 13, side: "in" },
+  { label: "Redness", x: 33, y: 46.5, s: 10, side: "out" },
 ] as const;
 
 const FACTS = [
@@ -125,7 +126,7 @@ export default function Hero() {
               src="/images/portrait-hero.webp"
               width={707}
               height={846}
-              alt="Portrait of a woman with long dark hair, with scan frames over her forehead, under-eye and cheek"
+              alt="Portrait of a woman with long dark hair, with scan frames over her forehead, under-eye, cheek and chin"
               fetchPriority="high"
             />
             <span className="hero__light" aria-hidden="true" />
@@ -153,7 +154,7 @@ export default function Hero() {
         <div className="hero__copy">
           <p className="hero__pill">
             <span className="hero__pill-dot" aria-hidden="true" />
-            Start as a guest, no account needed
+            AI skin analysis app
           </p>
           <h1 id="hero-title" className="display hero__title">
             <span className="mask">
@@ -166,13 +167,15 @@ export default function Hero() {
             </span>
           </h1>
           <p className="lead hero__lead">
-            Answer ten questions and take a guided face scan. Clara turns what it learns into skin observations, a
-            daily routine and product picks that explain why they suit you.
+            Answer a few short questions and take a quick face scan. Clara describes what your skin is showing in
+            plain words, picks products that suit your skin and your budget, and builds a simple morning and evening
+            routine.
           </p>
           <div className="hero__ctas">
             <StoreBadges tone="solid" className="hero__stores" />
           </div>
-          <p className="note hero__note">Cosmetic observations, not a medical diagnosis.</p>
+          <p className="note hero__note">Free to use. Start as a guest, no account needed.</p>
+          <p className="note hero__note">Cosmetic, not medical. Clara describes visible skin features and does not diagnose.</p>
         </div>
 
         <ul className="hero__facts" aria-label="What getting started involves">

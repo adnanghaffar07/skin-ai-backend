@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { SlotPhone } from "@/components/phone/SlotPhone";
+import { ArrowDiag } from "@/components/layout/Icons";
 import type { ScreenId } from "@/components/phone/screens";
 import { gsap, ScrollTrigger, MQ } from "@/motion/gsap";
 import { phoneStore } from "@/motion/phoneStore";
@@ -12,35 +13,35 @@ type Stage = { title: string; body: string; screen: ScreenId; img: string; ry: n
 const STAGES: Stage[] = [
   {
     title: "Tell Clara about your skin",
-    body: "Ten short questions cover your age range, skin type, concerns, sensitivity and goals. It takes a minute or two, one question per screen, and you can start as a guest.",
+    body: "A few short questions about your skin type, goals, ingredients to avoid and the budget you are comfortable with each month.",
     screen: "question",
     img: "/images/portrait-calm.webp",
     ry: -14,
   },
   {
-    title: "Discover your skin through a face scan",
-    body: "A guided scan asks you to centre your face and turn slowly. Your phone checks the light, focus and angle before a photo is used. Prefer not to? Continue without a photo.",
+    title: "Take a guided face scan",
+    body: "A front-facing photo with clear guidance on light and angle. You give your consent first, and the photo is deleted after the analysis. For adults aged 18 and over.",
     screen: "scan",
     img: "/images/portrait-apply.webp",
     ry: 10,
   },
   {
-    title: "Receive personalized skin insights",
-    body: "Clara shares what it noticed, and labels each observation with its source: your answers or your photo. Results are cosmetic estimates, never a diagnosis.",
+    title: "See your results in plain words",
+    body: "Redness, dark spots, shine, texture and more, each rated from not seen to marked, with short skin wellness tips.",
     screen: "insights",
     img: "/images/portrait-deep.webp",
     ry: -10,
   },
   {
-    title: "Explore skincare recommendations",
-    body: "Your observations become a morning and evening routine. Each step suggests the closest match for your skin, within your budget, with a gentler swap when you need one.",
+    title: "Get your products and routine",
+    body: "Product picks that suit your skin and your budget, each with a reason, built into a morning and evening routine.",
     screen: "routine",
     img: "/images/products-botanical.webp",
     ry: 12,
   },
   {
-    title: "Discover and purchase products",
-    body: "Open any pick to see why it was chosen, check its ingredients and learn how to use it. Add it to your cart and check out without leaving the app.",
+    title: "Buy in the app and track your order",
+    body: "Add your picks to the cart, pay securely by card and follow your order to your door.",
     screen: "product",
     img: "/images/products-stone.webp",
     ry: -8,
@@ -210,6 +211,14 @@ export default function HowItWorks() {
             </div>
           </div>
         </div>
+      </div>
+      <div className="container how__cta">
+        <a className="btn" href="/#download">
+          Start your scan
+          <span className="btn__icon" aria-hidden="true">
+            <ArrowDiag />
+          </span>
+        </a>
       </div>
     </section>
   );

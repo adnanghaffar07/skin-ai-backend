@@ -11,17 +11,17 @@ const SOURCES = [
   {
     n: "i.",
     t: "From your answers",
-    d: "Your skin type, sensitivity, goals and routine come from the questionnaire. A photo can’t tell how hydrated your skin feels, so Clara asks.",
+    d: "Your skin type, your goals, the ingredients you want to avoid and your monthly budget.",
   },
   {
     n: "ii.",
     t: "From your photo",
-    d: "A guided scan gives Clara a closer look at visible features such as tone, texture and the area under the eyes.",
+    d: "A short guided face scan describes what your skin is showing today.",
   },
   {
     n: "iii.",
     t: "From your shelf",
-    d: "Add the products you already own, and your routine shows which steps they cover, so you only buy what is missing.",
+    d: "Add the products you already own, and Clara builds your routine around them.",
   },
 ];
 
@@ -90,8 +90,7 @@ export default function Intro() {
           A more personal way to understand and care for your skin.
         </h2>
         <p className="lead intro__lead">
-          Clara listens first, looks closely second, and only then suggests what might suit you. Every result tells you
-          where it came from, so you always know why.
+          Clara brings three things together, so every suggestion has a reason behind it.
         </p>
       </div>
 
@@ -105,6 +104,9 @@ export default function Intro() {
           </li>
         ))}
       </ol>
+      <p className="container note intro__note">
+        Every result tells you where it came from: your answers, your photo or your scan.
+      </p>
 
       <div className="container intro__stage">
         <figure className="intro__frame intro__frame--l" data-speed="1">

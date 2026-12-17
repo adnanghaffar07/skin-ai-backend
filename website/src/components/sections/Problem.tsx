@@ -14,6 +14,12 @@ const SHELF = [
   { src: "/images/banner-products.webp", alt: "Serum, tube and jar beside pink flowers", cls: "p6", d: 1.1 },
 ];
 
+const POINTS = [
+  { t: "Too many choices.", d: "Thousands of products, and no way to know which suit you." },
+  { t: "Advice that isn’t yours.", d: "What works for a friend or an influencer may not suit your skin." },
+  { t: "Money spent on guesses.", d: "Half-used bottles you bought before you knew what your skin needed." },
+];
+
 /* Answer options from Clara's own questionnaire: the doubts people start with. */
 const DOUBTS = ["Oily?", "Dry?", "Combination?", "Sometimes sensitive?", "Not sure", "Which serum?", "Morning or night?"];
 
@@ -103,8 +109,8 @@ export default function Problem() {
           </div>
 
           <p className="problem__statement">
-            Most of us pick skincare by guessing: a friend’s favourite, a bottle we saw online, a label that sounds
-            right. Without knowing what your own skin needs, every shelf looks the same.
+            Shelves full of serums, endless reviews, advice that changes every week. Most people choose skincare by
+            guessing, then wonder why it isn’t working for them. Clara starts somewhere simpler: with your own skin.
           </p>
 
           <div className="problem__clear" aria-hidden="true">
@@ -112,6 +118,14 @@ export default function Problem() {
           </div>
         </div>
       </div>
+      <ul className="container problem__points">
+        {POINTS.map((p) => (
+          <li key={p.t}>
+            <h3 className="h3">{p.t}</h3>
+            <p>{p.d}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

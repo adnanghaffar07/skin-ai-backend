@@ -13,15 +13,31 @@ export const site = {
    * time (for example https://www.example.com). Canonical URLs, the sitemap and
    * Open Graph URLs all read from this.
    */
-  url: (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, ""),
-  title: "Clara Skin AI: the AI skincare app that gets to know your skin",
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://www.claraskin.ai").replace(/\/$/, ""),
+  title: "Clara: AI skin analysis app and personalised routine",
   description:
-    "Clara is an AI skincare app. Answer ten questions, take a guided face scan, and get skin observations, a morning and evening routine and product picks that explain why they suit you, then shop them in the app.",
+    "Take a short AI face scan and Clara describes your skin in plain words, picks products for your skin and budget, and builds your morning and evening routine.",
+  ogTitle: "Clara: your skin, clearly understood",
+  ogDescription:
+    "A free skincare app. Scan your face, see what your skin is showing, and get product picks and a simple routine that suit you.",
+  keywords: [
+    "AI skin analysis app",
+    "face scan skin analysis",
+    "personalised skincare routine",
+    "skincare products for redness",
+    "skincare for dark spots",
+    "skincare for even tone",
+    "skincare for oily skin",
+    "skincare for dry skin",
+    "skincare on a budget",
+  ],
+  company: "CodeAutomation.ai LLC",
   locale: "en_US",
   /** Store links. Leave one null to show "coming soon" for that store. */
   stores: {
     googlePlay: "https://play.google.com/store/apps/details?id=com.claraskinai" as string | null,
-    appStore: "https://apps.apple.com/app/id6827121924" as string | null,
+    /** Set to https://apps.apple.com/app/id6827121924 once Apple approves the app (it 404s until then). */
+    appStore: null as string | null,
   },
   /** Public support address (Google Play, App Store and the account-deletion page show it too). */
   contactEmail: "hello@claraskin.ai" as string | null,
@@ -30,9 +46,12 @@ export const site = {
 
 export const nav = [
   { label: "How it works", href: "/#how-it-works" },
+  { label: "What it reads", href: "/#what-it-reads" },
+  { label: "Routine", href: "/#routine" },
   { label: "Personal picks", href: "/#personalised" },
   { label: "Shop", href: "/#shop" },
   { label: "Privacy", href: "/#privacy" },
+  { label: "Questions", href: "/#faq" },
 ];
 
 export function absoluteUrl(path = "/") {

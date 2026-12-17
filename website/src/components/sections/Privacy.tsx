@@ -9,30 +9,12 @@ import { useIsoLayoutEffect } from "@/motion/useIsoLayoutEffect";
  * Clara Compliance Plan (16 Nov 2026). Nothing here is a certification.
  */
 const POINTS = [
-  {
-    t: "Consent comes first",
-    d: "Clara asks for your explicit consent before a face scan, and you can withdraw it later. Face scans are not available to anyone under 18.",
-  },
-  {
-    t: "Start as a guest",
-    d: "Use Clara without an account and your answers, routine and cart stay on your phone. Create a free account only when you want to save your profile.",
-  },
-  {
-    t: "Observations, not a diagnosis",
-    d: "Clara shares cosmetic wellness observations. Results are estimates and can be wrong, especially in poor light. See a doctor or dermatologist about anything that worries you.",
-  },
-  {
-    t: "Your data stays in your hands",
-    d: "Download a copy of your data or delete your account from Privacy & permissions in the app. You can also delete individual scans and photos.",
-  },
-  {
-    t: "We do not sell your personal information",
-    d: "Any sharing with service providers follows Clara’s privacy practices. Your account can only ever see your own records.",
-  },
-  {
-    t: "Passwords never reach Clara’s servers",
-    d: "Sign-up and sign-in are handled by a dedicated authentication service, so Clara’s own servers never see your password.",
-  },
+  { t: "Consent comes first", d: "Clara asks before every scan and explains what happens to your photo." },
+  { t: "Your photo is deleted", d: "The face photo is used for the analysis and then deleted." },
+  { t: "Start as a guest", d: "Try Clara without an account. Create one only when you want to save your profile." },
+  { t: "Observations, not a diagnosis", d: "Clara describes visible, cosmetic features. It does not diagnose or treat." },
+  { t: "Your data stays in your hands", d: "Download your data or delete your account in the app, at any time." },
+  { t: "We do not sell your personal information", d: "Your skin profile is yours." },
 ];
 
 export default function Privacy() {
@@ -100,11 +82,7 @@ export default function Privacy() {
           ))}
         </ol>
       </div>
-      <p className="container privacy__fine note">
-        Clara’s backend was built with technical safeguards that line up with SOC 2 and HIPAA security controls and
-        with GDPR data-protection principles. These are safeguards, not certifications: Clara has not been audited or
-        certified under these standards.
-      </p>
+      <p className="container privacy__fine note">Sign in with email, Apple or Google. Payments are handled by Stripe.</p>
     </section>
   );
 }

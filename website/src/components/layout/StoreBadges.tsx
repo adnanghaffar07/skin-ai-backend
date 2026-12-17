@@ -7,12 +7,12 @@ import { AppleIcon, PlayStoreIcon } from "./Icons";
  */
 export function StoreBadges({ tone = "dark", className = "" }: { tone?: "dark" | "light" | "solid"; className?: string }) {
   const items = [
-    { key: "googlePlay", label: "Google Play", os: "Android", sub: "Get it on", href: site.stores.googlePlay, Icon: PlayStoreIcon },
-    { key: "appStore", label: "App Store", os: "iOS", sub: "Download on the", href: site.stores.appStore, Icon: AppleIcon },
+    { key: "googlePlay", label: "Google Play", soonLabel: "Android", os: "Android", sub: "Get it on", href: site.stores.googlePlay, Icon: PlayStoreIcon },
+    { key: "appStore", label: "App Store", soonLabel: "iPhone", os: "iOS", sub: "Download on the", href: site.stores.appStore, Icon: AppleIcon },
   ];
   return (
     <ul className={`stores stores--${tone} ${className}`.trim()} aria-label="Download Clara">
-      {items.map(({ key, label, sub, href, Icon }) => (
+      {items.map(({ key, label, soonLabel, sub, href, Icon }) => (
         <li key={key}>
           {href ? (
             <a className="store" href={href} target="_blank" rel="noopener noreferrer">
@@ -23,11 +23,11 @@ export function StoreBadges({ tone = "dark", className = "" }: { tone?: "dark" |
               </span>
             </a>
           ) : (
-            <span className="store store--soon" aria-label={`${label}: coming soon`}>
+            <span className="store store--soon" aria-label={`Coming soon to ${soonLabel}`}>
               <Icon />
               <span>
-                <small>Coming soon</small>
-                {label}
+                <small>Coming soon to</small>
+                {soonLabel}
               </span>
             </span>
           )}
