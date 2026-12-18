@@ -31,6 +31,18 @@ export class UsersRepository {
   constructor(private readonly database: DatabaseService) {}
 
   async upsertAndLoad(user: AuthenticatedUser): Promise<MeResponseDto> {
+    const me = (await this.upsertUnlessEmailRace(user)) ?? (await this.upsertOnce(user));
+    if (!me) {
+      throw new ApiException(
+        500,
+        ErrorCode.INTERNAL_ERROR,
+        'An unexpected error occurred.',
+      );
+    }
+    return me;
+  }
+
+  private async upsertUnlessEmailRace(user: AuthenticatedUser): Promise<MeResponseDto | null> {
     try {
       return await this.upsertOnce(user);
     } catch (error) {
@@ -44,7 +56,11 @@ export class UsersRepository {
     }
   }
 
-  private async upsertOnce(user: AuthenticatedUser): Promise<MeResponseDto> {
+  /**
+   * Null when another request created this account while the statement ran: the insert hits the new row and has nothing
+   * to change, but the statement's snapshot is older than that row, so it cannot read it either. A new statement can.
+   */
+  private async upsertOnce(user: AuthenticatedUser): Promise<MeResponseDto | null> {
     try {
       const rows = await this.database.query<ProfileRow>(
         `
@@ -117,15 +133,7 @@ export class UsersRepository {
         `,
         [user.id, user.email, user.displayName],
       );
-      const row = rows[0];
-      if (!row) {
-        throw new ApiException(
-          500,
-          ErrorCode.INTERNAL_ERROR,
-          'An unexpected error occurred.',
-        );
-      }
-      return toMe(row);
+      return rows[0] ? toMe(rows[0]) : null;
     } catch (error) {
       if (isPgCode(error, '23503')) {
         throw new ApiException(

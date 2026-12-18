@@ -88,6 +88,20 @@ describe('UsersRepository.upsertAndLoad', () => {
     expect(query).toHaveBeenCalledTimes(2);
   });
 
+  it('looks again when a parallel first request created the row and the query could not see it', async () => {
+    const query = vi.fn().mockResolvedValueOnce([]).mockResolvedValueOnce([row]);
+    const repo = new UsersRepository({ query } as unknown as DatabaseService);
+    await expect(repo.upsertAndLoad(user as never)).resolves.toMatchObject({ id: user.id });
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives up with an error when the row is still missing after looking again', async () => {
+    const query = vi.fn().mockResolvedValue([]);
+    const repo = new UsersRepository({ query } as unknown as DatabaseService);
+    await expect(repo.upsertAndLoad(user as never)).rejects.toMatchObject({ message: 'An unexpected error occurred.' });
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
   it('does not retry other unique violations', async () => {
     const other = Object.assign(new Error('dup'), { code: '23505', constraint: 'something_else' });
     const query = vi.fn().mockRejectedValue(other);

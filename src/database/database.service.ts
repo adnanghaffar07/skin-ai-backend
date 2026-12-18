@@ -30,6 +30,31 @@ export function isSupabaseHost(connectionString: string): boolean {
   }
 }
 
+/** How long one attempt to get a connection may take. With the one retry below, a request waits 10 s at most. */
+const CONNECT_TIMEOUT_MS = 5000;
+
+/** What pg and pg-pool say when no connection was made in time. All three come before any SQL is sent. */
+const CONNECT_TIMEOUT_MESSAGES = [
+  'timeout exceeded when trying to connect',
+  'Connection terminated due to connection timeout',
+  'timeout expired',
+];
+
+/**
+ * Tries once more when a connection could not be made in time: now and then one attempt hangs while a new one works at
+ * once. Safe for writes, because the SQL was never sent. Every other error is passed on.
+ */
+export async function retryConnectTimeout<T>(attempt: () => Promise<T>): Promise<T> {
+  try {
+    return await attempt();
+  } catch (error) {
+    if (error instanceof Error && CONNECT_TIMEOUT_MESSAGES.includes(error.message)) {
+      return attempt();
+    }
+    throw error;
+  }
+}
+
 export interface Queryable {
   query<T extends pg.QueryResultRow>(
     sql: string,
@@ -48,12 +73,12 @@ export class DatabaseService implements Queryable, OnModuleDestroy {
     sql: string,
     params: unknown[] = [],
   ): Promise<T[]> {
-    const result = await this.getPool().query<T>(sql, params);
+    const result = await retryConnectTimeout(() => this.getPool().query<T>(sql, params));
     return result.rows;
   }
 
   async transaction<T>(fn: (db: Queryable) => Promise<T>): Promise<T> {
-    const client = await this.getPool().connect();
+    const client = await retryConnectTimeout(() => this.getPool().connect());
     const db: Queryable = {
       query: async (sql, params = []) => {
         const result = await client.query(sql, params);
@@ -108,9 +133,9 @@ export class DatabaseService implements Queryable, OnModuleDestroy {
       connectionString: withoutSslParams(connectionString),
       // Each Vercel instance keeps few connections, so many instances cannot exhaust the database pooler.
       max: process.env.VERCEL ? 3 : 10,
-      // Under heavy traffic a request that cannot get a connection fails after 10 s (and the app shows "try again")
-      // instead of hanging until the platform kills it; idle connections are closed after 10 s.
-      connectionTimeoutMillis: 10000,
+      // A request that cannot get a connection tries twice, then fails after 10 s in all (and the app shows "try
+      // again") instead of hanging until the platform kills it; idle connections are closed after 10 s.
+      connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
       idleTimeoutMillis: 10000,
       ssl: this.sslOptions(connectionString),
     });
