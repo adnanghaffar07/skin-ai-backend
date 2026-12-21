@@ -49,6 +49,11 @@ export class EnvironmentVariables {
   @Matches(/^postgres(ql)?:\/\//)
   DATABASE_URL?: string;
 
+  /** '1' answers every API call with 503 while the database is moved. See docs/USA_MIGRATION.md. */
+  @IsOptional()
+  @IsIn(['0', '1'])
+  MAINTENANCE?: string;
+
   /** PEM text of the database CA. When set, the TLS certificate is verified. */
   @IsOptional()
   @IsString()
@@ -157,6 +162,7 @@ export function validateEnv(
       SUPABASE_URL: config.SUPABASE_URL ?? DEFAULT_SUPABASE_URL,
       SUPABASE_PUBLISHABLE_KEY: config.SUPABASE_PUBLISHABLE_KEY || DEFAULT_SUPABASE_PUBLISHABLE_KEY,
       DATABASE_URL: config.DATABASE_URL || undefined,
+      MAINTENANCE: config.MAINTENANCE || undefined,
       DATABASE_SSL_CA: config.DATABASE_SSL_CA || undefined,
       CORS_ORIGINS: config.CORS_ORIGINS || undefined,
       RATE_LIMIT_PER_MINUTE: config.RATE_LIMIT_PER_MINUTE ?? 120,
