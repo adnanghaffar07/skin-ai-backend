@@ -1,5 +1,7 @@
 # Moving Clara from Mumbai to the USA
 
+**On move day follow [MOVE_DAY.md](MOVE_DAY.md)**: it is newer than sections 3 and later here.
+
 Supabase cannot move a project to another region, so Clara moves to a new project in **East US (North Virginia,
 us-east-1)**. Vercel moves with it, from `bom1` to `iad1`: a server far from its database is slow.
 
