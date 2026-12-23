@@ -6,7 +6,7 @@
  * owner of the policy should check it before launch, and update it (and LAST_UPDATED) whenever data handling changes.
  */
 
-export const LAST_UPDATED = '23 December 2026';
+export const LAST_UPDATED = '24 December 2026';
 export const COMPANY = 'CodeAutomation.ai LLC';
 
 type Section = { heading: string; paragraphs: string[] };
@@ -28,7 +28,7 @@ export const PRIVACY: Section[] = [
       'Routine progress: which routine steps you marked as done, and on which day.',
       'Orders: the products you buy, and the name, email address, phone number and delivery address you give for an order. If you save delivery addresses in your profile, we keep them until you remove them. Card details, including cards you save, are entered on Stripe\'s secure payment page and never reach Clara.',
       'Privacy choices: a record of each permission you give or withdraw, with the date and the version of this policy.',
-      'App usage: a small set of events, such as starting the questionnaire, finishing a scan or placing an order, with a random app ID, your phone\'s platform and system version, the app version and language. We use them to understand where people get stuck. We do not use advertising IDs or third-party analytics or advertising tools.',
+      'App usage: what you do in the app, such as the screens and products you open, how long you use it, that you searched (not the words you typed), changes to your cart and wishlist, and checkout steps. We record this with a random app ID, your approximate location (country, region and city, worked out from your internet connection), your phone\'s model, platform and system version, the app version and language. We do not store your IP address with it or use your phone\'s GPS. While you are signed in, it is linked to your account, and authorised Clara staff can see it. We use it to understand how Clara is used, fix problems and improve the shop. It never includes your photos, skin answers, diary text or card details. We do not use advertising IDs or advertising tools.',
       'Technical logs: our servers keep short records of requests (time, address called, result) to keep the service secure and working. They do not contain your answers, photos or diary.',
     ],
   },
@@ -49,7 +49,7 @@ export const PRIVACY: Section[] = [
     heading: 'Who helps us',
     paragraphs: [
       'We use a small number of service providers, each only for the job described, under agreements that require them to protect your information:',
-      'Supabase (database, sign-in and private photo storage); Vercel (runs Clara\'s servers); our AI recommendation service, which uses Google Gemini, Google\'s AI models, to read photos and write suggestions (it receives your questionnaire answers, scan findings and, for each new scan, a link to the scan photo that works for 10 minutes; it must not keep the photo or train on it, and it returns product suggestions); Google (provides the Gemini AI models our AI service uses); Stripe (payments); Resend (sends account and order emails); Google and Apple (only if you choose to sign in with them); Google Firebase and Apple (deliver push notifications to your phone, using a device token).',
+      'Supabase (database, sign-in and private photo storage); Vercel (runs Clara\'s servers); our AI recommendation service, which uses Google Gemini, Google\'s AI models, to read photos and write suggestions (it receives your questionnaire answers, scan findings and, for each new scan, a link to the scan photo that works for 10 minutes; it must not keep the photo or train on it, and it returns product suggestions); Google (provides the Gemini AI models our AI service uses); Stripe (payments); Resend (sends account and order emails); Google and Apple (only if you choose to sign in with them); Google Firebase and Apple (deliver push notifications to your phone, using a device token); Google Analytics (helps us understand how the app is used. It receives general and shopping activity, order numbers and amounts, approximate location and phone details with a scrambled ID, and never your name, email, photos, skin answers, diary or which products you viewed or bought).',
       'We may also share information if the law requires it, to protect people\'s safety, or as part of a sale or reorganisation of the business, in which case this policy continues to apply.',
     ],
   },
@@ -68,7 +68,7 @@ export const PRIVACY: Section[] = [
   {
     heading: 'Your choices and rights',
     paragraphs: [
-      'In the app, under Profile, Privacy & permissions, you can: download a copy of your data; delete your account and everything in it; give or withdraw each permission, including camera use, face analysis and keeping photos; and change your details in Personal details.',
+      'In the app, under Profile, Privacy & permissions, you can: download a copy of your data; delete your account and everything in it; give or withdraw each permission, including camera use, face analysis and keeping photos; turn off sharing app usage with Google Analytics; and change your details in Personal details.',
       'Depending on where you live (for example California and other US states), you may have rights to know, access, correct or delete your personal information, and not to be treated differently for using them. You can use the in-app tools above or contact us. We will not discriminate against you for exercising your rights.',
     ],
   },

@@ -17,3 +17,12 @@ describe('legal pages', () => {
     expect(JSON.stringify(TERMS)).toContain('not medical advice');
   });
 });
+
+describe('privacy policy and Google Analytics', () => {
+  it('names it, says how to turn it off, and no longer denies it', () => {
+    const page = JSON.stringify(PRIVACY);
+    expect(page).toContain('turn off sharing app usage with Google Analytics');
+    expect(page).toContain('Google Analytics (helps us understand how the app is used.');
+    expect(page).not.toContain('third-party analytics');
+  });
+});
