@@ -133,6 +133,33 @@ export function customerSessionForm(customerId: string): URLSearchParams {
   return form;
 }
 
+/**
+ * The CustomerSession for saving a card from Profile, with no order. The sheet shows only the new card form, and the card
+ * is saved as "always" so checkout offers it: without the override Stripe saves it as "limited" and checkout hides it.
+ */
+export function cardSetupSessionForm(customerId: string): URLSearchParams {
+  const form = new URLSearchParams();
+  const sheet = 'components[mobile_payment_element]';
+  form.set('customer', customerId);
+  form.set(`${sheet}[enabled]`, 'true');
+  form.set(`${sheet}[features][payment_method_save]`, 'disabled');
+  form.set(`${sheet}[features][payment_method_save_allow_redisplay_override]`, 'always');
+  form.set(`${sheet}[features][payment_method_remove]`, 'disabled');
+  form.set(`${sheet}[features][payment_method_redisplay]`, 'disabled');
+  return form;
+}
+
+/** Stripe's form for a SetupIntent: saves a card for the buyer's own later checkouts, charging nothing. */
+export function setupIntentForm(customerId: string): URLSearchParams {
+  const form = new URLSearchParams();
+  form.set('customer', customerId);
+  form.set('payment_method_types[0]', 'card');
+  // The person is always there when the card is used: Clara never charges a saved card by itself.
+  form.set('usage', 'on_session');
+  form.set('metadata[flow]', 'save_card');
+  return form;
+}
+
 /** Stripe's form for a PaymentIntent. Pure, so it can be tested. */
 export function paymentIntentForm(input: PaymentIntentInput): URLSearchParams {
   const form = new URLSearchParams();
@@ -224,6 +251,14 @@ export class StripeClient {
   /** A short-lived secret that lets the app's payment sheet show, save and remove this Customer's cards. */
   createCustomerSession(customerId: string): Promise<{ object: 'customer_session'; client_secret: string; customer: string }> {
     return this.call('/customer_sessions', 'customer_session', customerSessionForm(customerId));
+  }
+
+  createCardSetupSession(customerId: string): Promise<{ object: 'customer_session'; client_secret: string; customer: string }> {
+    return this.call('/customer_sessions', 'customer_session', cardSetupSessionForm(customerId));
+  }
+
+  createSetupIntent(customerId: string): Promise<{ id: string; object: 'setup_intent'; client_secret: string }> {
+    return this.call('/setup_intents', 'setup_intent', setupIntentForm(customerId));
   }
 
   /** The Customer's saved cards (at most 100, newest first). */

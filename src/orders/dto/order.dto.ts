@@ -185,6 +185,14 @@ export class SavedCardDto {
   @ApiProperty({ example: 2030 }) exp_year!: number;
 }
 
+/** POST /payments/methods/setup: what the app needs to open Stripe's sheet for saving a card. Nothing is charged. */
+export class CardSetupDto {
+  @ApiProperty({ description: 'One-time secret of the SetupIntent.' }) client_secret!: string;
+  @ApiProperty({ example: 'pk_live_...' }) publishable_key!: string;
+  @ApiProperty({ example: 'cus_123' }) customer_id!: string;
+  @ApiProperty() customer_session_client_secret!: string;
+}
+
 export class OrderListDto {
   @ApiProperty({ type: [OrderDto] }) items!: OrderDto[];
 }

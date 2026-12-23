@@ -62,6 +62,20 @@ export class StripeCustomersService {
     }
   }
 
+  /** For saving a card with no order: a SetupIntent and the session Stripe's sheet needs. 503 while payments are off. */
+  async startCardSetup(user: AuthenticatedUser): Promise<{ client_secret: string; customer_id: string; customer_session_client_secret: string }> {
+    if (!this.stripe) {
+      throw unavailable();
+    }
+    try {
+      const customerId = await this.getOrCreate(user);
+      const [intent, session] = await Promise.all([this.stripe.createSetupIntent(customerId), this.stripe.createCardSetupSession(customerId)]);
+      return { client_secret: intent.client_secret, customer_id: customerId, customer_session_client_secret: session.client_secret };
+    } catch (error) {
+      throw providerError('The card form could not be opened', error, this.logger);
+    }
+  }
+
   /** The person's saved cards; empty when payments are off or they have never saved one. */
   async listCards(user: AuthenticatedUser): Promise<SavedCard[]> {
     if (!this.stripe) {

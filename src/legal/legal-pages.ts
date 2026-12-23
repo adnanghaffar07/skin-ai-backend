@@ -6,7 +6,7 @@
  * owner of the policy should check it before launch, and update it (and LAST_UPDATED) whenever data handling changes.
  */
 
-export const LAST_UPDATED = '15 December 2026';
+export const LAST_UPDATED = '23 December 2026';
 export const COMPANY = 'CodeAutomation.ai LLC';
 
 type Section = { heading: string; paragraphs: string[] };
@@ -26,7 +26,7 @@ export const PRIVACY: Section[] = [
       'Face scans: your phone first checks the photo and reads some features (redness, shine, dark circles and blemishes). When you are signed in, the photo is then sent over an encrypted connection to private storage and read once by our AI recommendation service, which uses Google\'s Gemini AI models to look for other common skin features too (such as blackheads and whiteheads, enlarged pores, fine lines, dark spots, patchy pigmentation and uneven texture) so your product suggestions fit your skin. That copy is deleted as soon as your suggestions are ready; it is not kept and not used to train any model. What the scan found is saved with your recommendations. A photo is only kept longer if you choose to let Clara keep it (see below).',
       'Skin diary: the entries you write, such as how your skin feels, which routine steps you did, new products and any reactions.',
       'Routine progress: which routine steps you marked as done, and on which day.',
-      'Orders: the products you buy, and the name, email address, phone number and delivery address you give for an order. Card details are entered on Stripe\'s secure payment page and never reach Clara.',
+      'Orders: the products you buy, and the name, email address, phone number and delivery address you give for an order. If you save delivery addresses in your profile, we keep them until you remove them. Card details, including cards you save, are entered on Stripe\'s secure payment page and never reach Clara.',
       'Privacy choices: a record of each permission you give or withdraw, with the date and the version of this policy.',
       'App usage: a small set of events, such as starting the questionnaire, finishing a scan or placing an order, with a random app ID, your phone\'s platform and system version, the app version and language. We use them to understand where people get stuck. We do not use advertising IDs or third-party analytics or advertising tools.',
       'Technical logs: our servers keep short records of requests (time, address called, result) to keep the service secure and working. They do not contain your answers, photos or diary.',

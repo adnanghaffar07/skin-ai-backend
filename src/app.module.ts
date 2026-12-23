@@ -25,6 +25,7 @@ import { LegalPagesModule } from './legal/legal-pages.controller.js';
 import { ReviewsModule } from './reviews/reviews.js';
 import { SavedListsModule } from './saved-lists/saved-lists.js';
 import { CareModule } from './care/care.js';
+import { AddressesModule } from './addresses/addresses.js';
 import { ShelfModule } from './shelf/shelf.js';
 import { RetentionModule } from './retention/retention.js';
 import { NotificationsModule } from './notifications/notifications.js';
@@ -69,6 +70,7 @@ import { UsersModule } from './users/users.module.js';
     SavedListsModule,
     CareModule,
     ShelfModule,
+    AddressesModule,
     RetentionModule,
     NotificationsModule,
     AlertsModule,

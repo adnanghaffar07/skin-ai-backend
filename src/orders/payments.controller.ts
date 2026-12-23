@@ -5,7 +5,7 @@ import type { Request, Response } from 'express';
 import type { AuthenticatedUser } from '../auth/authenticated-user.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { Public } from '../auth/public.decorator.js';
-import { PaymentsConfigDto, SavedCardDto } from './dto/order.dto.js';
+import { CardSetupDto, PaymentsConfigDto, SavedCardDto } from './dto/order.dto.js';
 import { OrdersService } from './orders.service.js';
 import { StripeCustomersService } from './stripe-customers.js';
 
@@ -41,6 +41,18 @@ export class PaymentsController {
   @ApiOkResponse({ type: [SavedCardDto] })
   methods(@CurrentUser() user: AuthenticatedUser): Promise<SavedCardDto[]> {
     return this.customers.listCards(user);
+  }
+
+  @Post('methods/setup')
+  @HttpCode(200)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Start saving a card, without an order',
+    description: "Open Stripe's payment sheet with these values. Nothing is charged. The card then shows in GET /payments/methods and at checkout. 503 while checkout is off.",
+  })
+  @ApiOkResponse({ type: CardSetupDto })
+  setupMethod(@CurrentUser() user: AuthenticatedUser): Promise<CardSetupDto> {
+    return this.orders.startCardSetup(user);
   }
 
   @Delete('methods/:id')

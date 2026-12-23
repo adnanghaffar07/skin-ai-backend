@@ -75,6 +75,25 @@ describe('StripeCustomersService.listCards', () => {
   });
 });
 
+describe('StripeCustomersService.startCardSetup', () => {
+  const mine = { email: null, display_name: null, stripe_customer_id: 'cus_1' };
+
+  it("prepares saving a card on the person's own Customer", async () => {
+    const createSetupIntent = vi.fn().mockResolvedValue({ client_secret: 'seti_secret' });
+    const createCardSetupSession = vi.fn().mockResolvedValue({ client_secret: 'cuss_secret' });
+    const { service } = build(mine, { createSetupIntent, createCardSetupSession });
+    await expect(service.startCardSetup(user)).resolves.toEqual({ client_secret: 'seti_secret', customer_id: 'cus_1', customer_session_client_secret: 'cuss_secret' });
+    expect(createSetupIntent).toHaveBeenCalledWith('cus_1');
+    expect(createCardSetupSession).toHaveBeenCalledWith('cus_1');
+  });
+
+  it('answers 503 while payments are off and 502 when Stripe fails', async () => {
+    await expect(build(mine, null).service.startCardSetup(user)).rejects.toMatchObject({ status: 503 });
+    const down = vi.fn().mockRejectedValue(new StripeError('down', 500));
+    await expect(build(mine, { createSetupIntent: down, createCardSetupSession: down }).service.startCardSetup(user)).rejects.toMatchObject({ status: 502 });
+  });
+});
+
 describe('StripeCustomersService.removeCard', () => {
   const mine = { email: null, display_name: null, stripe_customer_id: 'cus_1' };
 

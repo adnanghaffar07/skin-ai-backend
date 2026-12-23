@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
-import { checkoutSessionForm, customerForm, customerSessionForm, StripeClient, StripeError, verifyStripeSignature, paymentIntentForm } from './stripe.js';
+import { cardSetupSessionForm, checkoutSessionForm, customerForm, customerSessionForm, StripeClient, StripeError, verifyStripeSignature, setupIntentForm, paymentIntentForm } from './stripe.js';
 
 const input = {
   orderId: 'o1',
@@ -133,6 +133,13 @@ describe('saved cards (Stripe Customer)', () => {
       'components[mobile_payment_element][features][payment_method_redisplay]': 'enabled',
       'components[mobile_payment_element][features][payment_method_allow_redisplay_filters][0]': 'always',
     });
+  });
+
+  it('saves a card from Profile so that checkout offers it later', () => {
+    const session = Object.fromEntries(cardSetupSessionForm('cus_1'));
+    expect(session['components[mobile_payment_element][features][payment_method_save]']).toBe('disabled');
+    expect(session['components[mobile_payment_element][features][payment_method_save_allow_redisplay_override]']).toBe('always');
+    expect(Object.fromEntries(setupIntentForm('cus_1'))).toEqual({ customer: 'cus_1', 'payment_method_types[0]': 'card', usage: 'on_session', 'metadata[flow]': 'save_card' });
   });
 
   it('creates the Customer with an idempotency key and the session without one', async () => {

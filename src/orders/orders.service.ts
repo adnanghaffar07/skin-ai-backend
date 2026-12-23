@@ -10,6 +10,7 @@ import { ApiException } from '../common/http/api.exception.js';
 import { fromCents, toCents } from '../pricing/pricing.js';
 import { UsersService } from '../users/users.service.js';
 import {
+  CardSetupDto,
   CreatedOrderDto,
   CreateOrderDto,
   OrderDto,
@@ -100,6 +101,15 @@ export class OrdersService {
   private get publishableKey(): string | null {
     const key = this.config.get<string>('STRIPE_PUBLISHABLE_KEY')?.trim();
     return key && /^pk_(test|live)_\w+$/.test(key) ? key : null;
+  }
+
+  /** Everything the app needs to save a card from Profile, without an order. */
+  async startCardSetup(user: AuthenticatedUser): Promise<CardSetupDto> {
+    const publishableKey = this.publishableKey;
+    if (!this.customers || !this.paymentSheetEnabled || !publishableKey) {
+      throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, ErrorCode.CHECKOUT_UNAVAILABLE, 'Cards cannot be saved yet.');
+    }
+    return { ...(await this.customers.startCardSetup(user)), publishable_key: publishableKey };
   }
 
   private get paymentSheetEnabled(): boolean {

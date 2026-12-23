@@ -72,6 +72,9 @@ select json_build_object(
     from public.consultation_notes where user_id = $1) x), '[]'),
   'skincare_shelf', coalesce((select json_agg(x order by x.created_at) from (
     select product_id, name, brand, category_code, note, created_at from public.user_shelf_items where user_id = $1) x), '[]'),
+  'delivery_addresses', coalesce((select json_agg(x order by x.created_at) from (
+    select full_name, phone, phone_country, country, street, unit, city, region, postal_code, is_default, created_at, updated_at
+    from public.user_addresses where user_id = $1) x), '[]'),
   'reviews', coalesce((select json_agg(x order by x.created_at) from (
     select product_id, rating, body, created_at, updated_at from public.product_reviews where user_id = $1) x), '[]'),
   'app_events', coalesce((select json_agg(x order by x.occurred_at) from (
