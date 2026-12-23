@@ -10,7 +10,10 @@
  *
  * Layout: one spacing scale (4, 8, 12, 16, 24, 32 px), one type scale (12, 13, 14, 15, 18, 22, 28 px), the brand serif
  * only for headings, and the same 12-16px rounded white cards on the blush page as the app.
+ *
+ * The Activity tab (activity-view.ts) sits next to the orders and uses the same sign-in and helpers.
  */
+import { ACTIVITY_SCRIPT, ACTIVITY_STYLE, activityBody } from './activity-view.js';
 
 const STYLE = `
 :root{--page:#FBF5F3;--card:#FFFFFF;--line:#EFE3E0;--line-strong:#E3D3CF;--text:#241A1D;--muted:#7A6B70;--faint:#A89A9E;
@@ -194,14 +197,14 @@ const SEARCH_ICON =
 
 const BODY = `
 <header><div class="bar">
-  <div class="brand"><img src="/api/v1/brand/logo.png" alt="Clara Skin AI"><span>Order management</span></div>
+  <div class="brand"><img src="/api/v1/brand/logo.png" alt="Clara Skin AI"><nav class="tabs" id="tabs" aria-label="Team pages" hidden><a href="#" id="tabOrders">Orders</a><a href="#activity" id="tabActivity">Activity</a></nav></div>
   <span class="who" id="who"></span><button class="btn ghost small" id="signout" hidden>Sign out</button>
 </div></header>
 <main>
   <section class="card signin" id="signin" hidden>
     <img src="/api/v1/brand/logo.png" alt="Clara Skin AI">
     <h1 class="title">Team sign-in</h1>
-    <p>Sign in with your Clara account. Only accounts on the Clara team can see orders.</p>
+    <p>Sign in with your Clara account. Only accounts on the Clara team can open this page.</p>
     <form id="signinForm" novalidate>
       <label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
       <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
@@ -245,6 +248,7 @@ const BODY = `
     </div>
   </section>
 
+${activityBody(SEARCH_ICON)}
   <section id="detailView" hidden>
     <button class="btn link back" id="back">&larr; All orders</button>
     <div id="detail"></div>
@@ -283,7 +287,8 @@ function httpsUrl(u){return !!u&&/^https:\\/\\/[^\\s"'<>]+$/.test(u);}
 /* A small copy from the stores' image servers: a 64px thumbnail must not download a 4000px packshot. */
 function small(u){try{var x=new URL(u);if(x.hostname==='cdn.shopify.com')x.searchParams.set('width','160');if(x.hostname.indexOf('scene7.com')>=0){x.searchParams.set('wid','160');x.searchParams.set('hei','160');}return x.toString();}catch(e){return u;}}
 function thumb(i,cls){return httpsUrl(i.image_url)?el('img',{cls:'th'+(cls?' '+cls:''),src:small(i.image_url),alt:'',loading:'lazy',referrerpolicy:'no-referrer'}):el('span',{cls:'th blank'+(cls?' '+cls:'')});}
-function show(view){['signin','listView','detailView'].forEach(function(v){$(v).hidden=v!==view;});$('signout').hidden=view==='signin';$('pageError').textContent='';if(view!=='listView')$('bulk').hidden=true;else syncBulk();}
+function show(view){['signin','listView','detailView','activityView','customerView'].forEach(function(v){$(v).hidden=v!==view;});$('tabs').hidden=view==='signin';
+var activity=view==='activityView'||view==='customerView';$('tabOrders').className=activity?'':'on';$('tabActivity').className=activity?'on':'';document.title=activity?'Clara activity':'Clara orders';$('signout').hidden=view==='signin';$('pageError').textContent='';if(view!=='listView')$('bulk').hidden=true;else syncBulk();}
 function session(){try{return JSON.parse(sessionStorage.getItem('claraAdmin')||'null');}catch(e){return null;}}
 function keep(s){try{if(s)sessionStorage.setItem('claraAdmin',JSON.stringify(s));else sessionStorage.removeItem('claraAdmin');}catch(e){}}
 function supa(path,body){return fetch(cfg.supabaseUrl+'/auth/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:cfg.key},body:JSON.stringify(body)})
@@ -296,7 +301,7 @@ function api(path,opts,retried){return token().then(function(s){if(!s){signedOut
 var o=opts||{};return fetch(API+path,{method:o.method||'GET',headers:Object.assign({Authorization:'Bearer '+s.access},o.body?{'Content-Type':'application/json'}:{}),body:o.body?JSON.stringify(o.body):undefined})
 .then(function(r){return r.json().catch(function(){return{};}).then(function(d){
 if(r.status===401&&!retried){return refresh().then(function(n){if(!n){signedOut('Your sign-in expired. Please sign in again.');throw new Error('expired');}return api(path,opts,true);});}
-if(r.status===403){signedOut('This account is not on the Clara team, so it cannot see orders.');throw new Error('forbidden');}
+if(r.status===403){signedOut('This account is not on the Clara team, so it cannot open this page.');throw new Error('forbidden');}
 if(!r.ok){var m=(d.error&&d.error.message)||d.message||'Something went wrong. Please try again.';throw new Error(Array.isArray(m)?m.join(' '):m);}
 return d;});});});}
 function signedOut(message){keep(null);$('who').textContent='';show('signin');$('signinError').textContent=message||'';}
@@ -418,8 +423,11 @@ rows.appendChild(el('tr',{},[el('td',{},[el('div',{cls:'prod'},[thumb(p),el('div
 el('td',{cls:'hide-sm'},[link]),el('td',{cls:'hide-md',text:when(p.checked_at)}),el('td',{cls:'num',text:String(p.wishlisted)})]));});
 $('stockCount').textContent=d.items.length+(d.items.length===1?' product':' products');$('stockEmpty').hidden=d.items.length>0;}).catch(fail);}
 
-function route(){var m=/^#order=([0-9a-f-]{36})$/.exec(location.hash);
+${ACTIVITY_SCRIPT}
+function route(){var m=/^#order=([0-9a-f-]{36})$/.exec(location.hash),c=/^#person=((?:user|phone)\\/[0-9a-f-]{36})$/.exec(location.hash);
 if(!session()){signedOut('');return;}
+if(c){show('customerView');$('customer').textContent='Loading...';api('/admin/activity/people/'+c[1]).then(drawCustomer).catch(function(e){$('customer').textContent='';fail(e);});return;}
+if(location.hash==='#activity'){show('activityView');loadActivity();loadCustomers(false);return;}
 if(m){show('detailView');$('detail').textContent='Loading...';api('/admin/orders/'+m[1]).then(render).catch(function(e){$('detail').textContent='';fail(e);});}
 else{show('listView');stats();load(false);counts();loadStock();}}
 function start(){var s=session();$('who').textContent=s?s.email:'';route();}
@@ -431,6 +439,6 @@ export function adminPage(nonce: string, supabaseUrl: string, publishableKey: st
   const config = JSON.stringify({ supabaseUrl, key: publishableKey }).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><title>Clara orders</title><style>${STYLE}</style></head>
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow"><title>Clara orders</title><style>${STYLE}${ACTIVITY_STYLE}</style></head>
 <body>${BODY}<script type="application/json" id="cfg">${config}</script><script nonce="${nonce}">${SCRIPT}</script></body></html>`;
 }

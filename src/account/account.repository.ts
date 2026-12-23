@@ -78,7 +78,7 @@ select json_build_object(
   'reviews', coalesce((select json_agg(x order by x.created_at) from (
     select product_id, rating, body, created_at, updated_at from public.product_reviews where user_id = $1) x), '[]'),
   'app_events', coalesce((select json_agg(x order by x.occurred_at) from (
-    select name, occurred_at, platform, app_version, country, properties
+    select name, occurred_at, platform, device, app_version, country, region, city, properties
     from public.analytics_events where user_id = $1) x), '[]')
 ) as data`;
 

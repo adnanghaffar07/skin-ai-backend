@@ -27,12 +27,12 @@ describe('analytics', () => {
         ],
       },
       null,
-      'US',
+      { country: 'US', region: null, city: null },
       NOW,
     );
     expect(result).toEqual({ accepted: 1 });
     const stored = JSON.parse(query.mock.calls[0]![1][7] as string);
-    expect(stored).toEqual([{ name: 'onboarding_started', occurred_at: '2026-11-20T11:59:00Z', properties: {} }]);
+    expect(stored).toEqual([{ name: 'onboarding_started', occurred_at: '2026-11-20T11:59:00.000Z', properties: {} }]);
   });
 
   it('turns counts into a funnel against onboarding_started', async () => {

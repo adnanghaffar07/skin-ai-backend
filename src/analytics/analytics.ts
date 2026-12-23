@@ -1,25 +1,14 @@
-import { Body, Controller, Get, HttpCode, Injectable, Module, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Injectable, Module, Optional, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiForbiddenResponse, ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import {
-  ArrayMaxSize,
-  ArrayMinSize,
-  IsArray,
-  IsIn,
-  IsISO8601,
-  IsObject,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Matches,
-  MaxLength,
-  ValidateNested,
-} from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsBoolean, IsISO8601, IsIn, IsInt, IsObject, IsOptional, IsString, IsUUID, Matches, Max, MaxLength, Min, ValidateNested } from 'class-validator';
 import type { Request } from 'express';
 import { AdminGuard } from '../auth/admin.guard.js';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard.js';
 import { OptionalAuth } from '../auth/optional-auth.decorator.js';
 import { DatabaseService } from '../database/database.service.js';
+import { ActivityService, AdminActivityController } from './activity.js';
+import { GoogleAnalyticsService, type SavedEvent } from './google-analytics.js';
 
 /** The onboarding spec's events, in funnel order. */
 export const ANALYTICS_EVENTS = [
@@ -38,14 +27,38 @@ export const ANALYTICS_EVENTS = [
   'first_diary_entry',
 ] as const;
 
+/** What people do in the app (from app 1.0.6), for the team's Activity page. No search words, answers or diary text. */
+export const ACTIVITY_EVENTS = [
+  'app_opened',
+  'app_left',
+  'screen_viewed',
+  'product_viewed',
+  'search_used',
+  'wishlist_added',
+  'wishlist_removed',
+  'cart_added',
+  'cart_removed',
+  'checkout_started',
+  'payment_started',
+  'payment_failed',
+  'order_paid',
+] as const;
+
+const EVENT_NAMES: string[] = [...ANALYTICS_EVENTS, ...ACTIVITY_EVENTS];
+
 /** Only these short, non-personal details may travel with an event. Anything else is dropped. */
 const ALLOWED_PROPERTIES: Record<string, RegExp> = {
   question_key: /^[a-z_]{1,40}$/,
   question_index: /^\d{1,2}$/,
   granted: /^(true|false)$/,
-  method: /^(email|google|apple)$/,
+  method: /^(email|google|apple|saved_card|new_card)$/,
   result: /^[a-z_]{1,24}$/,
   source: /^[a-z_]{1,24}$/,
+  screen: /^[A-Za-z]{1,40}$/,
+  product_id: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+  quantity: /^\d{1,2}$/,
+  results: /^\d{1,4}$/,
+  seconds: /^\d{1,5}$/,
 };
 const MAX_AGE_MS = 7 * 86_400_000;
 
@@ -61,9 +74,10 @@ export function cleanProperties(properties: Record<string, unknown> | undefined)
 }
 
 export class AnalyticsEventDto {
-  @ApiProperty({ enum: ANALYTICS_EVENTS }) @IsIn(ANALYTICS_EVENTS) name!: string;
+  @ApiProperty({ required: false, description: 'Random id of this event, so sending it twice (a lost answer) counts once.' }) @IsOptional() @IsUUID() id?: string;
+  @ApiProperty({ enum: EVENT_NAMES }) @IsIn(EVENT_NAMES) name!: string;
   @ApiProperty({ description: 'When it happened on the phone.' }) @IsISO8601() occurred_at!: string;
-  @ApiProperty({ required: false, description: 'question_key, question_index, granted, method, result, source only.' })
+  @ApiProperty({ required: false, description: 'question_key, question_index, granted, method, result, source, screen, product_id, quantity, results, seconds only.' })
   @IsOptional()
   @IsObject()
   properties?: Record<string, unknown>;
@@ -77,7 +91,12 @@ export class AnalyticsBatchDto {
   @ApiProperty({ required: false, example: 'ios' }) @IsOptional() @IsIn(['ios', 'android']) platform?: string;
   @ApiProperty({ required: false, example: '26.1' }) @IsOptional() @IsString() @MaxLength(32) os_version?: string;
   @ApiProperty({ required: false, example: '1.0.0' }) @IsOptional() @IsString() @MaxLength(32) app_version?: string;
-  @ApiProperty({ required: false, example: 'en-US' }) @IsOptional() @Matches(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/) locale?: string;
+  @ApiProperty({ required: false, example: 'en-US' }) @IsOptional() @IsString() @MaxLength(64) locale?: string;
+  @ApiProperty({ required: false, example: 'samsung SM-G991B' }) @IsOptional() @IsString() @MaxLength(60) device?: string;
+  @ApiProperty({ required: false, description: "The phone's clock when sending, to correct events from a phone set to the wrong time." }) @IsOptional() @IsISO8601() sent_at?: string;
+
+  @ApiProperty({ required: false, description: 'When this visit began, in seconds since 1970.' }) @IsOptional() @IsInt() @Min(1) @Max(9_999_999_999) session_id?: number;
+  @ApiProperty({ required: false, description: 'The "Share app usage" switch. Only true allows a copy to Google Analytics.' }) @IsOptional() @IsBoolean() share_usage?: boolean;
 
   @ApiProperty({ type: [AnalyticsEventDto] })
   @IsArray()
@@ -109,26 +128,67 @@ export class FunnelDto {
   segments!: { platform: string | null; country: string | null; installs: number }[];
 }
 
+/** Roughly where a phone is, from its internet connection. Worked out by the hosting edge; the IP address is not kept. */
+export interface Place {
+  country: string | null;
+  region: string | null;
+  city: string | null;
+}
+
+/** Reads the hosting edge's headers. A city name arrives percent-encoded ("S%C3%A3o%20Paulo"). */
+export function placeOf(header: (name: string) => string | undefined): Place {
+  const country = header('x-vercel-ip-country');
+  const region = header('x-vercel-ip-country-region');
+  let city = header('x-vercel-ip-city') ?? '';
+  try {
+    city = decodeURIComponent(city);
+  } catch {
+    city = '';
+  }
+  return {
+    country: country && /^[A-Z]{2}$/.test(country) ? country : null,
+    region: region && /^[A-Z0-9]{1,8}$/.test(region) ? region : null,
+    city: /^[\p{L}\p{M}\p{N} .,'’()/-]{1,80}$/u.test(city) ? city : null,
+  };
+}
+
+/** "zh-Hans-CN" fits; anything longer keeps its language and region. Never a reason to refuse someone's events. */
+export function cleanLocale(locale: string | undefined): string | null {
+  return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8}){0,2}/.exec(locale ?? '')?.[0].slice(0, 16).replace(/-$/, '') ?? null;
+}
+
+/** A phone whose clock is off by more than this has its events moved to the real time. Less is just the time to send. */
+const CLOCK_SLACK_MS = 2 * 60_000;
+
 @Injectable()
 export class AnalyticsService {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(
+    private readonly database: DatabaseService,
+    @Optional() private readonly google?: GoogleAnalyticsService,
+  ) {}
 
-  async record(batch: AnalyticsBatchDto, userId: string | null, country: string | null, now = new Date()): Promise<{ accepted: number }> {
+  async record(batch: AnalyticsBatchDto, userId: string | null, place: Place, now = new Date()): Promise<{ accepted: number }> {
     // Clock skew is fine; events from far in the future or more than a week old are not.
-    const events = batch.events.filter((event) => {
+    const off = batch.sent_at ? now.getTime() - Date.parse(batch.sent_at) : 0;
+    const shift = Math.abs(off) > CLOCK_SLACK_MS ? off : 0;
+    const timed = batch.events.map((event) => ({ ...event, occurred_at: new Date(Date.parse(event.occurred_at) + shift).toISOString() }));
+    const events = timed.filter((event) => {
       const at = Date.parse(event.occurred_at);
       return at <= now.getTime() + 3_600_000 && at >= now.getTime() - MAX_AGE_MS;
     });
     if (events.length === 0) {
       return { accepted: 0 };
     }
-    await this.database.query(
+    const locale = cleanLocale(batch.locale);
+    const device = batch.device?.replace(/[^\w .,()+/-]/g, '').trim() || null;
+    const saved = await this.database.query<SavedEvent>(
       `
       insert into public.analytics_events
-        (name, anonymous_id, user_id, occurred_at, platform, os_version, app_version, country, locale, properties)
-      select e.name, $1, (select u.id from public.users u where u.id = $2::uuid), e.occurred_at, $3, $4, $5, $6, $7, e.properties
-      from jsonb_to_recordset($8::jsonb) as e(name text, occurred_at timestamptz, properties jsonb)
+        (id, name, anonymous_id, user_id, occurred_at, platform, os_version, app_version, country, locale, region, city, device, properties)
+      select coalesce(e.id, gen_random_uuid()), e.name, $1, (select u.id from public.users u where u.id = $2::uuid), e.occurred_at, $3, $4, $5, $6, $7, $9, $10, $11, e.properties
+      from jsonb_to_recordset($8::jsonb) as e(id uuid, name text, occurred_at timestamptz, properties jsonb)
       on conflict do nothing
+      returning name, occurred_at, properties
       `,
       [
         batch.anonymous_id,
@@ -136,11 +196,22 @@ export class AnalyticsService {
         batch.platform ?? null,
         batch.os_version ?? null,
         batch.app_version ?? null,
-        country,
-        batch.locale ?? null,
-        JSON.stringify(events.map((event) => ({ name: event.name, occurred_at: event.occurred_at, properties: cleanProperties(event.properties) }))),
+        place.country,
+        locale,
+        JSON.stringify(events.map((event) => ({ id: event.id, name: event.name, occurred_at: event.occurred_at, properties: cleanProperties(event.properties) }))),
+        place.region,
+        place.city,
+        device,
       ],
     );
+    // Only events saved just now: one sent twice by the phone must not count twice at Google either.
+    if (batch.share_usage === true && saved.length > 0) {
+      await this.google?.share(
+        saved,
+        { anonymousId: batch.anonymous_id, sessionId: batch.session_id ?? null, platform: batch.platform ?? null, osVersion: batch.os_version ?? null, appVersion: batch.app_version ?? null, device, locale, ...place },
+        userId,
+      );
+    }
     return { accepted: events.length };
   }
 
@@ -187,12 +258,11 @@ export class AnalyticsController {
   @ApiOperation({
     summary: 'Send app events',
     description:
-      'Up to 50 events per call, signed in or not. Only the 13 spec events and a few short details are kept; no personal data. The country comes from the hosting edge, never the IP address itself.',
+      'Up to 50 events per call, signed in or not. Only the listed events and a few short details are kept: never search words, answers, diary text or card details. The country, region and city come from the hosting edge and are approximate; the IP address itself is never kept.',
   })
   record(@Req() request: Request, @Body() batch: AnalyticsBatchDto): Promise<{ accepted: number }> {
     const user = (request as AuthenticatedRequest).user;
-    const country = request.header('x-vercel-ip-country');
-    return this.analytics.record(batch, user?.id ?? null, country && /^[A-Z]{2}$/.test(country) ? country : null);
+    return this.analytics.record(batch, user?.id ?? null, placeOf((name) => request.header(name)));
   }
 }
 
@@ -216,7 +286,7 @@ export class AdminAnalyticsController {
 }
 
 @Module({
-  controllers: [AnalyticsController, AdminAnalyticsController],
-  providers: [AnalyticsService, AdminGuard],
+  controllers: [AnalyticsController, AdminAnalyticsController, AdminActivityController],
+  providers: [AnalyticsService, ActivityService, GoogleAnalyticsService, AdminGuard],
 })
 export class AnalyticsModule {}
