@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef } from "react";
+import { OfficialStoreBadges } from "@/components/layout/OfficialStoreBadges";
 import { StoreBadges } from "@/components/layout/StoreBadges";
+import { webApp } from "@/config/webApp";
 import { gsap, SplitText, MQ } from "@/motion/gsap";
 import { useIsoLayoutEffect } from "@/motion/useIsoLayoutEffect";
 
@@ -172,7 +174,7 @@ export default function Hero() {
             routine.
           </p>
           <div className="hero__ctas">
-            <StoreBadges tone="solid" className="hero__stores" />
+            {webApp ? <OfficialStoreBadges className="hero__stores" /> : <StoreBadges tone="solid" className="hero__stores" />}
           </div>
           <p className="note hero__note">Free to use. Start as a guest, no account needed.</p>
           <p className="note hero__note">Cosmetic, not medical. Clara describes visible skin features and does not diagnose.</p>

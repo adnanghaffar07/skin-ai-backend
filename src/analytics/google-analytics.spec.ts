@@ -54,6 +54,13 @@ describe('google analytics copy', () => {
     expect(shared({ country: 'PK', region: null, city: null }).user_location).toEqual({ country_id: 'PK' });
   });
 
+  it('describes a website visitor by their browser, not as the app', () => {
+    const device = (more: Partial<Phone>) => googleRequests([event('cart_added')], { ...phone, platform: 'web', ...more }, null, 'hush', NOW)[0]!.device;
+    expect(device({ device: 'Chrome on Windows', osVersion: 'Windows' })).toEqual({ category: 'desktop', browser: 'Chrome', operating_system: 'Windows', language: 'en' });
+    expect(device({ device: 'Safari on iPhone', osVersion: 'iOS' })).toMatchObject({ category: 'mobile', browser: 'Safari' });
+    expect(device({ device: 'Safari on iPad', osVersion: 'iOS' })).toMatchObject({ category: 'tablet' });
+  });
+
   it('keeps to 25 events a request and 72 hours', () => {
     const many = Array.from({ length: 30 }, () => event('cart_added'));
     expect(googleRequests(many, phone, null, 'hush', NOW).map((body) => (body.events as unknown[]).length)).toEqual([25, 5]);

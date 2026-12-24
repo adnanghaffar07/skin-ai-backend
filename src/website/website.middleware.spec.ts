@@ -11,6 +11,10 @@ function site(): string {
   writeFileSync(join(root, 'privacy', 'index.html'), 'privacy');
   mkdirSync(join(root, '_next', 'static'), { recursive: true });
   writeFileSync(join(root, '_next', 'static', 'app.js'), 'x');
+  mkdirSync(join(root, 'scan', 'face'), { recursive: true });
+  writeFileSync(join(root, 'scan', 'face', 'index.html'), 'scan');
+  mkdirSync(join(root, 'litert-wasm'));
+  writeFileSync(join(root, 'litert-wasm', 'engine.wasm.br'), 'small');
   return root;
 }
 
@@ -51,6 +55,26 @@ describe('website', () => {
     expect(run(root, 'GET', '/api/v1/health').next).toBe(true);
     expect(run(root, 'GET', '/api').next).toBe(true);
     expect(run(root, 'POST', '/').next).toBe(true);
+  });
+
+  it('opens the camera, Stripe, Google and Supabase to the web app pages only', () => {
+    const app = run(root, 'GET', '/scan/face/').headers;
+    expect(app['Permissions-Policy']).toContain('camera=(self)');
+    for (const allowed of ["'wasm-unsafe-eval'", 'https://js.stripe.com', 'https://accounts.google.com/gsi/client', 'supabase.co', "frame-ancestors 'none'"]) {
+      expect(app['Content-Security-Policy']).toContain(allowed);
+    }
+    for (const path of ['/', '/privacy/', '/nope']) {
+      const page = run(root, 'GET', path).headers;
+      expect(page['Permissions-Policy']).toContain('camera=()');
+      expect(page['Content-Security-Policy']).not.toMatch(/stripe|google|supabase|wasm/);
+    }
+  });
+
+  it('sends the scan engine from its compressed copy', () => {
+    const engine = run(root, 'GET', '/litert-wasm/engine.wasm');
+    expect(engine).toMatchObject({ status: 200, body: 'small' });
+    expect(engine.headers).toMatchObject({ 'Content-Type': 'application/wasm', 'Content-Encoding': 'br' });
+    expect(run(root, 'GET', '/_next/static/app.js').headers).not.toHaveProperty('Content-Encoding');
   });
 
   it('never reads files outside the site folder', () => {

@@ -1,0 +1,2028 @@
+/* Screens: progress (Scan tab, Scan detail, Skin report). Scoped under .c-app like app.css. */
+
+/* Page layouts: one column on phones, two at 1024px and up. */
+.c-app .c-prog__title {
+  max-width: 560px;
+  color: var(--color-text-heading);
+}
+.c-app .c-prog__grid,
+.c-app .c-prog-report__grid {
+  display: grid;
+  gap: 16px;
+}
+.c-app .c-prog__col,
+.c-app .c-prog-report__col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.c-app .c-prog__grid--single {
+  max-width: 560px;
+}
+.c-app .c-prog__signin {
+  align-self: center;
+  font-weight: 600;
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog__grid,
+  .c-app .c-prog-report__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .c-app .c-prog__grid--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .c-app .c-prog__grid--single:has(> .c-prog__col > .c-empty) {
+    max-width: none;
+  }
+  .c-app .c-prog-report {
+    max-width: 1100px;
+  }
+}
+
+/* Scan overview */
+.c-app .c-prog-overview,
+.c-app .c-prog-overview__col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog-overview--wide {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 24px 32px;
+    align-items: start;
+  }
+  .c-app .c-prog-overview--wide > .c-prog-products {
+    grid-column: 1 / -1;
+  }
+  .c-app .c-prog-detail {
+    max-width: 1100px;
+  }
+}
+
+.c-app .c-prog-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 102px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--c-summary);
+}
+.c-app .c-prog-summary__photo {
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: var(--radius-md);
+}
+.c-app .c-prog-summary__photo:disabled {
+  cursor: default;
+}
+.c-app .c-prog-summary__photo img {
+  width: 84px;
+  height: 82px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+.c-app .c-prog-summary__title {
+  margin: 0;
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: var(--text-heading);
+  line-height: 1.2em;
+  color: var(--color-text-strong);
+}
+.c-app .c-prog-summary__sub {
+  margin: 6px 0 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+/* "Scan again": the primary pill on the right of the card, under the text at full width on narrow cards. */
+.c-app .c-prog-summary {
+  flex-wrap: wrap;
+}
+.c-app .c-prog-summary__text {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.c-app .c-prog-summary__again {
+  flex: 0 0 auto;
+  margin-left: auto;
+  height: 48px;
+  padding: 0 24px;
+  font-size: var(--text-body-md);
+}
+@media (max-width: 599px) {
+  .c-app .c-prog-summary__again {
+    flex-basis: 100%;
+    width: 100%;
+  }
+}
+
+.c-app .c-prog-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+@media (min-width: 720px) {
+  .c-app .c-prog-overview--wide .c-prog-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.c-app .c-prog-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 120px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  text-align: left;
+  box-shadow: var(--c-shadow);
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+.c-app .c-prog-tile:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.c-app .c-prog-tile:active:not(:disabled) {
+  opacity: 0.8;
+}
+.c-app .c-prog-tile__icon {
+  color: var(--c-primary);
+}
+.c-app .c-prog-tile__title {
+  margin: 12px 0 0 4px;
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: var(--text-card);
+  line-height: 1.2222em;
+  color: var(--color-text-strong);
+}
+.c-app .c-prog-tile__status {
+  margin: 4px 0 0 4px;
+  font-size: var(--text-body-sm);
+  line-height: 1.3;
+  color: var(--color-text-muted);
+}
+
+/* Wellness */
+.c-app .c-prog-wellness {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+.c-app .c-prog-wellness .c-h3 {
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #fbf2ef;
+}
+.c-app .c-prog-tip__badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-icon);
+  color: var(--c-primary);
+}
+.c-app .c-prog-tip__text {
+  flex: 1;
+  min-width: 0;
+}
+.c-app .c-prog-tip__toggle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.c-app .c-prog-tip__heading {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-tip__body {
+  font-size: var(--text-body);
+  line-height: 1.4286em;
+  color: var(--c-muted);
+}
+.c-app .c-prog-tip__body.is-clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.c-app .c-prog-tip__more {
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  color: var(--c-primary);
+}
+.c-app .c-prog-tip__product {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+.c-app .c-prog-tip__product img {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-xs);
+  object-fit: contain;
+}
+.c-app .c-prog-tip__pname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--text-body-sm);
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-tip__pprice {
+  font-size: var(--text-body-sm);
+  color: var(--c-primary);
+}
+.c-app .c-prog-wellness__more {
+  align-self: flex-start;
+}
+.c-app .c-prog-wellness__reminder {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.3636em;
+  color: var(--color-text-muted);
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog-wellness__reminder {
+    font-size: var(--text-caption);
+  }
+}
+
+/* What your scan saw, safety notice */
+.c-app .c-prog-results,
+.c-app .c-prog-safety {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--c-note);
+}
+.c-app .c-prog-safety {
+  gap: 6px;
+  border: 1px solid var(--c-danger);
+}
+.c-app .c-prog-results__title {
+  margin: 0;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-results__lead {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  line-height: 1.3846em;
+  color: var(--c-muted);
+}
+.c-app .c-prog-results__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.c-app .c-prog-results__name {
+  font-size: var(--text-body);
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-results__level {
+  font-size: var(--text-body-sm);
+  color: var(--c-muted);
+  text-align: right;
+}
+.c-app .c-prog-results__level.is-found {
+  font-weight: 600;
+  color: var(--c-accent);
+}
+.c-app .c-prog-results__small {
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: 1.3333em;
+  color: var(--c-muted);
+}
+.c-app .c-prog-results__warning {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(113, 99, 106, 0.4);
+}
+.c-app .c-prog-results__retake {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+
+/* Products */
+.c-app .c-prog-products .c-h3 {
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-products__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+}
+.c-app .c-prog-products__head .c-btn {
+  flex: none;
+  margin: 0;
+}
+.c-app .c-prog-products__note {
+  margin: 4px 0 0;
+  font-size: var(--text-body-sm);
+  color: var(--color-text-muted);
+}
+@media (min-width: 1280px) {
+  .c-app .c-prog-products__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Photo viewer and finding sheet */
+.c-app .c-prog-viewer,
+.c-app .c-prog-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.c-app .c-prog-viewer {
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.94);
+  animation: c-prog-fade 0.2s ease;
+}
+.c-app .c-prog-viewer__photo {
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  cursor: zoom-out;
+}
+.c-app .c-prog-viewer__close {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--color-text-on-brand) !important;
+  font-weight: 600;
+}
+.c-app .c-prog-viewer__caption {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 24px;
+  margin: 0;
+  text-align: center;
+  font-size: var(--text-body-sm);
+  color: var(--color-text-on-brand);
+}
+.c-app .c-prog-sheet {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(18, 30, 51, 0.25);
+  animation: c-prog-fade 0.2s ease;
+}
+.c-app .c-prog-sheet__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 560px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 12px 20px 36px;
+  border-radius: 30px 30px 0 0;
+  background: var(--c-bg-home);
+  box-shadow: 0 -6px 24px rgba(59, 42, 46, 0.18);
+  animation: c-prog-up 0.25s ease;
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog-sheet {
+    align-items: center;
+  }
+  .c-app .c-prog-sheet__panel {
+    border-radius: var(--radius-xl);
+    padding-top: 24px;
+  }
+  .c-app .c-prog-sheet__handle {
+    display: none;
+  }
+}
+.c-app .c-prog-sheet__handle {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  background: var(--c-track);
+}
+.c-app .c-prog-sheet__close {
+  position: absolute;
+  top: 18px;
+  right: 20px;
+}
+.c-app .c-prog-sheet .c-h3 {
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-sheet__heading {
+  margin: 12px 0 0;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-sheet__tips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-app .c-prog-sheet__tips li {
+  position: relative;
+  padding-left: 16px;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+.c-app .c-prog-sheet__tips li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--c-primary);
+}
+.c-app .c-prog-sheet__product {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+.c-app .c-prog-sheet__product img {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+}
+.c-app .c-prog-sheet__ptext {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+.c-app .c-prog-sheet__pname {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  color: var(--c-title);
+}
+.c-app .c-prog-sheet__note {
+  margin-top: 16px;
+}
+
+/* Progress: comparison, what changed, history */
+.c-app .c-prog .c-h3,
+.c-app .c-prog-report .c-h3 {
+  color: var(--color-text-heading);
+}
+.c-app .c-prog-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.c-app .c-prog-compare__side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.c-app .c-prog-compare__photo {
+  width: 100%;
+  aspect-ratio: 172 / 200;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  background: var(--c-summary);
+}
+.c-app .c-prog-compare__label {
+  text-align: center;
+  font-size: var(--text-caption);
+  line-height: 1.3;
+  color: var(--color-text-muted);
+}
+.c-app .c-prog-nophoto {
+  display: grid;
+  place-items: center;
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+}
+.c-app .c-prog-nowrap {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-app .c-prog-changed {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-blush);
+}
+.c-app .c-prog-changed__label {
+  margin: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: 1.25em;
+  color: var(--c-accent);
+}
+.c-app .c-prog-changed__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.c-app .c-prog-changed__list li {
+  position: relative;
+  padding-left: 19px;
+  font-size: var(--text-body);
+  line-height: 1.35;
+  color: var(--c-title);
+}
+.c-app .c-prog-changed__list li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: var(--c-accent);
+}
+.c-app .c-prog-history {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.c-app .c-prog-history__row {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 12px 20px 12px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--c-shadow);
+  transition: opacity 0.15s ease;
+}
+.c-app .c-prog-history__row:hover {
+  opacity: 0.85;
+}
+.c-app .c-prog-history__title {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--c-title);
+}
+.c-app .c-prog-history__meta {
+  font-size: var(--text-caption);
+  color: var(--c-muted);
+}
+
+/* Skin report */
+.c-app .c-prog-download {
+  background: var(--color-surface);
+}
+.c-app .c-prog-download__spin {
+  width: 18px;
+  height: 18px;
+}
+.c-app .c-prog-profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 102px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-blush);
+}
+.c-app .c-prog-profile__photo {
+  flex-shrink: 0;
+  width: 84px;
+  height: 82px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+.c-app .c-prog-profile__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.c-app .c-prog-profile__name {
+  margin: 0;
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.1818em;
+  color: var(--color-text-strong);
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog-profile__name {
+    font-size: var(--text-section);
+  }
+}
+.c-app .c-prog-profile__meta {
+  margin: 2px 0 0;
+  font-size: var(--text-caption);
+  line-height: 1.3333em;
+  color: var(--color-text-muted);
+}
+.c-app .c-prog-glance {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: rgba(238, 227, 219, 0.6);
+}
+.c-app .c-prog-glance__row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 12px 16px;
+  background: var(--color-surface-raised);
+}
+.c-app .c-prog-glance__badge {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-round);
+  background: var(--c-bg-home);
+  color: var(--c-primary);
+}
+.c-app .c-prog-glance__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.c-app .c-prog-glance__title {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--c-title);
+}
+.c-app .c-prog-glance__status {
+  font-size: var(--text-caption);
+  line-height: 1.25em;
+}
+.c-app .c-prog-glance__status--up,
+.c-app .c-prog-spark--up {
+  color: var(--color-trend-up);
+}
+.c-app .c-prog-glance__status--flat,
+.c-app .c-prog-spark--flat {
+  color: var(--color-trend-flat);
+}
+.c-app .c-prog-spark {
+  flex-shrink: 0;
+}
+.c-app .c-prog-spark__line {
+  stroke-dashoffset: 0;
+  animation: c-prog-draw 1.2s ease-out var(--delay) both;
+}
+.c-app .c-prog-spark__area {
+  animation: c-prog-fill 1.2s ease-out var(--delay) both;
+}
+.c-app .c-prog-visible {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+}
+.c-app .c-prog-visible__side {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.c-app .c-prog-visible__photo {
+  width: 100%;
+  aspect-ratio: 139 / 109;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--c-summary);
+}
+.c-app .c-prog-routines {
+  display: grid;
+  gap: 8px;
+}
+.c-app .c-prog-routine {
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg);
+  transition: opacity 0.15s ease;
+}
+.c-app .c-prog-routine:hover {
+  opacity: 0.9;
+}
+.c-app .c-prog-routine--morning {
+  background: var(--c-morning);
+}
+.c-app .c-prog-routine--evening {
+  background: var(--c-evening);
+}
+.c-app .c-prog-routine__icon {
+  width: 32px;
+  height: 32px;
+  margin: 0 0 10px -4px;
+}
+.c-app .c-prog-routine__title {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: var(--text-heading);
+  line-height: 1.1em;
+  color: var(--color-text-strong);
+}
+.c-app .c-prog-routine__steps {
+  margin-top: 4px;
+  font-size: var(--text-caption);
+  line-height: 1.25em;
+  color: var(--color-text-muted);
+}
+
+@keyframes c-prog-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes c-prog-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes c-prog-draw {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+}
+@keyframes c-prog-fill {
+  0%,
+  40% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-app .c-prog-spark__line,
+  .c-app .c-prog-spark__area,
+  .c-app .c-prog-viewer,
+  .c-app .c-prog-sheet,
+  .c-app .c-prog-sheet__panel {
+    animation: none;
+  }
+}
+
+/* ---------- Scan results (Scan tab) on a computer ----------
+ * The latest result leads: the scan card and its observations on the left; the AI detail, what the scan saw, progress
+ * and Scan history in the right column; the products across the page. Phones keep the app's single column.
+ */
+.c-app .c-prog__compare,
+.c-app .c-prog__history,
+.c-app .c-prog-overview__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog__grid--results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: 'main side' 'main aside' 'products products';
+    grid-template-rows: auto 1fr auto;
+    gap: 24px;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-overview__col:first-child { grid-area: main; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-overview__col:nth-child(2) { grid-area: side; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-overview__aside { grid-area: aside; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-products { grid-area: products; margin-top: 16px; }
+  /* Scan history first in the rail, the full report under its list. */
+  .c-app .c-prog__history .c-btn {
+    order: 3;
+  }
+  .c-app .c-prog-overview__aside .c-h3 {
+    margin: 8px 0 0;
+  }
+  /* The scan card leads: a larger photo, the skin type as the card's title. */
+  .c-app .c-prog-overview--wide .c-prog-summary {
+    gap: 24px;
+    min-height: 0;
+    padding: 20px;
+    border: 1px solid var(--c-card-border);
+    background: var(--color-surface);
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__photo img {
+    width: 112px;
+    height: 140px;
+    object-position: center 30%;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__title {
+    font-size: var(--text-section);
+    line-height: 1.25em;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__sub {
+    margin-top: 8px;
+    font-size: var(--text-body);
+    line-height: 1.4286em;
+  }
+  /* Observations: two by two, each with room for its label and value. */
+  .c-app .c-prog-overview--wide .c-prog-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .c-app .c-prog-overview--wide .c-prog-tile {
+    padding: 20px;
+  }
+}
+/* Four products as two by two until there is room for a row of four. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .c-app .c-prog-overview--wide .c-prog-products__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* With several scans: the comparison sits under the observations (it is about this result), Scan history stays in the
+   right column, so neither column runs far past the other. */
+.c-app .c-prog__guest {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog__grid--results .c-prog-overview--wide {
+    grid-template-areas: 'main side' 'main aside' 'compare aside' 'products products';
+    grid-template-rows: auto auto 1fr auto;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview__aside {
+    display: contents;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare {
+    grid-area: compare;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 24px;
+    align-items: start;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare > .c-h3 {
+    grid-column: 1 / -1;
+    margin: 8px 0 0;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare .c-prog-compare__photo {
+    aspect-ratio: 4 / 5;
+  }
+  .c-app .c-prog__grid--results .c-prog__history,
+  .c-app .c-prog__grid--results .c-prog__guest {
+    grid-area: aside;
+    align-self: start;
+  }
+  .c-app .c-prog__grid--results .c-prog-changed {
+    height: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* ---------- Results, tighter (owner, 17 December) ----------
+ * The photo card holds both actions: "Scan again" (primary) and "View full AI analysis" (outline) under the date.
+ * Scan history starts on the card's top line. One rhythm: 16px between cards, 32px between sections, 12px from a
+ * section heading to its content.
+ */
+.c-app .c-prog-summary__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.c-app .c-prog-summary__actions:empty {
+  display: none;
+}
+.c-app .c-prog-summary .c-prog-summary__again {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  height: 40px;
+  padding: 0 18px;
+  font-size: var(--text-body);
+}
+.c-app .c-prog-summary__detail {
+  height: 40px;
+  padding: 0 18px;
+  font-size: var(--text-body);
+}
+@media (max-width: 599px) {
+  .c-app .c-prog-summary__actions > *,
+  .c-app .c-prog-summary .c-prog-summary__again {
+    flex: 1 1 100%;
+    width: 100%;
+    padding: 0 12px;
+  }
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog .c-home__head {
+    margin-bottom: 16px;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide {
+    grid-template-areas: 'main aside' 'side aside' 'compare aside' 'products products';
+    grid-template-rows: auto auto auto 1fr;
+    gap: 16px 24px;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-overview__col:nth-child(2):empty {
+    display: none;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-products {
+    margin-top: 16px;
+  }
+  .c-app .c-prog-products .c-h3 {
+    margin: 0;
+  }
+  .c-app .c-prog__history {
+    gap: 12px;
+  }
+  .c-app .c-prog__history > .c-h3,
+  .c-app .c-prog-overview__aside .c-prog__history > .c-h3 {
+    order: -1;
+    margin: 0;
+    line-height: 28px;
+  }
+  .c-app .c-prog-history {
+    gap: 8px;
+  }
+  .c-app .c-prog-history__row {
+    min-height: 0;
+    padding: 12px 16px;
+  }
+  .c-app .c-prog__history .c-btn {
+    margin-top: 4px;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare {
+    margin-top: 16px;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare > .c-h3 {
+    margin: 0;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary {
+    gap: 20px;
+    padding: 16px;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__photo img {
+    width: 104px;
+    height: 128px;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__sub {
+    margin-top: 4px;
+  }
+  /* Observations: icon beside the name and value, so each card is about half as tall. */
+  .c-app .c-prog-overview--wide .c-prog-tile {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: center;
+    min-height: 0;
+    padding: 16px 20px;
+    text-align: left;
+  }
+  .c-app .c-prog-overview--wide .c-prog-tile__icon {
+    grid-row: 1 / span 2;
+  }
+  .c-app .c-prog-overview--wide .c-prog-tile__title,
+  .c-app .c-prog-overview--wide .c-prog-tile__status {
+    grid-column: 2;
+    margin: 0;
+  }
+}
+
+/* ---------- Observation detail (Redness, Shine, Dark circles, Breakouts...) ----------
+ * A centred card about 700px wide on a computer, a bottom sheet on a phone. Head row: label, title, round close button.
+ */
+.c-app .c-prog-sheet {
+  background: rgba(52, 43, 48, 0.32);
+}
+.c-app .c-prog-sheet__panel {
+  gap: 0;
+  max-width: 700px;
+  max-height: min(88vh, 880px);
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--color-surface-raised);
+  overscroll-behavior: contain;
+  text-decoration: none;
+}
+.c-app .c-prog-sheet__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.c-app .c-prog-sheet__eyebrow {
+  margin: 0;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  color: var(--c-primary);
+}
+.c-app .c-prog-sheet__title {
+  margin: 4px 0 0;
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.2308em;
+  color: var(--color-text-primary);
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog-sheet__title {
+    font-size: var(--text-section);
+  }
+}
+.c-app .c-prog-sheet .c-prog-sheet__close {
+  position: static;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.c-app .c-prog-sheet .c-prog-sheet__close:hover {
+  border-color: #d9c4c9;
+  box-shadow: 0 0 0 4px rgba(156, 100, 112, 0.12);
+}
+.c-app .c-prog-sheet .c-prog-sheet__close:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+.c-app .c-prog-sheet__lead {
+  margin: 12px 0 0;
+  font-size: var(--text-body-md);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+}
+.c-app .c-prog-sheet__heading {
+  margin: 24px 0 12px;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.c-app .c-prog-sheet__tips {
+  gap: 10px;
+}
+.c-app .c-prog-sheet__tips li {
+  padding-left: 18px;
+  font-size: var(--text-body-md);
+  line-height: 1.4667em;
+  color: #4a3f45;
+}
+.c-app .c-prog-sheet__tips li::before {
+  top: 8px;
+  width: 6px;
+  height: 6px;
+}
+.c-app .c-prog-sheet__product {
+  gap: 16px;
+  padding: 12px 16px 12px 12px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.c-app .c-prog-sheet__product + .c-prog-sheet__product {
+  margin-top: 8px;
+}
+.c-app .c-prog-sheet__product:hover {
+  border-color: #d9c4c9;
+  background: var(--color-surface-cream);
+}
+.c-app .c-prog-sheet__product:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+.c-app .c-prog-sheet__product img {
+  flex: 0 0 auto;
+  width: 60px;
+  height: 60px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  background: var(--color-background-scan);
+  object-fit: contain;
+}
+.c-app .c-prog-sheet__ptext {
+  gap: 4px;
+}
+.c-app .c-prog-sheet__pname {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  font-size: var(--text-body-md);
+  line-height: 1.3333em;
+  color: var(--color-text-primary);
+}
+.c-app .c-prog-sheet__ptext .c-small {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.c-app .c-prog-sheet__view {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.c-app .c-prog-sheet__note {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border-default);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog-sheet__note {
+    font-size: var(--text-caption);
+  }
+}
+@media (min-width: 600px) {
+  .c-app .c-prog-sheet {
+    padding: 24px;
+  }
+  .c-app .c-prog-sheet__panel {
+    padding: 32px;
+    border-radius: 24px;
+    box-shadow: 0 24px 64px rgba(52, 43, 48, 0.18);
+  }
+}
+
+/* ---------- Results, simplified (owner, 17 December) ----------
+ * Five sections in order: Your skin analysis (with Recent scans beside it), Your observations, Your progress, Picked for
+ * your skin. Phones keep the app's single column and its own names (the .c-on-wide / .c-on-phone pairs).
+ */
+.c-app .c-on-wide {
+  display: none;
+}
+.c-app .c-prog-summary__line {
+  display: none;
+}
+.c-app .c-prog__history-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.c-app .c-prog__history-all {
+  display: none;
+}
+.c-app .c-prog-observations {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .c-app .c-on-wide {
+    display: inline;
+  }
+  .c-app h2.c-on-wide {
+    display: block;
+  }
+  .c-app .c-on-phone {
+    display: none;
+  }
+  .c-app .c-prog-summary__line {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin: 8px 0 0;
+    max-width: 52ch;
+    font-size: var(--text-body);
+    line-height: 1.4286em;
+    color: #4a3f45;
+  }
+  .c-app .c-prog__history-all {
+    display: inline;
+    font-size: var(--text-body);
+    font-weight: 500;
+  }
+  .c-app .c-prog-history.is-short .c-prog-history__row:nth-child(n + 3) {
+    display: none;
+  }
+  .c-app .c-prog-analysis {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .c-app .c-prog .c-h3 {
+    margin: 0;
+    font-size: var(--text-section);
+    line-height: var(--text-section-lh);
+  }
+
+  /* The grid: 12 columns, 16px between every card and section (layout PDF). */
+  .c-app .c-prog__grid--results .c-prog-overview--wide {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas: none;
+    grid-template-rows: none;
+    gap: var(--c-section-gap, 24px) 16px;
+    align-items: start;
+  }
+  /* The analysis card stretches to the height of Recent scans beside it, so both end on one line. */
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog-analysis { align-self: stretch; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog-analysis .c-prog-summary { flex: 1; }
+  /* The progress card keeps its own height (stretching it to the picks left an empty pink box). */
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare { align-self: start; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-overview__col,
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-overview__aside {
+    display: contents;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > * > *,
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-products {
+    grid-area: auto;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog-analysis { order: 1; grid-column: span 7; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide :is(.c-prog__history, .c-prog__guest) { order: 2; grid-column: span 5; align-self: start; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog-observations { order: 3; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide :is(.c-prog-wellness, .c-prog-results, .c-prog-safety) { order: 4; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare { order: 5; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-products { order: 6; }
+
+  /* Recent scans: heading on the analysis heading's line, two rows, the report link under them. */
+  .c-app .c-prog__history {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .c-app .c-prog__history .c-prog__history-head { order: -1; }
+  .c-app .c-prog__history .c-btn { order: 3; margin-top: 0; }
+
+  /* Your skin analysis: one compact card, photo left, text and the two actions right. */
+  .c-app .c-prog-overview--wide .c-prog-summary {
+    flex-wrap: nowrap;
+    align-items: center;
+    padding: 16px;
+  }
+
+  /* Observations: four equal cards in a row (two by two below 1200px). */
+  .c-app .c-prog-overview--wide .c-prog-observations .c-prog-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  /* Your progress: before and after with what changed, in one card under its heading. */
+  .c-app .c-prog__grid--results .c-prog__compare {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 12px 0;
+    align-items: stretch;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare::before {
+    content: '';
+    grid-row: 2;
+    grid-column: 1 / -1;
+    border: 1px solid var(--c-card-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .c-app .c-prog__grid--results .c-prog__compare > .c-h3 {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare > .c-prog-compare {
+    grid-row: 2;
+    grid-column: 1;
+    margin: 16px 0 16px 16px;
+    gap: 8px;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare > .c-prog-changed {
+    grid-row: 2;
+    grid-column: 2;
+    height: auto;
+    margin: 16px 16px 16px 16px;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare .c-prog-compare__photo {
+    aspect-ratio: 4 / 5;
+  }
+
+  /* Picked for your skin: the two best picks, then the full list. */
+  .c-app .c-prog__grid--results .c-prog-products {
+    display: flex;
+    flex-direction: column;
+  }
+  .c-app .c-prog__grid--results .c-prog-products__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .c-app .c-prog__grid--results .c-prog-products__grid > :nth-child(n + 3) {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  /* Rows 1 and 3 split 7 / 5 (the base rule), so the right column starts on one line down the page. */
+  .c-app .c-prog-overview--wide .c-prog-observations .c-prog-tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* Progress and the picks side by side; with one scan (no comparison) the picks take the row. */
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare { grid-column: span 7; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-products { grid-column: span 5; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide:not(:has(.c-prog__compare)) > .c-prog-products { grid-column: 1 / -1; }
+}
+
+/* ---------- Results: full app parity on a computer ----------
+ * Order: scan and Recent scans, observations (with the photo warning and the dermatologist notice), progress beside the
+ * AI's skin wellness, then products for your skin as a row of four.
+ */
+@media (min-width: 1024px) {
+  .c-app p.c-on-wide {
+    display: block;
+  }
+  .c-app .c-prog-observations__note {
+    margin: 0;
+    font-size: var(--text-caption);
+    line-height: 1.44em;
+    color: var(--color-text-secondary);
+  }
+  /* The detailed list stays in the AI analysis and the observation windows; the photo warning stays here. */
+  .c-app .c-prog__grid--results .c-prog-results > :not(.c-prog-results__warning) {
+    display: none;
+  }
+  .c-app .c-prog__grid--results .c-prog-results:not(:has(.c-prog-results__warning)) {
+    display: none;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide :is(.c-prog-results, .c-prog-safety) { order: 3; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare { order: 4; grid-column: 1 / -1; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog-wellness { order: 5; grid-column: 1 / -1; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide > .c-prog-products { order: 6; grid-column: 1 / -1; }
+  .c-app .c-prog__grid--results .c-prog__compare {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  }
+  /* Skin wellness: a clean card, the app's tips with Read more and their products. */
+  .c-app .c-prog__grid--results .c-prog-wellness {
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--c-card-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  /* Products: the app's set of four, two by two until there is room for a row. */
+  .c-app .c-prog__grid--results .c-prog-products__grid > :nth-child(n + 3) {
+    display: flex;
+  }
+}
+@media (min-width: 1200px) {
+  .c-app .c-prog__grid--results .c-prog-products__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Second pass: progress first, skin wellness beside it, both as heading-then-content sections. */
+@media (min-width: 1024px) {
+  .c-app .c-prog__grid--results .c-prog__compare {
+    grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
+  }
+  .c-app .c-prog__grid--results .c-prog__compare > .c-prog-changed {
+    align-self: start;
+  }
+}
+@media (min-width: 1200px) {
+  .c-app .c-prog__grid--results .c-prog-overview--wide:has(.c-prog__compare) .c-prog-wellness {
+    order: 5;
+  }
+}
+
+/* ---------- Your skin card (owner, 17 December) ----------
+ * The photo runs from the top padding to the bottom padding (16px all round), portrait 3:4, face centred; the card's
+ * height follows the text column. The two actions share the text column's width, side by side.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog-analysis { align-self: start; }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog-analysis .c-prog-summary { flex: none; }
+  .c-app .c-prog-overview--wide .c-prog-summary {
+    align-items: stretch;
+    gap: 24px;
+    padding: 16px;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__photo {
+    display: block;
+    /* shortcut: a set width (about 3:4 at the text column's usual height); aspect-ratio on a stretched flex item loops with the photo's own size. */
+    position: relative;
+    flex: 0 0 132px;
+    min-height: 176px;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__photo img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 35%;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__text {
+    flex: 1 1 auto;
+    padding: 4px 0;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__actions > * {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+}
+/* Narrow desktop: a smaller photo and the two actions stacked, so neither label is cut. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .c-app .c-prog-overview--wide .c-prog-summary__photo {
+    flex-basis: 112px;
+  }
+  .c-app .c-prog-overview--wide .c-prog-summary__actions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* ---------- Your progress (owner, 17 December) ----------
+ * One card: Previous and Latest in equal 3:4 frames with their dates centred under them, What changed beside them
+ * (full width) or under them (beside Skin wellness, or 1199px and narrower).
+ */
+@media (min-width: 1024px) {
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    gap: 12px 0;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare::before {
+    grid-row: 2 / 4;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare > .c-prog-compare {
+    grid-row: 2;
+    grid-column: 1;
+    gap: 16px;
+    margin: 20px 20px 0;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare > .c-prog-changed {
+    grid-row: 3;
+    grid-column: 1;
+    align-self: start;
+    margin: 4px 20px 20px;
+  }
+  .c-app .c-prog__grid--results .c-prog__compare:not(:has(.c-prog-changed)) > .c-prog-compare {
+    margin-bottom: 20px;
+  }
+  .c-app .c-prog__grid--results .c-prog-compare__side {
+    gap: 8px;
+  }
+  .c-app .c-prog__grid--results .c-prog-compare__photo {
+    aspect-ratio: 3 / 4;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+    object-position: center 30%;
+  }
+  .c-app .c-prog__grid--results .c-prog-compare__label {
+    font-size: var(--text-body-sm);
+    line-height: 1.3846em;
+    color: var(--color-text-secondary);
+  }
+  .c-app .c-prog__grid--results .c-prog-changed {
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    background: #fbeeee;
+  }
+  .c-app .c-prog__grid--results .c-prog-changed__label {
+    font-size: var(--text-body-sm);
+    font-weight: 500;
+    line-height: 1.3846em;
+    color: var(--c-primary);
+  }
+  .c-app .c-prog__grid--results .c-prog-changed__list {
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .c-app .c-prog__grid--results .c-prog-changed__list li {
+    padding-left: 18px;
+    font-size: var(--text-body-md);
+    line-height: 1.5;
+    color: var(--color-text-primary);
+  }
+  .c-app .c-prog__grid--results .c-prog-changed__list li::before {
+    left: 2px;
+    top: 9px;
+  }
+}
+/* Full width (no Skin wellness beside it): photos about 55%, What changed about 45%, centred on the photos. */
+@media (min-width: 1200px) {
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare {
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    grid-template-rows: auto auto;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare::before {
+    grid-row: 2;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare > .c-prog-compare {
+    margin: 24px 0 24px 24px;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare > .c-prog-changed {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: center;
+    justify-self: start;
+    width: calc(100% - 48px);
+    max-width: 480px;
+    margin: 24px;
+    box-sizing: border-box;
+  }
+}
+
+/* ---------- Your skin wellness (owner, 17 December) ----------
+ * One white card on its own row, like Your progress: the title inside, the tips as blush tiles (icon on top), four
+ * across at 1200 and wider, two by two at 1024; the disclaimer under the tiles. Phones keep the app's list.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-prog__grid--results .c-prog-wellness {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    border: 1px solid var(--c-border, #eadfd9);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+  .c-app .c-prog__grid--results .c-prog-wellness > .c-h3 {
+    margin: 0;
+  }
+  .c-app .c-prog-wellness__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .c-app .c-prog-wellness__grid .c-prog-tip {
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+  }
+  /* Equal heights while closed; an opened tile grows on its own. */
+  .c-app .c-prog-wellness__grid:not(:has([aria-expanded='true'])) {
+    align-items: stretch;
+  }
+  .c-app .c-prog-wellness__grid .c-prog-tip__text {
+    width: 100%;
+    min-width: 0;
+  }
+  .c-app .c-prog-wellness .c-prog-wellness__more {
+    align-self: flex-start;
+    margin: 0;
+  }
+  .c-app .c-prog-wellness .c-prog-wellness__reminder {
+    margin: 0;
+    font-size: var(--text-body-sm);
+    line-height: 1.5;
+    color: var(--color-text-secondary);
+  }
+}
+@media (min-width: 1200px) {
+  .c-app .c-prog-wellness__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Your progress, shorter (owner, 17 December): 190px photos at 3:4; What changed fills the rest, exactly as tall as the photos. */
+@media (min-width: 1200px) {
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare > .c-prog-compare {
+    grid-template-columns: repeat(2, 190px);
+    gap: 16px;
+  }
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare > .c-prog-changed {
+    align-self: start;
+    justify-self: stretch;
+    width: auto;
+    max-width: none;
+    height: calc(190px * 4 / 3);
+    margin: 24px 24px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: auto;
+  }
+}
+@media (min-width: 1200px) {
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare .c-prog-compare__photo {
+    width: 190px;
+    height: calc(190px * 4 / 3);
+    aspect-ratio: auto;
+  }
+}
+/* What changed: content from the top, 24px in; the panel keeps the photos' height. */
+@media (min-width: 1200px) {
+  .c-app .c-prog__grid--results .c-prog-overview--wide .c-prog__compare > .c-prog-changed {
+    justify-content: flex-start;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+}
+
+/* ---------- Skin report, desktop (owner, 17 December) ----------
+ * One column of full-width sections on the panel's grid: identity band, the four areas in a row, Visible changes as
+ * one card (like Your progress), Morning and Evening side by side, the disclaimer. Phones keep the app's report.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-prog-report {
+    max-width: none;
+  }
+  .c-app .c-prog-report__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--c-section-gap, 24px);
+  }
+  .c-app .c-prog-report__col {
+    gap: 12px;
+  }
+  .c-app .c-prog-report .c-h3 {
+    margin: 0;
+  }
+  .c-app .c-prog-report__identity .c-prog-profile {
+    gap: 20px;
+    min-height: 0;
+    padding: 16px;
+    border-radius: var(--radius-xl);
+  }
+  .c-app .c-prog-report__identity .c-prog-profile__photo {
+    width: 72px;
+    height: 96px;
+    object-position: center 30%;
+  }
+  .c-app .c-prog-report__identity .c-prog-profile__meta {
+    font-size: var(--text-body-sm);
+    line-height: 1.3846em;
+  }
+  .c-app .c-prog-facts {
+    display: flex;
+    gap: 32px;
+    margin: 0 8px 0 auto;
+  }
+  .c-app .c-prog-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .c-app .c-prog-facts dt {
+    font-size: var(--text-caption);
+    line-height: 1.3333em;
+    color: #8a6a72;
+  }
+  .c-app .c-prog-facts dd {
+    margin: 0;
+    font-size: var(--text-body-md);
+    font-weight: 600;
+    color: var(--c-title);
+  }
+  .c-app .c-prog-facts__caps::first-letter {
+    text-transform: uppercase;
+  }
+  /* The four areas: equal tiles, two by two, then one row at 1200. */
+  .c-app .c-prog-report .c-prog-glance {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    overflow: visible;
+    background: none;
+  }
+  .c-app .c-prog-report .c-prog-glance__row {
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 0;
+    padding: 20px;
+    border: 1px solid var(--c-border, #eadfd9);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .c-app .c-prog-report .c-prog-glance__badge {
+    width: 40px;
+    height: 40px;
+    background: var(--color-surface-blush);
+  }
+  .c-app .c-prog-report .c-prog-glance__value {
+    font-size: var(--text-body-md);
+    line-height: 1.3333em;
+    color: #4b3f45;
+  }
+  .c-app .c-prog-report .c-prog-glance .c-prog-spark {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+  }
+  /* Visible changes: one card, photos at 3:4 beside What changed (as Your progress). */
+  .c-app .c-prog-visible-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    padding: 24px;
+    border: 1px solid var(--c-border, #eadfd9);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+  .c-app .c-prog-report .c-prog-visible {
+    grid-template-columns: repeat(2, 190px);
+    padding: 0;
+    background: none;
+  }
+  .c-app .c-prog-report .c-prog-visible__side {
+    align-items: center;
+  }
+  .c-app .c-prog-report .c-prog-visible__photo {
+    width: 190px;
+    height: calc(190px * 4 / 3);
+    aspect-ratio: auto;
+    border-radius: var(--radius-md);
+    object-position: center 30%;
+  }
+  .c-app .c-prog-report .c-prog-changed {
+    box-sizing: border-box;
+    height: calc(190px * 4 / 3);
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    background: #fbeeee;
+    overflow: auto;
+  }
+  .c-app .c-prog-report .c-prog-changed__label {
+    font-size: var(--text-body-sm);
+    font-weight: 500;
+    line-height: 1.3846em;
+    color: var(--c-primary);
+  }
+  .c-app .c-prog-report .c-prog-changed__list {
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .c-app .c-prog-report .c-prog-changed__list li {
+    padding-left: 18px;
+    font-size: var(--text-body-md);
+    line-height: 1.5;
+    color: var(--color-text-primary);
+  }
+  .c-app .c-prog-report .c-prog-changed__list li::before {
+    left: 2px;
+    top: 9px;
+  }
+  /* Morning and Evening side by side. */
+  .c-app .c-prog-report .c-prog-routines {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .c-app .c-prog-report .c-prog-routine {
+    min-height: 0;
+    padding: 20px 24px;
+  }
+  .c-app .c-prog-report__routine .c-small {
+    margin: 4px 0 0;
+    font-size: var(--text-body-sm);
+    color: var(--color-text-secondary);
+  }
+}
+@media (min-width: 1200px) {
+  .c-app .c-prog-report .c-prog-glance {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Narrow desktop: What changed under the photos. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .c-app .c-prog-visible-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .c-app .c-prog-report .c-prog-changed {
+    height: auto;
+  }
+  .c-app .c-prog-facts {
+    gap: 20px;
+  }
+}
+@media (min-width: 1024px) {
+  /* The PDF action as a labelled outline button. */
+  .c-app .c-prog-report .c-prog-download {
+    width: auto;
+    height: 40px;
+    gap: 8px;
+    padding: 0 16px;
+    border: 1px solid var(--c-primary);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--c-primary);
+    font-size: var(--text-body);
+    font-weight: 600;
+  }
+  .c-app .c-prog-report .c-prog-download:hover {
+    background: var(--color-surface-blush);
+  }
+  /* Routine cards: icon beside the title, compact. */
+  .c-app .c-prog-report .c-prog-routine {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 16px;
+    align-items: center;
+  }
+  .c-app .c-prog-report .c-prog-routine__icon {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+  .c-app .c-prog-report .c-prog-routine__title,
+  .c-app .c-prog-report .c-prog-routine__steps {
+    margin: 0;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  /* The facts under the name, so nothing wraps word by word. */
+  .c-app .c-prog-report__identity .c-prog-profile {
+    flex-wrap: wrap;
+  }
+  .c-app .c-prog-facts {
+    flex-basis: 100%;
+    margin: 0 0 0 92px;
+  }
+}
+/* A past scan (Scan · date): the full panel width. The scan card and "What your scan saw" share the top row at equal
+   height; observations, wellness, notices and products follow across the full width. */
+@media (min-width: 1024px) {
+  .c-app .c-prog-detail {
+    max-width: none;
+  }
+  .c-app .c-prog-detail .c-prog-overview--wide {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 32px 24px;
+    align-items: stretch;
+  }
+  .c-app .c-prog-detail .c-prog-overview--wide > .c-prog-overview__col {
+    display: contents;
+  }
+  .c-app .c-prog-detail .c-prog-overview--wide > * > *,
+  .c-app .c-prog-detail .c-prog-overview--wide > .c-prog-products { grid-column: 1 / -1; }
+  .c-app .c-prog-detail .c-prog-analysis { grid-row: 1; grid-column: 1; display: flex; flex-direction: column; }
+  .c-app .c-prog-detail .c-prog-analysis .c-prog-summary { flex: 1; }
+  .c-app .c-prog-detail .c-prog-analysis__title { display: none; }
+  .c-app .c-prog-detail :is(.c-prog-results, .c-prog-results__warning) { grid-row: 1; grid-column: 2; margin: 0; }
+  .c-app .c-prog-detail .c-prog-wellness { margin: 0; }
+  .c-app .c-prog-detail .c-prog-overview--wide > .c-prog-products { margin: 0; }
+  .c-app .c-prog-detail .c-prog-results {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px 28px;
+    border-radius: var(--radius-xl);
+  }
+  .c-app .c-prog-detail .c-prog-overview--wide .c-prog-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .c-app .c-prog-detail .c-prog-wellness__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .c-app .c-prog-detail .c-prog-overview--wide .c-prog-tiles,
+  .c-app .c-prog-detail .c-prog-wellness__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Observation tiles: icon, then the name and its level, so long names wrap inside the tile. */
+.c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 2px;
+  min-height: 0;
+  padding: 18px 20px;
+}
+.c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile__icon {
+  grid-row: 1 / 3;
+}
+.c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile__title,
+.c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile__status {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile__title {
+  align-self: end;
+}
+.c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile__status {
+  align-self: start;
+}
+@media (min-width: 1024px) {
+  /* An older scan has no "What your scan saw": its card takes the whole row. */
+  .c-app .c-prog-detail .c-prog-overview--wide:not(:has(.c-prog-results)) .c-prog-analysis {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog-detail .c-prog-summary__actions {
+    max-width: 520px;
+  }
+}
+
+/* Small text on a computer meets AA contrast on the blush panels (the rest of this rule set is at the end of app.css). */
+@media (min-width: 1024px) {
+  .c-app .c-prog-changed__label {
+    color: var(--color-brand-primary-hover);
+  }
+  .c-app .c-prog-profile__meta,
+  .c-app .c-prog-profile dt {
+    color: var(--color-text-secondary);
+  }
+  .c-app .c-prog-glance__status--flat {
+    color: var(--color-status-warning-text);
+  }
+}
+@media (min-width: 1024px) {
+  .c-app .c-prog-changed .c-prog-changed__label {
+    color: var(--color-brand-primary-hover);
+  }
+}

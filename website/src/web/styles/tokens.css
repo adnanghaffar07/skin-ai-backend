@@ -1,0 +1,228 @@
+/*
+ * Clara Skin AI design tokens: the one source for colour, type, space, shape, depth and motion in the signed-in web app.
+ * Values come from the mobile app's theme (src/clara/theme/colors.ts, typography.ts) and the web shell the owner approved.
+ * Name by role, not by look. Pages and components use these (or the --c-* aliases in app.css), never raw values.
+ * See DESIGN_SYSTEM.md for the rules.
+ */
+.c-app {
+  /* ---------- Colour: brand ---------- */
+  --color-brand-primary: #9c6470; /* colors.primary, Clara rose */
+  --color-brand-primary-hover: #8a5762;
+  --color-brand-primary-active: #7a4c57;
+  --color-brand-primary-subtle: rgba(156, 100, 112, 0.1);
+  --color-brand-primary-muted: rgba(156, 100, 112, 0.2); /* colors.primaryDisabled */
+  --color-brand-secondary: #936670; /* colors.accent, eyebrows and kickers */
+  --color-brand-deep: #9d5469; /* colors.totalValue, totals */
+  --color-brand-plum: #2a2125; /* the desktop frame and sidebar */
+
+  /* ---------- Colour: backgrounds and surfaces ---------- */
+  --color-background-page: #fdfdfd; /* colors.background: the white work area */
+  --color-background-warm: #fdf6f2; /* colors.backgroundWarm */
+  --color-background-home: #fdf5f2; /* colors.backgroundHome */
+  --color-background-scan: #fcf2ee; /* colors.backgroundScan */
+  --color-surface: #ffffff;
+  --color-surface-raised: #fffdfc; /* colors.metricCard / planCard */
+  --color-surface-cream: #fef8f5; /* colors.card / rowCard */
+  --color-surface-blush: #fbeded; /* colors.noteHome */
+  --color-surface-blush-soft: #fbeeed; /* colors.summaryCard */
+  --color-surface-note: #f9e8e5; /* colors.noteCard */
+  --color-surface-chip: #fcdacb; /* colors.chip */
+  --color-surface-morning: #fbeee9;
+  --color-surface-evening: #f9eae8;
+  --color-surface-icon: #f7e5e6; /* colors.featureIcon */
+  --color-input-background: #ffffff;
+  --color-overlay: rgba(42, 33, 37, 0.45);
+
+  /* ---------- Colour: sidebar ---------- */
+  --color-sidebar-background: var(--color-brand-plum);
+  --color-sidebar-text: #e4dadd;
+  --color-sidebar-text-active: #ffffff;
+  --color-sidebar-icon-active: #e9b9c3;
+  --color-sidebar-label: #a6979d;
+  --color-sidebar-divider: rgba(255, 255, 255, 0.12);
+  --color-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --color-sidebar-active: rgba(255, 255, 255, 0.1);
+
+  /* ---------- Colour: text ---------- */
+  --color-text-primary: #342b30; /* colors.textPrimary */
+  --color-text-title: #362f33; /* colors.textTitle */
+  --color-text-heading: #121e33; /* colors.headingNavy, app headings on home and scan */
+  --color-text-strong: #2e1d21; /* colors.metricTitle */
+  --color-text-secondary: #71636a; /* colors.textSecondary */
+  --color-text-muted: #706e80; /* colors.metricSub */
+  --color-text-placeholder: #878392; /* colors.placeholder */
+  --color-text-disabled: #aeaeae; /* colors.priceStrike */
+  --color-text-label: #4c5157; /* colors.fieldLabel */
+  --color-text-on-brand: #ffffff;
+  --color-text-link: var(--color-brand-primary);
+
+  /* ---------- Colour: borders ---------- */
+  --color-border-default: #e9ddd4; /* colors.cardBorder */
+  --color-border-subtle: rgba(216, 199, 185, 0.4); /* colors.divider */
+  --color-border-strong: #d8c7b9; /* colors.progressTrack */
+  --color-border-input: #d8dadc; /* colors.inputBorder */
+  --color-border-focus: var(--color-brand-primary);
+  --color-border-selected: var(--color-brand-primary);
+  --color-divider: var(--color-border-subtle);
+
+  /* ---------- Colour: status ---------- */
+  --color-status-success: #3f945a; /* colors.availableGreen */
+  --color-status-success-subtle: #eaf4ed;
+  --color-status-success-text: #2f7346; /* AA on white and on its subtle fill */
+  --color-status-warning: #cd7707; /* colors.discount */
+  --color-status-warning-subtle: #fbf1e3;
+  --color-status-warning-text: #985705; /* AA on its subtle fill */
+  --color-status-error: #b3261e;
+  --color-status-error-subtle: #fbeaea;
+  --color-status-info: #5e6f80; /* colors.trackMuted */
+  --color-status-info-subtle: #eef1f4;
+  --color-status-badge: #e9204b; /* colors.bellDot, counts and unread */
+  --color-trend-up: #3f8f5b;
+  --color-trend-flat: #b08a5a;
+  --color-rating: #fcaf23; /* colors.starYellow */
+
+  /* ---------- Colour: focus and selection ---------- */
+  --color-focus-ring: var(--color-brand-primary);
+  --color-selection: rgba(156, 100, 112, 0.18);
+
+  /* ---------- Type: families (from the bundled fonts) ---------- */
+  --font-brand: var(--ff-bodoni), 'Bodoni Moda', serif; /* wordmark only */
+  --font-heading: var(--ff-abhaya), 'Abhaya Libre', Georgia, serif; /* expressive headings */
+  --font-subheading: var(--ff-didot), 'GFS Didot', serif; /* app sub headings */
+  --font-body: var(--ff-inter), Inter, system-ui, sans-serif; /* every functional element */
+
+  /*
+   * ---------- Type: scale ----------
+   * Phones and tablets use the app's own sizes. From 1024px the same roles grow smoothly with the window, from the
+   * first number (1280px wide and below) to the second (1920px and above). Weights: 400, 500, 600 for Inter, 700 for Abhaya.
+   */
+  --text-display: 36px; /* the one headline of a full-screen step: scan, onboarding */
+  --text-display-lh: 1.1;
+  --text-page: 28px; /* the page title, one per page */
+  --text-page-lh: 1.2;
+  --text-section: 24px; /* section headings, .c-h3 */
+  --text-section-lh: 1.2;
+  --text-heading: 20px; /* a heading inside a card */
+  --text-heading-lh: 1.3;
+  --text-card: 18px; /* card and dialog titles */
+  --text-card-lh: 1.35;
+  --text-body-lg: 16px; /* lead text, inputs */
+  --text-body-lg-lh: 1.5;
+  --text-body-md: 15px; /* row and list titles */
+  --text-body-md-lh: 1.45;
+  --text-body: 14px; /* default text */
+  --text-body-lh: 1.45;
+  --text-body-sm: 13px; /* supporting lines */
+  --text-body-sm-lh: 1.4;
+  --text-label: 13px; /* form labels, Inter 500 */
+  --text-caption: 12px; /* dates, metadata, badges: the smallest text on a computer */
+  --text-caption-lh: 1.35;
+  --text-price: 16px; /* Inter 600, tabular */
+  --text-price-lg: 24px;
+  --text-button: 15px; /* Inter 600 */
+  --text-button-sm: 14px;
+  --layout-measure: 72ch; /* the longest line of running text */
+
+  /* ---------- Space: 4px base ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-inline: var(--space-2); /* icon to label */
+  --space-stack: var(--space-3); /* heading to its content */
+  --space-card: var(--space-5); /* inside a card */
+  --space-card-lg: var(--space-6); /* inside a large panel card */
+  --space-grid: var(--space-4); /* between cards */
+  --space-section: var(--space-6); /* between sections */
+  --space-field: var(--space-4); /* between form fields */
+
+  /* ---------- Layout ---------- */
+  --layout-sidebar: 248px;
+  --layout-frame-inset: 10px; /* the plum frame around the white panel */
+  --layout-panel-pad: 16px; /* inside the white panel (owner's PDF) */
+  --layout-content-max: 1200px; /* reading pages that should not stretch */
+  --layout-form-max: 640px;
+  --bp-tablet: 768px;
+  --bp-desktop: 1024px;
+  --bp-wide: 1200px;
+
+  /* ---------- Radius ---------- */
+  --radius-xs: 6px; /* small controls, tags */
+  --radius-sm: 10px; /* inputs' inner parts, thumbnails */
+  --radius-md: 12px; /* inputs, images in cards */
+  --radius-lg: 16px; /* cards */
+  --radius-xl: 20px; /* large panels, dialogs */
+  --radius-pill: 999px; /* buttons, chips, badges */
+  --radius-round: 50%;
+
+  /* ---------- Borders ---------- */
+  --border-default: 1px solid var(--color-border-default);
+  --border-subtle: 1px solid var(--color-border-subtle);
+  --border-strong: 1px solid var(--color-border-strong);
+  --border-input: 1px solid var(--color-border-input);
+  --border-focus: 2px solid var(--color-border-focus);
+  --border-selected: 1.5px solid var(--color-border-selected);
+
+  /* ---------- Elevation: soft, rose-tinted ---------- */
+  --shadow-none: none;
+  --shadow-card: 0 1px 2px rgba(52, 43, 48, 0.04);
+  --shadow-card-hover: 0 6px 20px rgba(156, 100, 112, 0.1);
+  --shadow-dropdown: 0 8px 24px rgba(52, 43, 48, 0.12);
+  --shadow-sticky: 0 4px 16px rgba(52, 43, 48, 0.06);
+  --shadow-modal: 0 24px 64px rgba(42, 33, 37, 0.22);
+  --shadow-floating: 0 4px 20px rgba(171, 96, 117, 0.18);
+
+  /* ---------- Controls ---------- */
+  --control-h-lg: 56px; /* the app's main buttons */
+  --control-h-md: 48px; /* desktop buttons and inputs */
+  --control-h-sm: 40px;
+  --control-h-xs: 32px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --icon-stroke: 1.6;
+
+  /* ---------- Motion ---------- */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 280ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (min-width: 1024px) {
+  .c-app {
+    --text-display: clamp(44px, calc(20px + 1.875vw), 56px); /* 44 to 56 */
+    --text-page: clamp(28px, calc(20px + 0.625vw), 32px); /* 28 to 32 */
+    --text-section: clamp(20px, calc(12px + 0.625vw), 24px); /* 20 to 24 */
+    --text-heading: clamp(18px, calc(14px + 0.3125vw), 20px); /* 18 to 20 */
+    --text-card: clamp(16px, calc(12px + 0.3125vw), 18px); /* 16 to 18 */
+    --text-body-lg: clamp(16px, calc(14px + 0.15625vw), 17px); /* 16 to 17 */
+    --text-body-md: clamp(15px, calc(13px + 0.15625vw), 16px); /* 15 to 16 */
+    --text-body: clamp(14px, calc(10px + 0.3125vw), 16px); /* 14 to 16 */
+    --text-body-sm: clamp(13px, calc(11px + 0.15625vw), 14px); /* 13 to 14 */
+    --text-label: clamp(13px, calc(11px + 0.15625vw), 14px); /* 13 to 14 */
+    --text-caption: clamp(12px, calc(10px + 0.15625vw), 13px); /* 12 to 13 */
+    --text-price: clamp(16px, calc(12px + 0.3125vw), 18px); /* 16 to 18 */
+    --text-price-lg: clamp(24px, calc(16px + 0.625vw), 28px); /* 24 to 28 */
+    --text-button: clamp(15px, calc(13px + 0.15625vw), 16px); /* 15 to 16 */
+    --text-button-sm: clamp(14px, calc(12px + 0.15625vw), 15px); /* 14 to 15 */
+  }
+}
+.c-app ::selection {
+  background: var(--color-selection);
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-app *,
+  .c-app *::before,
+  .c-app *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

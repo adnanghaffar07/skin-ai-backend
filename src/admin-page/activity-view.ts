@@ -103,10 +103,10 @@ var languageNames=null;try{languageNames=new Intl.DisplayNames(undefined,{type:'
 function languageName(v){if(!v)return 'Unknown';try{return languageNames?languageNames.of(v):v;}catch(e){return v;}}
 /* Phones report Android as a level number: 36 is Android 16. */
 var ANDROID={26:'8',27:'8.1',28:'9',29:'10',30:'11',31:'12',32:'12L',33:'13',34:'14',35:'15',36:'16',37:'17'};
-function systemName(p,v){return p==='android'?'Android '+(ANDROID[v]||'(level '+v+')'):p==='ios'?'iOS '+v:'Unknown';}
+function systemName(p,v){return p==='android'?'Android '+(ANDROID[v]||'(level '+v+')'):p==='ios'?'iOS '+v:p==='web'?v||'Unknown':'Unknown';}
 function placeName(c){return c.city?[c.city,c.country==='US'?c.region:null,c.country?countryName(c.country):null].filter(Boolean).join(', '):countryName(c.country);}
 function duration(s){if(s==null)return '-';if(s<60)return s+' sec';var m=Math.floor(s/60);return m<60?m+' min '+(s%60)+' sec':Math.floor(m/60)+' h '+(m%60)+' min';}
-function phoneName(v){return v==='ios'?'iPhone':v==='android'?'Android':'Unknown';}
+function phoneName(v){return v==='ios'?'iPhone':v==='android'?'Android':v==='web'?'Website':'Unknown';}
 function range(){if(act.days){var end=new Date(),start=new Date();start.setDate(start.getDate()-act.days+1);return{from:localDay(start),to:localDay(end)};}return{from:act.from,to:act.to};}
 function filters(){var box=$('actFilters');box.textContent='';[[1,'Today'],[7,'7 days'],[30,'30 days'],[90,'90 days']].forEach(function(c){
 box.appendChild(el('button',{cls:'chip'+(act.days===c[0]?' on':''),type:'button','aria-pressed':String(act.days===c[0]),text:c[1],on:function(){act.days=c[0];loadActivity();}}));});
@@ -116,7 +116,7 @@ box.appendChild(i);if(k==='from')box.appendChild(el('span',{cls:'small muted',te
 var pick=function(label,key,options){var x=el('select',{'aria-label':label},options.map(function(o){return el('option',{value:o[0],text:o[1]});}));x.value=act[key];x.addEventListener('change',function(){act[key]=x.value;loadActivity();loadCustomers(false);});box.appendChild(x);};
 var places=act.choices.slice();if(act.country&&places.indexOf(act.country)<0)places.push(act.country);
 pick('Country','country',[['','All countries']].concat(places.map(function(c){return[c,countryName(c)];}).sort(function(a,b){return a[1].localeCompare(b[1]);})));
-pick('Phone','platform',[['','All phones'],['ios','iPhone'],['android','Android']]);
+pick('Phone','platform',[['','Apps and website'],['ios','iPhone'],['android','Android'],['web','Website']]);
 var t=el('input',{type:'checkbox'});t.checked=act.team;t.addEventListener('change',function(){act.team=t.checked;loadActivity();loadCustomers(false);});
 box.appendChild(el('label',{},[t,'Count team and testers']));}
 function table(heads,rows,empty){if(!rows.length)return el('div',{cls:'empty',text:empty||'Nothing in this period.'});

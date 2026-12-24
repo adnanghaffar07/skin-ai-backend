@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { nav } from "@/config/site";
+import { webApp } from "@/config/webApp";
 import { Logo } from "./Logo";
 
 function Roll({ children }: { children: string }) {
@@ -66,9 +67,20 @@ export default function Nav() {
             ))}
           </ul>
         </nav>
-        <a className="nav__cta" href="/#download">
-          <Roll>Get the app</Roll>
-        </a>
+        {webApp ? (
+          <div className="nav__actions">
+            <a className="nav__login" href="/sign-in/">
+              <Roll>Log in</Roll>
+            </a>
+            <a className="nav__cta" href="/start/">
+              <Roll>Get started</Roll>
+            </a>
+          </div>
+        ) : (
+          <a className="nav__cta" href="/#download">
+            <Roll>Get the app</Roll>
+          </a>
+        )}
         <button
           ref={toggle}
           className="nav__toggle"
@@ -92,12 +104,20 @@ export default function Nav() {
                 </a>
               </li>
             ))}
-            <li style={{ transitionDelay: "0.4s" }}>
-              <a href="/#download" onClick={() => setOpen(false)}>
-                <small>0{nav.length + 1}</small>
-                Get the app
-              </a>
-            </li>
+            {(webApp
+              ? [
+                  { href: "/start/", label: "Get started" },
+                  { href: "/sign-in/", label: "Log in" },
+                ]
+              : [{ href: "/#download", label: "Get the app" }]
+            ).map((l, i) => (
+              <li key={l.href} style={{ transitionDelay: `${0.4 + i * 0.06}s` }}>
+                <a href={l.href} onClick={() => setOpen(false)}>
+                  <small>0{nav.length + 1 + i}</small>
+                  {l.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
         <p className="nav__sheet-note">Cosmetic guidance, not a medical diagnosis.</p>

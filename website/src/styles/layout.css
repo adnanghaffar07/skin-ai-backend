@@ -457,3 +457,112 @@ a.store:hover {
     transform: translate3d(0, -10px, 0) rotateZ(-0.6deg);
   }
 }
+
+/* ---------- Web app entry (Log in, Get started), in place of "Get the app" while the web app is on ---------- */
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  white-space: nowrap;
+}
+.nav__login {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.4rem;
+  font-size: 0.9rem;
+  color: var(--plum);
+}
+/* The wider pair needs more room than one button, so the menu button takes over sooner. */
+@media (max-width: 1120px) {
+  .nav__bar:has(.nav__actions) {
+    grid-template-columns: 1fr auto;
+  }
+  .nav__bar:has(.nav__actions) .nav__links,
+  .nav__actions {
+    display: none;
+  }
+  .nav__bar:has(.nav__actions) .nav__toggle {
+    display: block;
+  }
+  .nav:has(.nav__actions) .nav__sheet {
+    display: flex;
+  }
+}
+
+/* Official store badges (hero) */
+.stores--official {
+  align-items: center;
+}
+.stores--official .badge {
+  display: block;
+  line-height: 0;
+}
+.stores--official .badge img {
+  height: 3.25rem;
+  width: auto;
+}
+a.badge {
+  transition: transform 0.3s var(--ease-out);
+}
+a.badge:hover {
+  transform: translateY(-2px);
+}
+
+/* Store badges before launch: buttons that look like the badges and open a small note. */
+.soon-btn {
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+button.badge.soon-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+button.store--soon.soon-btn {
+  cursor: pointer;
+}
+.soon-dialog {
+  width: min(92vw, 360px);
+  padding: 1.75rem 1.5rem 1.25rem;
+  border: 0;
+  border-radius: 24px;
+  background: var(--cream);
+  color: var(--plum);
+  text-align: center;
+  box-shadow: 0 30px 60px -20px rgba(59, 42, 46, 0.4);
+}
+.soon-dialog::backdrop {
+  background: rgba(46, 29, 33, 0.45);
+}
+.soon-dialog h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.soon-dialog p {
+  margin: 0.75rem 0 1.25rem;
+  color: var(--mauve);
+  line-height: 1.5;
+}
+.soon-dialog__ok {
+  width: 100%;
+  min-height: 2.9rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--rose);
+  color: var(--cream);
+  font: 600 1rem var(--font-body);
+  cursor: pointer;
+}
+.soon-dialog__ok:hover {
+  background: var(--rose-deep);
+}
+
+/* With the web app on: room for the headings' accents, i/j dots and descenders, without moving the layout. */
+body:has(.nav__actions) :is(.mask, .ln-mask) {
+  padding: 0.16em 0.1em;
+  margin: -0.16em -0.1em;
+}

@@ -38,7 +38,7 @@ export function configureApp(app: INestApplication): void {
   const requestIds = new RequestIdMiddleware();
   app.use(requestIds.use.bind(requestIds));
   // The website's pages (everything outside /api) come before the API's JSON-only headers and its rate limit.
-  app.use(websiteMiddleware());
+  app.use(websiteMiddleware(undefined, config.get<string>('SUPABASE_URL')));
   app.use(securityHeaders);
   const limiter = createRateLimiter(
     config.get<number>('RATE_LIMIT_PER_MINUTE', 120),

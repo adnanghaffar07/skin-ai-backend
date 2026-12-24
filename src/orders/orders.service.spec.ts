@@ -764,3 +764,26 @@ describe('payment sheet with saved cards (Stripe Customer)', () => {
     expect(created.payment_sheet).toEqual({ client_secret: 'pi_1_secret_x', publishable_key: 'pk_test_abc123' });
   }));
 });
+
+describe('OrdersService.pay (My Orders on the website)', () => {
+  const intent = (status: string) => ({ id: 'pi_1', object: 'payment_intent', status, amount: 5686, currency: 'usd', client_secret: 'pi_1_secret_x' });
+  const waiting = order({ payment_intent_id: 'pi_1' });
+
+  it('hands back the payment form of an order that still waits, without a new payment', async () => {
+    const createPaymentIntent = vi.fn();
+    const { service } = build({ findForUser: vi.fn().mockResolvedValue(waiting) }, { getPaymentIntent: vi.fn().mockResolvedValue(intent('requires_payment_method')), createPaymentIntent });
+    Reflect.set(service, 'config', { get: (key: string) => (key === 'STRIPE_PUBLISHABLE_KEY' ? 'pk_test_1' : undefined) });
+    await expect(service.pay(user, 'o1')).resolves.toMatchObject({ id: 'o1', payment_sheet: { client_secret: 'pi_1_secret_x', publishable_key: 'pk_test_1' } });
+    expect(createPaymentIntent).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for someone else's order", async () => {
+    const { service } = build({ findForUser: vi.fn().mockResolvedValue(null) }, {});
+    await expect(service.pay(user, 'o1')).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('gives nothing to pay for a cancelled order', async () => {
+    const { service } = build({ findForUser: vi.fn().mockResolvedValue({ ...waiting, status: 'cancelled' }) }, {});
+    await expect(service.pay(user, 'o1')).resolves.toMatchObject({ status: 'cancelled', payment_sheet: null, checkout_url: null });
+  });
+});

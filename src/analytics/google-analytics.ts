@@ -142,6 +142,9 @@ export function googleRequests(events: SavedEvent[], phone: Phone, order: PaidOr
     return [{ name: hit.name, timestamp_micros: Math.min(at, now.getTime()) * 1000, params: { engagement_time_msec: 1, ...session, ...hit.params } }];
   });
   const [brand, ...model] = (phone.platform === 'android' ? phone.device ?? '' : '').split(' ');
+  const web = phone.platform === 'web';
+  // The website sends "Safari on iPhone" as its device and "iOS" as its system.
+  const webCategory = /iPad|tablet/i.test(phone.device ?? '') ? 'tablet' : ['iOS', 'Android'].includes(phone.osVersion ?? '') ? 'mobile' : 'desktop';
   const language = phone.locale?.split('-')[0]?.toLowerCase();
   const shared = {
     client_id: clientId(phone.anonymousId, secret),
@@ -157,12 +160,12 @@ export function googleRequests(events: SavedEvent[], phone: Phone, order: PaidOr
           },
         }),
     device: {
-      category: phone.device === 'iPad' ? 'tablet' : 'mobile',
+      category: web ? webCategory : phone.device === 'iPad' ? 'tablet' : 'mobile',
       // Google requires a browser; the app and its version stand in for it, which also shows versions in its reports.
-      browser: 'Clara app',
-      ...(phone.appVersion ? { browser_version: phone.appVersion } : {}),
-      operating_system: phone.platform === 'ios' ? 'iOS' : 'Android',
-      ...(phone.osVersion ? { operating_system_version: phone.osVersion } : {}),
+      browser: web ? phone.device?.split(' on ')[0] || 'Browser' : 'Clara app',
+      ...(!web && phone.appVersion ? { browser_version: phone.appVersion } : {}),
+      operating_system: web ? phone.osVersion ?? 'Unknown' : phone.platform === 'ios' ? 'iOS' : 'Android',
+      ...(!web && phone.osVersion ? { operating_system_version: phone.osVersion } : {}),
       ...(language ? { language } : {}),
       ...(phone.platform === 'ios' ? { brand: 'Apple', model: phone.device ?? 'iPhone' } : brand ? { brand, model: model.join(' ') || brand } : {}),
     },

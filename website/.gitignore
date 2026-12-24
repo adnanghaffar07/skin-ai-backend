@@ -6,3 +6,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# The scan engine, copied from its npm package by scripts/web-app-files.mjs
+/public/litert-wasm

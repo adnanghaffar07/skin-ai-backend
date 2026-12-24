@@ -1,0 +1,578 @@
+/* Screens: account (privacy, payment methods, consultation notes). Scoped under .c-app like app.css. */
+.c-accp {
+  --acc-rose: #bc6978;
+  --acc-rose-soft: #fbeded;
+  --acc-navy: #121e33;
+  --acc-row-line: #efe4dd;
+  --acc-danger: #eb4f48;
+}
+
+/* ---------- Privacy & permissions ---------- */
+.c-accp-section {
+  margin-bottom: 26px;
+}
+.c-accp-title {
+  font-size: var(--text-body-lg);
+  line-height: 1.625em;
+  font-weight: 600;
+  color: var(--acc-navy);
+  margin: 0;
+}
+.c-accp-text {
+  font-size: var(--text-body-lg);
+  line-height: 1.625em;
+  color: var(--acc-navy);
+  margin: 0;
+}
+.c-accp-text--gap {
+  margin-top: 26px;
+}
+.c-accp-intro {
+  margin-top: 4px;
+}
+.c-accp-choices {
+  margin-top: 16px;
+  display: grid;
+  gap: 1px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--acc-row-line);
+}
+.c-accp-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 16px;
+  background: var(--c-plan-card);
+}
+.c-accp-badge {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-round);
+  display: grid;
+  place-items: center;
+  background: var(--c-bg-home);
+}
+.c-accp-badge img,
+.c-accp-tint {
+  width: 22px;
+  height: 22px;
+}
+.c-accp-tint {
+  display: block;
+  background: var(--c-primary);
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+.c-accp-row__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.c-accp-row__title {
+  font-size: var(--text-body-lg);
+  font-weight: 500;
+  color: var(--c-title);
+}
+.c-accp-row__sub {
+  font-size: var(--text-body);
+  color: var(--c-muted);
+}
+.c-accp-switch {
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0;
+  background: var(--c-track);
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.c-accp-switch > span {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s;
+}
+.c-accp-switch[aria-checked='true'] {
+  background: #b07070;
+}
+.c-accp-switch[aria-checked='true'] > span {
+  transform: translateX(20px);
+}
+.c-accp-legal {
+  margin-top: 16px;
+}
+.c-accp-legal .c-body {
+  text-align: left !important;
+  margin-top: 0 !important;
+  font-size: var(--text-body-lg);
+  line-height: 1.625em;
+  color: var(--acc-navy);
+}
+.c-accp-datatitle {
+  margin-top: 32px;
+}
+.c-accp-databtn {
+  margin-top: 16px;
+  background: transparent;
+}
+.c-accp-delete {
+  display: block;
+  margin: 18px auto 0;
+  padding: 8px;
+  border: 0;
+  background: none;
+  font-size: var(--text-body-lg);
+  line-height: 1.375em;
+  font-weight: 600;
+  color: var(--acc-danger);
+  cursor: pointer;
+}
+.c-accp-delete:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+@media (min-width: 1024px) {
+  .c-accp-privacy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+  .c-accp-side {
+    position: sticky;
+    top: 24px;
+  }
+}
+
+/* ---------- Payment methods ---------- */
+.c-accp-list {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+.c-accp-panel {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.c-accp-empty {
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+}
+.c-accp-paycard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.c-accp-paycard__logo {
+  width: 40px;
+  height: 26px;
+  object-fit: contain;
+}
+.c-accp-paycard__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.c-accp-cardtitle {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--acc-navy);
+  margin: 0;
+}
+.c-accp-meta {
+  font-size: var(--text-caption);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+.c-accp-note {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: var(--c-muted);
+  margin: 0;
+}
+.c-accp-fine {
+  margin-top: 8px;
+}
+
+/* ---------- Consultation notes ---------- */
+.c-accp-visits {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 1024px) {
+  .c-accp-visits {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-items: start;
+  }
+  .c-accp-visits > :is(.c-accp-message, .c-empty) {
+    grid-column: 1 / -1;
+  }
+}
+.c-accp-message {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  text-align: center;
+  color: var(--c-muted);
+  padding: 8px 12px;
+  margin: 0;
+  border: 0;
+  background: none;
+  width: 100%;
+}
+button.c-accp-message {
+  cursor: pointer;
+}
+.c-accp-visit {
+  border-radius: var(--radius-lg);
+  background: var(--c-plan-card);
+  overflow: hidden;
+}
+.c-accp-doctor {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  padding: 12px 52px 15px 14px;
+  border-bottom: 1px solid rgba(238, 227, 219, 0.6);
+}
+.c-accp-doctor__avatar {
+  flex: none;
+  width: 65px;
+  height: 65px;
+  border-radius: var(--radius-round);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--c-bg-home);
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--acc-rose);
+}
+.c-accp-doctor__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-accp-doctor__text {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding-top: 4px;
+}
+.c-accp-doctor__name {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--acc-navy);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-accp-doctor__role,
+.c-accp-doctor__date {
+  font-size: var(--text-caption);
+  color: #67707e;
+}
+.c-accp-doctor__date {
+  display: flex;
+  gap: 4px;
+  color: #959595;
+}
+.c-accp-doctor__clip {
+  width: 10px;
+  height: 10px;
+  margin-top: 1px;
+}
+.c-accp-doctor__trash {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.c-accp-doctor__trash img {
+  width: 16px;
+  height: 16px;
+}
+.c-accp-visit__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 16px 14px 13px;
+}
+.c-accp-visit__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.c-accp-visit__note {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--text-caption);
+  line-height: 1.4;
+  color: var(--c-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.c-accp-visit__view {
+  flex: none;
+  height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--acc-rose);
+  color: var(--color-text-on-brand);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+.c-accp-visit__body {
+  display: grid;
+  gap: 12px;
+  padding: 18px 16px 20px 13px;
+}
+.c-accp-visit__title {
+  margin: 0 0 0 3px;
+  font-size: var(--text-body-lg);
+  font-weight: 500;
+  color: var(--acc-navy);
+}
+.c-accp-visit__noterow {
+  display: flex;
+  gap: 8px;
+}
+.c-accp-visit__full {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--c-muted);
+  white-space: pre-wrap;
+}
+.c-accp-visit__photo {
+  width: 100%;
+  max-height: 420px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  margin-top: 4px;
+  background: var(--c-bg-home);
+}
+.c-accp-addnotes {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px dashed var(--acc-rose);
+  border-radius: var(--radius-lg);
+  background: var(--acc-rose-soft);
+  color: var(--acc-rose);
+  font-size: var(--text-body);
+  cursor: pointer;
+}
+.c-accp-addnotes img {
+  width: 18px;
+  height: 18px;
+}
+/* Two classes, so the shared button colour does not win. */
+.c-app .c-accp-visit__view {
+  color: var(--color-text-on-brand);
+}
+.c-app .c-accp-addnotes {
+  color: var(--acc-rose);
+}
+@media (min-width: 1024px) {
+  .c-app .c-accp-visit {
+    border: 1px solid var(--color-border-default);
+  }
+  /* Among the notes it is one more card, as tall as its row. */
+  .c-accp-visit ~ .c-accp-addnotes {
+    height: auto;
+    min-height: 56px;
+    align-self: stretch;
+  }
+  /* The detail card reads better at a measure than across the whole page. */
+  .c-accp-visits:has(> .c-accp-visit .c-accp-visit__body) {
+    grid-template-columns: minmax(0, 720px);
+  }
+}
+
+/* ---------- Add notes ---------- */
+.c-accp-form {
+  display: grid;
+  gap: 18px;
+  max-width: 640px;
+}
+.c-accp-photopick {
+  position: relative;
+  justify-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+.c-accp-photopick__circle {
+  width: 65px;
+  height: 65px;
+  border-radius: var(--radius-round);
+  border: 1.7px solid #ffe5e5;
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.c-accp-photopick__circle > img:not(.c-accp-photopick__person) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-accp-photopick__person {
+  width: 24px;
+  height: 24px;
+}
+.c-accp-photopick__badge {
+  position: absolute;
+  top: 42px;
+  left: calc(50% + 16px);
+  width: 25px;
+  height: 25px;
+  border-radius: var(--radius-round);
+  border: 1.4px solid #fff;
+  background: var(--acc-rose);
+  display: grid;
+  place-items: center;
+}
+.c-accp-photopick__badge img {
+  width: 15px;
+  height: 15px;
+}
+.c-accp-photopick__label {
+  font-size: var(--text-caption);
+  color: #67707e;
+}
+.c-accp-notes {
+  min-height: 107px;
+  font-size: var(--text-body);
+}
+.c-accp-upload {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 70px;
+  padding: 12px 15px;
+  border: 1px dashed var(--acc-rose);
+  border-radius: var(--radius-lg);
+  background: var(--acc-rose-soft);
+  text-align: left;
+  cursor: pointer;
+}
+.c-accp-upload__circle {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.c-accp-upload__circle img {
+  width: 20px;
+  height: 20px;
+}
+.c-accp-upload__circle > img[src^='blob:'] {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-accp-upload__text {
+  display: grid;
+  gap: 4px;
+}
+.c-accp-upload__title {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+.c-accp-upload__hint {
+  font-size: var(--text-caption);
+  color: rgba(46, 29, 33, 0.8);
+}
+.c-accp-save {
+  margin-top: 10px;
+}
+
+/* ---------- Desktop pass ---------- */
+@media (min-width: 1024px) {
+  /* Saved cards side by side instead of one narrow column. */
+  .c-accp-list {
+    max-width: none;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-items: start;
+  }
+  .c-accp-list > :not(.c-accp-paycard) {
+    grid-column: 1 / -1;
+  }
+  .c-accp-list > .c-accp-empty {
+    max-width: 640px;
+  }
+  /* Add notes: details on the left, the notes themselves on the right. */
+  .c-accp-form {
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .c-accp-form > * {
+    grid-column: 1;
+  }
+  .c-accp-form > .c-accp-photopick {
+    grid-column: 1 / -1;
+  }
+  .c-accp-form > .c-field:has(.c-accp-notes) {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+  .c-accp-form .c-accp-notes {
+    height: 100%;
+  }
+  .c-accp-form > .c-accp-save {
+    grid-column: 2;
+    align-self: center;
+  }
+}
+
+/* On a computer these screens use the one brand rose, not the app's second pink. */
+@media (min-width: 1024px) {
+  .c-app .c-accp {
+    --acc-rose: var(--color-brand-primary);
+  }
+}

@@ -7,6 +7,7 @@ import { AdminGuard } from '../auth/admin.guard.js';
 import type { AuthenticatedRequest } from '../auth/jwt-auth.guard.js';
 import { OptionalAuth } from '../auth/optional-auth.decorator.js';
 import { DatabaseService } from '../database/database.service.js';
+import { PLATFORMS } from './platforms.js';
 import { ActivityService, AdminActivityController } from './activity.js';
 import { GoogleAnalyticsService, type SavedEvent } from './google-analytics.js';
 
@@ -88,7 +89,7 @@ export class AnalyticsBatchDto {
   @IsUUID()
   anonymous_id!: string;
 
-  @ApiProperty({ required: false, example: 'ios' }) @IsOptional() @IsIn(['ios', 'android']) platform?: string;
+  @ApiProperty({ required: false, example: 'ios' }) @IsOptional() @IsIn(PLATFORMS) platform?: string;
   @ApiProperty({ required: false, example: '26.1' }) @IsOptional() @IsString() @MaxLength(32) os_version?: string;
   @ApiProperty({ required: false, example: '1.0.0' }) @IsOptional() @IsString() @MaxLength(32) app_version?: string;
   @ApiProperty({ required: false, example: 'en-US' }) @IsOptional() @IsString() @MaxLength(64) locale?: string;
@@ -110,7 +111,7 @@ export class AnalyticsBatchDto {
 export class FunnelQueryDto {
   @ApiProperty({ example: '2026-11-01' }) @Matches(/^\d{4}-\d{2}-\d{2}$/) from!: string;
   @ApiProperty({ example: '2026-11-30', description: 'Inclusive.' }) @Matches(/^\d{4}-\d{2}-\d{2}$/) to!: string;
-  @ApiProperty({ required: false, enum: ['ios', 'android'] }) @IsOptional() @IsIn(['ios', 'android']) platform?: string;
+  @ApiProperty({ required: false, enum: PLATFORMS }) @IsOptional() @IsIn(PLATFORMS) platform?: string;
   @ApiProperty({ required: false, example: 'US' }) @IsOptional() @Matches(/^[A-Z]{2}$/) country?: string;
 }
 

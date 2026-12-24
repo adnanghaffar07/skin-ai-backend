@@ -1,0 +1,7435 @@
+/*
+ * Clara web app. Colours, type and shapes come from the mobile app's theme (src/clara/theme), so screens look the same.
+ * Everything is scoped under .c-app so the marketing pages keep their own styles.
+ */
+.c-app {
+  --c-bg: var(--color-background-page);
+  --c-bg-warm: var(--color-background-warm);
+  --c-bg-home: var(--color-background-home);
+  --c-bg-scan: var(--color-background-scan);
+  --c-card: var(--color-surface-cream);
+  --c-card-border: var(--color-border-default);
+  --c-plan-card: var(--color-surface-raised);
+  --c-text: var(--color-text-primary);
+  --c-title: var(--color-text-title);
+  --c-muted: var(--color-text-secondary);
+  --c-primary: var(--color-brand-primary);
+  --c-primary-20: var(--color-brand-primary-muted);
+  --c-accent: var(--color-brand-secondary);
+  --c-track: var(--color-border-strong);
+  --c-note: var(--color-surface-note);
+  --c-summary: var(--color-surface-blush-soft);
+  --c-chip: var(--color-surface-chip);
+  --c-field-label: var(--color-text-label);
+  --c-placeholder: var(--color-text-placeholder);
+  --c-input-border: var(--color-border-input);
+  --c-divider: var(--color-border-subtle);
+  --c-star: var(--color-rating);
+  --c-strike: var(--color-text-disabled);
+  --c-product-text: #090909;
+  --c-search-border: #e9ebee;
+  --c-filter-border: #f3f2f4;
+  --c-green: var(--color-status-success);
+  --c-danger: var(--color-status-error);
+  --c-total: var(--color-brand-deep);
+  --c-morning: var(--color-surface-morning);
+  --c-evening: var(--color-surface-evening);
+
+  --c-brand: var(--font-brand);
+  --c-heading: var(--font-heading);
+  --c-didot: var(--font-subheading);
+  --c-body: var(--font-body);
+
+  --c-radius: 14px;
+  --c-pill: var(--radius-pill);
+  --c-shadow: 0 4px 20px rgba(171, 96, 117, 0.08);
+  --c-side: 248px;
+
+  min-height: 100dvh;
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--c-body);
+  font-size: var(--text-body);
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+}
+.c-app *,
+.c-app *::before,
+.c-app *::after {
+  box-sizing: border-box;
+}
+.c-app button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.c-app a {
+  color: inherit;
+  text-decoration: none;
+}
+.c-app img {
+  display: block;
+  max-width: 100%;
+}
+/* One ring, for the keyboard only, following each element's own shape (pill buttons stay pills). */
+.c-app :focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 3px;
+}
+.c-app :focus:not(:focus-visible) {
+  outline: none;
+}
+.c-sr {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Type ---------- */
+.c-brand {
+  font-family: var(--c-brand);
+  font-size: var(--text-display);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--c-text);
+  text-align: center;
+  margin: 0;
+}
+.c-h1 {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: var(--text-display);
+  line-height: 1.1667em;
+  color: var(--c-text);
+  margin: 0;
+}
+.c-h2 {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.1875em;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: var(--c-title);
+}
+@media (min-width: 1024px) {
+  .c-h2 {
+    font-size: var(--text-display);
+  }
+}
+.c-h3 {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: var(--text-section);
+  line-height: 1.1667em;
+  margin: 0;
+  color: var(--c-title);
+}
+.c-sub {
+  font-family: var(--c-didot);
+  font-size: var(--text-section);
+  line-height: 1.6;
+  color: var(--c-primary);
+  margin: 0;
+}
+.c-body {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: var(--c-muted);
+  margin: 0;
+}
+.c-small {
+  font-size: var(--text-caption);
+  line-height: 1.35;
+  color: var(--c-muted);
+  margin: 0;
+}
+.c-eyebrow {
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  color: var(--c-accent);
+  margin: 0;
+}
+.c-kicker {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--c-primary);
+  letter-spacing: 0.01em;
+  margin: 0 0 10px;
+}
+.c-link {
+  color: var(--c-primary);
+  font-weight: 500;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.c-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Buttons (design system: primary, outline, soft, ghost, text, danger; md 56 on phones, 48 on desktop) ---------- */
+.c-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-inline);
+  height: var(--control-h-lg);
+  padding: 0 28px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--text-body-lg);
+  line-height: 1;
+  transition: background-color var(--motion-base) var(--ease-standard), border-color var(--motion-base) var(--ease-standard), color var(--motion-base) var(--ease-standard), box-shadow var(--motion-base) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+  white-space: nowrap;
+}
+.c-btn:active {
+  transform: scale(0.985);
+}
+.c-btn--primary {
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand) !important;
+}
+.c-btn--primary:hover {
+  background: var(--color-brand-primary-hover);
+}
+.c-btn--primary:active {
+  background: var(--color-brand-primary-active);
+}
+.c-btn--outline {
+  background: var(--color-surface);
+  border-color: var(--color-brand-primary);
+  color: var(--color-brand-primary) !important;
+}
+.c-btn--outline:hover {
+  background: var(--color-brand-primary-subtle);
+}
+/* Tonal: a clear action that is not the page's main one. */
+.c-btn--soft {
+  background: var(--color-surface-blush);
+  color: var(--color-brand-primary) !important;
+}
+.c-btn--soft:hover {
+  background: var(--color-brand-primary-muted);
+}
+.c-btn--ghost {
+  background: transparent;
+  color: var(--color-brand-primary) !important;
+}
+.c-btn--ghost:hover {
+  background: var(--color-brand-primary-subtle);
+}
+.c-btn--danger {
+  background: var(--color-status-error);
+  color: var(--color-text-on-brand) !important;
+}
+.c-btn--block {
+  width: 100%;
+}
+.c-btn--sm {
+  height: var(--control-h-sm);
+  padding: 0 18px;
+  font-size: var(--text-button-sm);
+}
+.c-btn--xs {
+  height: var(--control-h-xs);
+  padding: 0 14px;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+}
+.c-btn:disabled,
+.c-btn[aria-disabled='true'] {
+  background: var(--color-brand-primary-muted);
+  border-color: transparent;
+  color: var(--color-text-on-brand) !important;
+  cursor: not-allowed;
+  transform: none;
+}
+.c-btn--outline:disabled {
+  background: var(--color-surface);
+  color: var(--color-brand-primary-muted) !important;
+  border-color: var(--color-brand-primary-muted);
+}
+.c-btn--soft:disabled,
+.c-btn--ghost:disabled {
+  background: transparent;
+  color: var(--color-text-disabled) !important;
+}
+/* Loading: the label stays for width, a ring turns in its place. */
+.c-btn[aria-busy='true'] {
+  color: transparent !important;
+  pointer-events: none;
+}
+.c-btn[aria-busy='true']::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-round);
+  border: 2px solid currentColor;
+  border-color: var(--color-text-on-brand) var(--color-text-on-brand) transparent transparent;
+  animation: c-btn-spin 0.7s linear infinite;
+}
+.c-btn--outline[aria-busy='true']::after,
+.c-btn--soft[aria-busy='true']::after,
+.c-btn--ghost[aria-busy='true']::after {
+  border-color: var(--color-brand-primary) var(--color-brand-primary) transparent transparent;
+}
+@keyframes c-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Desktop: one 48px control height for buttons and fields. Phones keep the app's 56px. */
+@media (min-width: 1024px) {
+  .c-btn {
+    height: var(--control-h-md);
+    padding: 0 24px;
+    font-size: var(--text-button);
+  }
+  .c-btn--sm {
+    height: var(--control-h-sm);
+    padding: 0 18px;
+    font-size: var(--text-button-sm);
+  }
+  .c-btn--xs {
+    height: var(--control-h-xs);
+    padding: 0 14px;
+    font-size: var(--text-body-sm);
+  }
+}
+/* ".c-app button" resets the font, so a <button> looked lighter than a link with the same class. Same type for both. */
+.c-app .c-btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  line-height: 1;
+}
+.c-app .c-btn--xs {
+  font-weight: 500;
+}
+@media (min-width: 1024px) {
+  .c-app .c-btn {
+    font-size: var(--text-button);
+  }
+  .c-app .c-btn--sm {
+    font-size: var(--text-button-sm);
+  }
+  .c-app .c-btn--xs {
+    font-size: var(--text-body-sm);
+  }
+}
+
+/* ---------- Tabs: equal segments in one bar, the chosen one filled in rose; phones scroll them inside the bar ---------- */
+.c-app .c-tabs {
+  position: relative;
+  display: flex;
+  margin: 0 0 var(--space-5);
+  padding: 5px;
+  border: var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.c-app .c-tabs__tab {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  line-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: max(14px, var(--text-body-sm));
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-tabs__tab:hover {
+  background: var(--color-brand-primary-subtle);
+}
+.c-app .c-tabs__tab[aria-selected='true'] {
+  background: var(--color-brand-primary);
+  box-shadow: 0 1px 3px rgba(156, 100, 112, 0.25);
+  color: var(--color-text-on-brand);
+}
+.c-app .c-tabs__tab:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 1px;
+}
+.c-app .c-tabs__count {
+  line-height: 1;
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+.c-app [aria-selected='true'] > .c-tabs__count {
+  color: rgba(255, 255, 255, 0.85);
+}
+@media (min-width: 768px) {
+  .c-app .c-tabs__tab {
+    flex: 1 1 0;
+    min-width: max-content;
+    padding: 0 var(--space-2);
+  }
+}
+.c-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-round);
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--c-text);
+}
+.c-icon-btn:hover {
+  background: rgba(156, 100, 112, 0.08);
+}
+
+/* ---------- Background blobs ---------- */
+.c-blobs {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.c-blobs img {
+  position: absolute;
+  width: 656px;
+  max-width: none;
+  opacity: 0.9;
+}
+.c-blobs img:first-child {
+  left: -32px;
+  top: 267px;
+}
+.c-blobs img:last-child {
+  left: -313px;
+  top: -385px;
+}
+
+/* ---------- Flow pages (onboarding, scan, auth) ---------- */
+.c-flow {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: 1fr;
+}
+.c-flow__col {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 20px 24px;
+}
+.c-flow__aside {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .c-flow--split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .c-flow--split .c-flow__aside {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .c-flow__aside img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .c-flow__aside::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(52, 43, 48, 0) 55%, rgba(52, 43, 48, 0.45));
+  }
+  .c-flow__aside-copy {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    bottom: 48px;
+    z-index: 1;
+    color: var(--color-text-on-brand);
+    font-family: var(--c-didot);
+    font-size: var(--text-page);
+    line-height: 1.3;
+  }
+  .c-flow__col {
+    padding-top: 48px;
+  }
+}
+.c-flow__spacer {
+  flex: 1;
+  min-height: 20px;
+}
+.c-flow__footer {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 4px;
+  background: linear-gradient(180deg, rgba(253, 246, 242, 0), var(--c-flow-bg, var(--c-bg-warm)) 30%);
+  z-index: 2;
+}
+
+/* Header with back arrow, brand and progress */
+.c-qhead {
+  position: relative;
+  height: 104px;
+  flex-shrink: 0;
+}
+.c-qhead__brand {
+  font-family: var(--c-brand);
+  font-size: 26px;
+  line-height: 1.5385em;
+  text-align: center;
+  margin: 0;
+}
+@media (min-width: 1024px) {
+  .c-qhead__brand {
+    font-size: var(--text-section);
+  }
+}
+.c-qhead__back {
+  position: absolute;
+  left: -8px;
+  top: 0;
+}
+.c-qhead__counter {
+  position: absolute;
+  right: 2px;
+  top: 14px;
+  font-size: var(--text-caption);
+  color: var(--c-accent);
+}
+.c-qhead__label {
+  position: absolute;
+  left: 0;
+  top: 59px;
+  font-size: var(--text-caption);
+  color: var(--c-accent);
+}
+.c-qhead__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 84px;
+  height: 4px;
+  border-radius: var(--radius-xl);
+  background: var(--c-track);
+  overflow: hidden;
+}
+.c-qhead__fill {
+  height: 100%;
+  background: var(--c-accent);
+  border-radius: var(--radius-xl);
+  transform-origin: left;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+/* Question */
+.c-qhero {
+  position: relative;
+  aspect-ratio: 359 / 179;
+  border-radius: 24px;
+  overflow: hidden;
+  background: var(--c-card);
+  box-shadow: 0 4px 10px rgba(171, 96, 117, 0.07);
+}
+.c-qhero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-qhero::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 54%;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.5));
+}
+.c-qhero__caption {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1;
+  font-family: var(--c-brand);
+  font-size: var(--text-body-lg);
+  color: var(--color-text-on-brand);
+}
+.c-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+.c-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 10px 19px 10px 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-card-border);
+  background: var(--c-card);
+  text-align: left;
+  font-size: var(--text-body-lg);
+  color: var(--c-title);
+  transition: border-color 0.15s;
+}
+.c-option:hover {
+  border-color: #d9c2c6;
+}
+.c-option[aria-checked='true'] {
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+}
+.c-option svg {
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+/* Fields */
+.c-field {
+  display: grid;
+  gap: 8px;
+  /* Fields side by side in a grid row keep their boxes level, even when one has a hint below. */
+  align-content: start;
+}
+.c-field__label {
+  font-size: var(--text-body);
+  color: var(--c-field-label);
+}
+.c-field__box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  background: var(--color-surface);
+}
+.c-field__box {
+  transition: border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
+}
+.c-field__box:hover {
+  border-color: var(--color-border-strong);
+}
+.c-field__box:focus-within,
+.c-textarea:focus {
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px var(--color-selection);
+}
+/* The box shows focus; the input inside must not draw the global focus ring as well. */
+.c-app .c-field__box input:focus-visible,
+.c-app .c-field__box select:focus-visible {
+  outline: 0;
+}
+.c-field__box.is-error {
+  border-color: var(--c-danger);
+}
+.c-field__box.is-error:focus-within {
+  box-shadow: 0 0 0 3px var(--color-status-error-subtle);
+}
+.c-field__box input,
+.c-field__box select,
+.c-textarea {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-body-lg);
+  color: var(--c-text);
+}
+.c-field__box input::placeholder,
+.c-textarea::placeholder {
+  color: var(--c-placeholder);
+}
+.c-textarea {
+  width: 100%;
+  min-height: 96px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  resize: vertical;
+  background: var(--color-surface);
+}
+.c-field__error {
+  font-size: var(--text-caption);
+  color: var(--c-danger);
+  margin: 0;
+}
+
+/* Cards */
+.c-card {
+  background: var(--c-plan-card);
+  border: 1px solid var(--c-card-border);
+  border-radius: var(--c-radius);
+  padding: 18px;
+}
+.c-card--soft {
+  background: var(--c-summary);
+  border-color: transparent;
+}
+.c-card + .c-card {
+  margin-top: 12px;
+}
+.c-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--c-divider);
+}
+.c-row:last-child {
+  border-bottom: 0;
+}
+.c-row__label {
+  color: var(--c-muted);
+}
+.c-row__value {
+  color: var(--c-title);
+  text-align: right;
+  font-weight: 500;
+}
+.c-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--c-filter-border);
+  background: var(--color-surface);
+  font-size: var(--text-body-sm);
+  color: #121212;
+  white-space: nowrap;
+}
+.c-chip {
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.c-chip:hover:not([aria-pressed='true']):not(.is-active):not(:disabled) {
+  border-color: var(--color-border-strong);
+}
+.c-chip[aria-pressed='true'],
+.c-chip.is-active {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+  color: var(--color-text-on-brand);
+  font-weight: 500;
+}
+.c-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-xs);
+  background: var(--c-summary);
+  color: var(--c-primary);
+  font-size: 11px;
+  font-weight: 500;
+}
+@media (min-width: 1024px) {
+  .c-tag {
+    font-size: var(--text-caption);
+  }
+}
+.c-tag--dark {
+  background: var(--c-primary);
+  color: var(--color-text-on-brand);
+}
+.c-tag--muted {
+  background: #eee;
+  color: #666;
+}
+.c-divider {
+  border: 0;
+  border-top: 1px solid var(--c-divider);
+  margin: 16px 0;
+}
+
+/* ---------- Main app shell ---------- */
+.c-shell {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--c-bg-home);
+}
+.c-shell__main {
+  position: relative;
+  z-index: 1;
+  padding: 20px 20px calc(96px + env(safe-area-inset-bottom));
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.c-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(253, 250, 248, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(216, 199, 185, 0.35);
+}
+.c-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-caption);
+  letter-spacing: 0.01em;
+  color: #888;
+}
+.c-tab__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+}
+.c-tab[aria-current='page'] {
+  color: var(--c-text);
+  font-weight: 600;
+}
+.c-tab[aria-current='page'] .c-tab__icon {
+  background: var(--c-primary);
+  color: var(--color-text-on-brand);
+}
+.c-tab__badge {
+  position: absolute;
+  top: -2px;
+  left: calc(50% + 8px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--color-status-badge);
+  color: var(--color-text-on-brand);
+  font-size: 9px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+@media (min-width: 1024px) {
+  .c-tab__badge {
+    font-size: var(--text-caption);
+  }
+}
+.c-sidebar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .c-tabbar {
+    display: none;
+  }
+  .c-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--c-side);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 18px;
+    background: rgba(255, 253, 252, 0.85);
+    backdrop-filter: blur(16px);
+    border-right: 1px solid rgba(216, 199, 185, 0.4);
+  }
+  .c-sidebar__brand {
+    display: block;
+    padding: 0 12px 24px;
+    line-height: 0;
+  }
+  .c-sidebar__brand img {
+    width: 120px;
+    height: auto;
+  }
+  .c-sidebar nav {
+    display: grid;
+    gap: 4px;
+  }
+  .c-side-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: var(--radius-md);
+    color: var(--c-muted);
+    font-size: var(--text-body-md);
+  }
+  .c-side-link:hover {
+    background: var(--c-card);
+    color: var(--c-text);
+  }
+  .c-side-link[aria-current='page'] {
+    background: var(--c-primary);
+    color: var(--color-text-on-brand);
+    font-weight: 500;
+  }
+  .c-side-link .c-tab__badge {
+    position: static;
+    margin-left: auto;
+  }
+  .c-sidebar__foot {
+    margin-top: auto;
+    padding: 12px;
+    display: grid;
+    gap: 6px;
+  }
+  .c-shell__main {
+    margin-left: var(--c-side);
+    padding: 40px 48px 64px;
+    max-width: calc(1120px + var(--c-side));
+  }
+}
+
+/* Page header */
+.c-pagehead {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.c-pagehead .c-back {
+  flex: none;
+  margin-left: -8px;
+}
+.c-pagehead__text {
+  flex: 1;
+  min-width: 0;
+}
+.c-pagehead__right {
+  flex: none;
+  margin-left: 8px;
+}
+.c-pagehead__title {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: var(--text-section);
+  line-height: 1.2;
+  margin: 4px 0 6px;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1024px) {
+  .c-pagehead {
+    margin-bottom: 16px;
+  }
+  .c-pagehead__title {
+    font-size: var(--text-page);
+  }
+}
+
+/* Grids */
+.c-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 720px) {
+  .c-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+@media (min-width: 1280px) {
+  .c-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.c-two {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 1024px) {
+  .c-two {
+    grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .c-two > .c-sticky {
+    position: sticky;
+    top: 32px;
+  }
+}
+
+/* Product card */
+.c-pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  border-radius: var(--c-radius);
+  overflow: hidden;
+  box-shadow: var(--c-shadow);
+}
+.c-pcard__photo {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+.c-pcard__photo img {
+  max-height: 100%;
+  object-fit: contain;
+}
+.c-pcard__origin {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+.c-pcard__badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+}
+.c-heart {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-round);
+  border: 0;
+  background: rgba(255, 255, 255, 0.85);
+  display: grid;
+  place-items: center;
+  color: var(--c-primary);
+}
+.c-pcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 12px;
+  flex: 1;
+}
+.c-pcard__brand {
+  font-size: 11px;
+  color: var(--c-muted);
+}
+@media (min-width: 1024px) {
+  .c-pcard__brand {
+    font-size: var(--text-caption);
+  }
+}
+.c-pcard__name {
+  font-size: var(--text-body);
+  line-height: 1.2857em;
+  color: var(--c-product-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 36px;
+}
+.c-price {
+  font-weight: 600;
+  font-size: var(--text-body-sm);
+  color: var(--c-text);
+}
+.c-was {
+  margin-left: 6px;
+  font-size: var(--text-caption);
+  color: var(--c-strike);
+  text-decoration: line-through;
+}
+.c-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--text-caption);
+}
+.c-rating small {
+  color: var(--c-strike);
+  font-size: var(--text-caption);
+}
+.c-pcard__cta {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+/* Search */
+.c-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--c-search-border);
+  background: var(--color-surface);
+}
+.c-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-body);
+}
+.c-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0 6px;
+  scrollbar-width: none;
+}
+.c-chips::-webkit-scrollbar {
+  display: none;
+}
+
+/* Accordion */
+.c-acc {
+  border-bottom: 1px solid var(--c-divider);
+}
+.c-app .c-acc__head {
+  display: flex;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  cursor: pointer;
+  font-size: var(--text-body);
+  color: var(--c-text);
+}
+.c-acc__head svg {
+  flex: none;
+  transition: transform 0.2s;
+}
+.c-acc.is-open .c-acc__head svg {
+  transform: rotate(180deg);
+}
+.c-acc__body {
+  padding: 0 0 16px;
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+  white-space: pre-line;
+}
+
+/* Stepper */
+.c-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--c-card-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+.c-stepper button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--c-muted);
+  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.c-stepper button:hover:not(:disabled) {
+  background: var(--color-brand-primary-subtle);
+  color: var(--color-brand-primary);
+}
+.c-stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.c-stepper span {
+  min-width: 34px;
+  text-align: center;
+  font-size: var(--text-body-lg);
+}
+
+/* Routine */
+.c-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid transparent;
+}
+.c-step + .c-step {
+  margin-top: 8px;
+}
+.c-step__thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+}
+.c-step__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.c-step__text {
+  flex: 1;
+  min-width: 0;
+}
+.c-step__kicker {
+  font-size: 11px;
+  color: var(--c-muted);
+}
+@media (min-width: 1024px) {
+  .c-step__kicker {
+    font-size: var(--text-caption);
+  }
+}
+.c-step__name {
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--c-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-check {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  border: 1.5px solid #e2cdc9;
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  color: var(--color-text-on-brand);
+  flex-shrink: 0;
+}
+.c-check[aria-checked='true'] {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+}
+.c-progress {
+  height: 6px;
+  border-radius: var(--radius-xs);
+  background: #e9ceca;
+  overflow: hidden;
+}
+.c-progress > span {
+  display: block;
+  height: 100%;
+  background: var(--c-primary);
+  border-radius: var(--radius-xs);
+  transition: width 0.4s;
+}
+
+/* Alert */
+.c-alert {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(52, 43, 48, 0.4);
+  animation: c-fade 0.15s;
+}
+.c-alert__card {
+  width: min(100%, 360px);
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: 0 30px 60px -20px rgba(52, 43, 48, 0.4);
+}
+.c-alert__title {
+  font-family: var(--c-heading);
+  font-size: 22px;
+  margin: 0 0 8px;
+  color: var(--c-title);
+}
+@media (min-width: 1024px) {
+  .c-alert__title {
+    font-size: var(--text-section);
+  }
+}
+.c-alert__message {
+  margin: 0;
+  color: var(--c-muted);
+  line-height: 1.5;
+}
+.c-alert__card:focus {
+  outline: none;
+}
+.c-alert__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+.c-alert__buttons.is-stacked {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+.c-alert__buttons.is-stacked > .c-btn,
+.c-alert__buttons.is-stacked > .c-alert__btn {
+  flex: none;
+  width: 100%;
+}
+/* The app's AppAlert: warm card, centred title and message, 46px buttons that share the row or take one each. */
+.c-alert__card--app {
+  width: min(100%, 340px);
+  padding: 24px 20px 20px;
+  border-radius: 24px;
+  background: var(--c-bg-home);
+  text-align: center;
+}
+.c-alert__card--app .c-alert__title {
+  font-size: 22px;
+  line-height: 1.1818em;
+  margin: 0;
+  color: var(--color-text-heading);
+}
+@media (min-width: 1024px) {
+  .c-alert__card--app .c-alert__title {
+    font-size: var(--text-section);
+  }
+}
+.c-alert__card--app .c-alert__message {
+  margin-top: 10px;
+  font-size: var(--text-body-md);
+  line-height: 1.4em;
+}
+.c-alert__card--app .c-alert__buttons {
+  margin-top: 22px;
+}
+.c-alert__btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 46px;
+  padding: 0 12px;
+  font-size: var(--text-body-md);
+}
+.c-btn--danger-outline {
+  background: var(--color-surface);
+  border-color: color-mix(in srgb, var(--color-status-error) 45%, transparent);
+  color: var(--color-status-error) !important;
+}
+.c-btn--danger-outline:hover {
+  background: var(--color-status-error-subtle);
+}
+@keyframes c-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Misc */
+.c-center {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 50vh;
+  gap: 12px;
+}
+.c-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-round);
+  border: 3px solid var(--c-primary-20);
+  border-top-color: var(--c-primary);
+  animation: c-spin 0.8s linear infinite;
+}
+@keyframes c-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.c-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--c-note);
+  color: var(--c-text);
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+}
+.c-preview-note {
+  position: fixed;
+  right: 8px;
+  top: 8px;
+  z-index: 50;
+  opacity: 0.8;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(52, 43, 48, 0.75);
+  color: var(--color-text-on-brand);
+  font-size: 11px;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .c-preview-note {
+    font-size: var(--text-caption);
+  }
+}
+
+.c-stack > * + * {
+  margin-top: 12px;
+}
+.c-stack-lg > * + * {
+  margin-top: var(--c-section-gap, 24px);
+}
+.c-section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 28px 0 12px;
+}
+.c-empty {
+  padding: 40px 16px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-app *,
+  .c-app *::before,
+  .c-app *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Welcome before/after */
+.c-ba {
+  position: relative;
+  width: 100%;
+  max-width: 353px;
+  aspect-ratio: 353 / 369;
+  margin: 0 auto;
+  border-radius: 24px;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  cursor: ew-resize;
+}
+.c-ba img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.c-ba__after {
+  position: absolute;
+  inset: 0;
+}
+.c-ba__range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  margin: 0;
+}
+.c-ba__handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--color-surface);
+  pointer-events: none;
+}
+.c-ba__handle span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+.c-ba__handle span::before,
+.c-ba__handle span::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  border: 5px solid transparent;
+}
+.c-ba__handle span::before {
+  left: 5px;
+  border-right-color: var(--c-primary);
+}
+.c-ba__handle span::after {
+  right: 5px;
+  border-left-color: var(--c-primary);
+}
+.c-ba__range:focus-visible + .c-ba__handle span {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+/* Scan intro */
+.c-scanintro__photo {
+  position: relative;
+  margin: 20px auto 0;
+  width: min(100%, 300px);
+  aspect-ratio: 3 / 4;
+  border-radius: 28px;
+  overflow: hidden;
+}
+.c-scanintro__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-brackets {
+  position: absolute;
+  inset: 14%;
+  background:
+    linear-gradient(#fff, #fff) top left / 28px 2px no-repeat,
+    linear-gradient(#fff, #fff) top left / 2px 28px no-repeat,
+    linear-gradient(#fff, #fff) top right / 28px 2px no-repeat,
+    linear-gradient(#fff, #fff) top right / 2px 28px no-repeat,
+    linear-gradient(#fff, #fff) bottom left / 28px 2px no-repeat,
+    linear-gradient(#fff, #fff) bottom left / 2px 28px no-repeat,
+    linear-gradient(#fff, #fff) bottom right / 28px 2px no-repeat,
+    linear-gradient(#fff, #fff) bottom right / 2px 28px no-repeat;
+}
+.c-features {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  text-align: center;
+  font-size: 10px;
+  color: var(--c-muted);
+}
+@media (min-width: 1024px) {
+  .c-features {
+    font-size: var(--text-caption);
+  }
+}
+.c-features li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.c-features span {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-round);
+  display: grid;
+  place-items: center;
+  background: var(--color-surface-icon);
+  color: var(--c-primary);
+}
+
+.c-note-title {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--c-title);
+  margin: 0 0 4px;
+}
+.c-preview-grid {
+  display: grid;
+  gap: 12px;
+}
+.c-preview-grid > div > .c-card + .c-card {
+  margin-top: 12px;
+}
+@media (min-width: 760px) {
+  .c-preview-grid {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* Auth */
+.c-auth {
+  background: var(--c-bg);
+}
+.c-auth .c-flow__col {
+  padding-top: 0;
+}
+.c-auth__hero {
+  position: relative;
+  margin: 0 -20px;
+  height: 300px;
+  overflow: hidden;
+}
+.c-auth__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+.c-auth__hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(253, 253, 253, 0.95) 0%, rgba(253, 253, 253, 0.6) 45%, rgba(253, 253, 253, 0) 75%);
+}
+.c-auth__back {
+  position: absolute;
+  top: 16px;
+  left: 12px;
+  z-index: 2;
+}
+.c-auth__heading {
+  position: absolute;
+  left: 20px;
+  top: 76px;
+  z-index: 1;
+}
+.c-auth__heading h1 {
+  font-family: var(--c-heading);
+  font-weight: 400;
+  font-size: 50px;
+  line-height: 1em;
+  margin: 0;
+  max-width: 7ch;
+  color: var(--c-text);
+}
+@media (min-width: 1024px) {
+  .c-auth__heading h1 {
+    font-size: var(--text-display);
+  }
+}
+.c-auth__heading p {
+  font-family: var(--c-didot);
+  font-size: var(--text-card);
+  line-height: 1.35;
+  color: var(--c-primary);
+  margin: 10px 0 0;
+  max-width: 14ch;
+}
+.c-auth__card {
+  position: relative;
+  z-index: 1;
+  margin-top: -24px;
+  background: var(--color-surface);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: 0 10px 40px rgba(171, 96, 117, 0.1);
+  display: grid;
+  gap: 20px;
+}
+.c-auth__or {
+  text-align: center;
+  color: var(--c-placeholder);
+  margin: 0;
+}
+.c-auth__foot {
+  text-align: center;
+  margin-top: 20px;
+  color: var(--c-muted);
+}
+.c-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  border: 1px solid #eff0f6;
+  background: var(--color-surface);
+  color: #1a1c1e;
+  font-size: var(--text-body);
+  width: 100%;
+}
+.c-social:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (min-width: 1024px) {
+  .c-auth__hero {
+    margin: 0;
+    height: 230px;
+    border-radius: 0 0 24px 24px;
+  }
+  .c-auth__hero img {
+    display: none;
+  }
+  .c-auth__hero::after {
+    display: none;
+  }
+  .c-auth__heading {
+    top: 70px;
+    left: 0;
+  }
+  .c-auth__back {
+    left: -8px;
+  }
+  .c-auth__heading h1,
+  .c-auth__heading p {
+    max-width: none;
+  }
+}
+
+/* ---------- Signed-in pages (Phase 3 and 4) ---------- */
+.c-page {
+  position: relative;
+}
+.c-narrow {
+  max-width: 980px;
+}
+/* Desktop: every signed-in page uses the same content width as the shell (1120px), so columns line up page to page. */
+@media (min-width: 1024px) {
+  .c-narrow {
+    max-width: none;
+  }
+}
+.c-accent {
+  color: var(--c-primary);
+}
+.c-danger {
+  color: var(--c-danger) !important;
+}
+.c-green {
+  color: var(--c-green) !important;
+}
+.c-card__title {
+  font-size: var(--text-body-lg);
+  font-weight: 600;
+  color: var(--c-title);
+  margin: 0 0 6px;
+}
+.c-card--caution {
+  background: #fff7ef;
+  border-color: #f2dcc4;
+}
+.c-home__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.c-home__head .c-h1 {
+  margin: 4px 0 6px;
+}
+.c-home__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-home__grid {
+  display: grid;
+  gap: 16px;
+}
+.c-home__col > * + * {
+  margin-top: 16px;
+}
+@media (min-width: 1024px) {
+  .c-home__grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .c-home__bell {
+    display: none;
+  }
+}
+.c-home-section .c-section-title {
+  margin: 12px 0 10px;
+}
+.c-emptycard {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.c-emptycard .c-h3 {
+  font-size: var(--text-heading);
+  line-height: 1.2em;
+}
+.c-emptycard .c-btn {
+  margin-top: 6px;
+}
+
+/* Badge cards (skin focus, today's ritual) */
+.c-badgecard {
+  border-radius: var(--c-radius);
+  padding: 16px 18px;
+}
+.c-badgecard--rose {
+  background: var(--c-summary);
+}
+.c-badgecard--white {
+  background: var(--color-surface);
+  box-shadow: var(--c-shadow);
+}
+.c-badgecard__head {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.c-badgecard__badge {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.c-badgecard__badge img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.c-badgecard__title {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: var(--text-heading);
+  line-height: 1.2em;
+  color: var(--c-title);
+  margin: 2px 0 0;
+}
+.c-badgecard > .c-body {
+  margin-top: 10px;
+}
+.c-ritual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.c-ritual__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-size: var(--text-body-sm);
+  color: var(--c-text);
+  cursor: pointer;
+}
+.c-ritual__item .c-check {
+  width: 20px;
+  height: 20px;
+}
+
+/* Skin snapshot */
+.c-snapshot {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  border-radius: var(--c-radius);
+  background: var(--color-surface);
+  box-shadow: var(--c-shadow);
+}
+.c-snapshot__photo {
+  width: 104px;
+  height: 132px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.c-snapshot__copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.c-snapshot__title {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.1818em;
+  margin: 0;
+  color: var(--c-title);
+}
+@media (min-width: 1024px) {
+  .c-snapshot__title {
+    font-size: var(--text-section);
+  }
+}
+.c-snapshot__tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+.c-snapshot__tile {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--c-card);
+  font-size: var(--text-caption);
+  color: var(--c-muted);
+}
+.c-snapshot__tile strong {
+  color: var(--c-text);
+}
+.c-snapshot__tile .c-progress {
+  grid-column: 1 / -1;
+  height: 4px;
+}
+.c-snapshot__links {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 4px;
+  font-size: var(--text-body-sm);
+}
+.c-snapshot__links .c-link {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Week chart */
+.c-week__bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10px;
+  margin-top: 16px;
+}
+.c-week__col {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.c-week__bar {
+  width: 22px;
+  height: 54px;
+  border-radius: var(--radius-xs);
+  background: #f3e3df;
+  transform-origin: bottom;
+  animation: c-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.c-week__bar--mid {
+  background: #dcb4b8;
+}
+.c-week__bar--active {
+  background: var(--c-primary);
+}
+.c-week__day {
+  font-size: var(--text-caption);
+  color: var(--c-muted);
+}
+.c-week__day.is-active {
+  color: var(--c-primary);
+  font-weight: 600;
+}
+@keyframes c-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+.c-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+.c-pcard__link {
+  color: inherit;
+  text-decoration: none;
+}
+.c-pcard__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.c-pcard .c-heart,
+.c-pcard__cta {
+  position: relative;
+  z-index: 1;
+}
+.c-pcard .c-heart {
+  position: absolute;
+  z-index: 2;
+}
+.c-heart[aria-pressed='true'] {
+  background: var(--c-primary);
+  color: var(--color-text-on-brand);
+}
+
+/* Routine */
+.c-daypick {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.c-daypick__date input {
+  height: 38px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-card-border);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  color: var(--c-text);
+}
+.c-rhero {
+  position: relative;
+  border-radius: var(--c-radius);
+  overflow: hidden;
+  min-height: 183px;
+  color: var(--color-text-on-brand);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 18px;
+}
+.c-rhero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+}
+.c-rhero__copy,
+.c-rhero__strip {
+  position: relative;
+  z-index: 1;
+}
+.c-rhero__title {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.1538em;
+  white-space: pre-line;
+  margin: 0 0 6px;
+  color: var(--c-title);
+}
+@media (min-width: 1024px) {
+  .c-rhero__title {
+    font-size: var(--text-section);
+  }
+}
+.c-rhero__sub {
+  font-size: var(--text-body-sm);
+  color: var(--c-muted);
+  max-width: 60%;
+  margin: 0;
+}
+.c-rhero__strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--c-text);
+  font-size: var(--text-caption);
+  margin-top: 18px;
+}
+.c-rhero__segs {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+}
+.c-rhero__segs i {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-xs);
+  background: #ead7d3;
+  transition: background 0.3s;
+}
+.c-rhero__segs i.is-on {
+  background: var(--c-primary);
+}
+.c-step__link {
+  display: grid;
+  gap: 2px;
+  color: inherit;
+  text-decoration: none;
+}
+.c-step.is-missing {
+  background: transparent;
+  border: 1px dashed var(--c-card-border);
+}
+.c-step.is-missing .c-step__name,
+.c-step.is-missing .c-step__thumb {
+  opacity: 0.55;
+}
+.c-check {
+  cursor: pointer;
+}
+.c-check:disabled {
+  cursor: default;
+}
+.c-check--dashed {
+  border-style: dashed;
+}
+.c-row--link {
+  color: inherit;
+  text-decoration: none;
+  align-items: center;
+}
+.c-row__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body-sm);
+}
+.c-budget-best {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-divider);
+}
+.c-plink {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--c-card-border);
+  color: inherit;
+  text-decoration: none;
+}
+.c-plink > span:first-child {
+  display: grid;
+  min-width: 0;
+}
+.c-plink__name {
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c-bullets {
+  margin: 0;
+  padding-left: 18px;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+.c-picknotes {
+  display: grid;
+  gap: 8px;
+}
+.c-picknotes + .c-link {
+  display: inline-block;
+  margin-top: 12px;
+}
+.c-phero {
+  position: relative;
+  border-radius: var(--c-radius);
+  overflow: hidden;
+  background: var(--color-surface);
+  aspect-ratio: 353 / 251;
+  display: grid;
+  place-items: center;
+}
+.c-phero > img {
+  max-width: 70%;
+  max-height: 85%;
+  object-fit: contain;
+}
+.c-phero__chip {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(6px);
+  font-size: var(--text-caption);
+}
+.c-phero__chip img {
+  width: 14px;
+  height: 14px;
+}
+.c-howto {
+  margin: 0;
+  padding: 14px 18px 14px 36px;
+  display: grid;
+  gap: 10px;
+  font-size: var(--text-body);
+  color: var(--c-text);
+}
+.c-tip {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--c-note);
+  font-size: var(--text-body-sm);
+  line-height: 1.45;
+}
+.c-tip img {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.c-tip p {
+  margin: 0;
+}
+
+/* Shop */
+.c-shop-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  gap: 12px;
+  padding: 12px 0 10px;
+  margin-bottom: 8px;
+  background: var(--c-bg-home);
+}
+.c-shop-block {
+  margin-top: 24px;
+}
+.c-shop-block > .c-body {
+  margin: 4px 0 12px;
+}
+.c-shop-block > .c-h3 + .c-grid {
+  margin-top: 12px;
+}
+
+/* Product page */
+.c-pdp__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.c-heart--static {
+  position: static;
+  box-shadow: var(--c-shadow);
+}
+.c-pdp__photo {
+  position: relative;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  box-shadow: var(--c-shadow);
+}
+.c-pdp__photo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.c-pdp__info {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.c-pdp__info .c-h3 {
+  margin-top: 12px;
+}
+.c-pdp__name {
+  font-size: var(--text-page);
+  line-height: 1.1429em;
+}
+.c-price--lg {
+  font-size: var(--text-heading);
+}
+.c-pdp__rating {
+  color: var(--c-text);
+  text-decoration: none;
+  font-size: var(--text-body-sm);
+}
+.c-forskin {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--c-summary);
+}
+.c-chips--wrap {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.c-ticks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: var(--text-body);
+  color: var(--c-text);
+}
+.c-ticks svg {
+  color: var(--c-primary);
+  vertical-align: -2px;
+  margin-right: 6px;
+}
+.c-pdp__acc {
+  margin-top: 8px;
+}
+.c-btnrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.c-pdp__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: var(--text-body-sm);
+}
+
+/* Cart and checkout */
+.c-cartline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: var(--c-radius);
+  background: var(--color-surface);
+  box-shadow: var(--c-shadow);
+  color: inherit;
+  text-decoration: none;
+}
+.c-cartline--flat {
+  box-shadow: none;
+  padding: 8px 0;
+  border-radius: 0;
+  background: transparent;
+}
+.c-cartline.is-unavailable {
+  opacity: 0.75;
+}
+.c-cartline__photo {
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--c-divider);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.c-cartline--flat .c-cartline__photo {
+  width: 56px;
+  height: 56px;
+}
+.c-cartline__photo img {
+  max-width: 88%;
+  max-height: 88%;
+  object-fit: contain;
+}
+.c-cartline__info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.c-cartline__info .c-kicker {
+  margin: 0;
+}
+.c-cartline__name {
+  font-size: var(--text-body);
+  color: var(--c-product-text);
+  text-decoration: none;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.c-row--total {
+  border-bottom: 0;
+  font-size: var(--text-body-lg);
+}
+.c-row--total .c-row__label {
+  color: var(--c-text);
+  font-weight: 600;
+}
+.c-row--total .c-row__value,
+.c-total {
+  color: var(--c-total);
+  font-weight: 600;
+}
+.c-phone {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 10px;
+  align-items: start;
+}
+.c-ship {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.c-ship__text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.c-ship__price {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--c-text);
+  max-width: 40%;
+  text-align: right;
+}
+.c-paymethod {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 500;
+  color: var(--c-text);
+}
+.c-agree {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  font-size: var(--text-body-sm);
+}
+.c-agree input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.c-agree__box {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--c-card-border);
+  background: var(--color-surface);
+  display: grid;
+  place-items: center;
+  color: var(--color-text-on-brand);
+  flex-shrink: 0;
+}
+.c-agree input:checked + .c-agree__box {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+}
+.c-agree input:focus-visible + .c-agree__box {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+.c-agree.is-error .c-agree__box {
+  border-color: var(--c-danger);
+}
+.c-pay {
+  width: min(100%, 460px);
+}
+.c-pay__element {
+  min-height: 120px;
+  margin: 12px 0;
+}
+.c-placed {
+  overflow: hidden;
+}
+.c-placed__leaf {
+  position: absolute;
+  width: 120px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.c-placed__leaf--right {
+  top: 0;
+  right: 0;
+}
+.c-placed__leaf--left {
+  top: 180px;
+  left: 0;
+}
+.c-placed__head {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+.c-placed__mark {
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-round);
+  background: var(--c-primary);
+  color: var(--color-text-on-brand);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 10px var(--c-primary-20);
+}
+.c-placed__eta {
+  display: grid;
+  gap: 2px;
+  min-width: 240px;
+}
+
+/* Profile */
+.c-profilehead {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.c-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-round);
+  background: var(--c-summary);
+  color: var(--c-primary);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.c-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-skinsum {
+  position: relative;
+  border-radius: var(--c-radius);
+  overflow: hidden;
+  padding: 18px;
+  background: var(--c-summary);
+}
+.c-skinsum__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.5;
+}
+.c-skinsum__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.c-skinsum__grid div {
+  display: grid;
+  gap: 4px;
+}
+.c-skinsum__grid span {
+  font-size: var(--text-caption);
+  color: var(--c-muted);
+}
+.c-skinsum__grid strong {
+  font-size: var(--text-body);
+  color: var(--c-text);
+}
+.c-menu {
+  display: grid;
+  border-radius: var(--c-radius);
+  background: var(--color-surface);
+  box-shadow: var(--c-shadow);
+  overflow: hidden;
+}
+.c-menu__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--c-divider);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--c-muted);
+}
+.c-menu__row:last-child {
+  border-bottom: 0;
+}
+.c-menu__row:hover {
+  background: var(--c-card);
+}
+.c-menu__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-round);
+  background: var(--c-summary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.c-menu__icon img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.c-menu__text {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.c-menu__text strong {
+  font-size: var(--text-body-md);
+  font-weight: 500;
+  color: var(--c-text);
+}
+.c-desktop-only {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .c-desktop-only {
+    display: block;
+  }
+  .c-mobile-only {
+    display: none !important;
+  }
+}
+
+/* Track order */
+.c-agree p,
+.c-agree .c-legal {
+  margin: 0 !important;
+  text-align: left !important;
+  line-height: 20px;
+}
+.c-two > *,
+.c-phone > *,
+.c-home__grid > * {
+  min-width: 0;
+}
+.c-field__box select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+/* A select drawn with its own chevron icon hides the browser arrow, so only one arrow shows. */
+.c-field__box select:has(+ svg) {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+@media (max-width: 1023px) {
+  .c-app:has(.c-shell) .c-preview-note {
+    top: auto;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    right: 10px;
+  }
+}
+.c-field__box input {
+  min-width: 0;
+  width: 100%;
+}
+.c-field__box {
+  min-width: 0;
+}
+
+/* ---------- Desktop onboarding: the app's own visual, framed on the right; everything else on the left ---------- */
+@media (min-width: 1024px) {
+  .c-flow--split .c-flow__aside.c-aside {
+    display: grid;
+    padding: 24px 24px 24px 0;
+  }
+  .c-aside::after {
+    display: none;
+  }
+  .c-flow--split .c-flow__col {
+    max-width: 520px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  /* The visual moves to the right panel, so the left column keeps only the text and controls. */
+  .c-flow--split .c-qhero,
+  .c-flow--split .c-flow__inline-visual {
+    display: none;
+  }
+  .c-flow--split .c-qhero + .c-h3 {
+    margin-top: 8px !important;
+    font-size: var(--text-display);
+    line-height: 1.1875em;
+  }
+  .c-flow__col--center {
+    justify-content: center;
+  }
+  .c-flow__col--center .c-flow__spacer {
+    flex: 0 0 40px;
+  }
+}
+.c-aside__media {
+  position: relative;
+  min-height: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--c-card);
+  box-shadow: 0 18px 40px -24px rgba(59, 42, 46, 0.35);
+  animation: c-aside-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.c-aside__media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The before/after slider fills the frame instead of its phone size. */
+.c-aside__media .c-ba {
+  max-width: none;
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.c-aside__media.is-captioned::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Soft shade from the bottom-left corner, just enough to keep the caption readable. */
+  background: linear-gradient(to top right, rgba(30, 22, 26, 0.55) 0%, rgba(30, 22, 26, 0.18) 35%, rgba(30, 22, 26, 0) 60%);
+}
+.c-aside__caption {
+  position: absolute;
+  left: 36px;
+  right: 36px;
+  bottom: 32px;
+  z-index: 1;
+  font-family: var(--c-brand);
+  font-size: 34px;
+  line-height: 1.15;
+  color: var(--color-text-on-brand);
+  text-shadow: 0 1px 12px rgba(30, 22, 26, 0.25);
+}
+@media (min-width: 1024px) {
+  .c-aside__caption {
+    font-size: var(--text-display);
+  }
+}
+@keyframes c-aside-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-aside__media {
+    animation: none;
+  }
+}
+/* The app's logo file is a square with wide margins; the frame shows just the wordmark (about x 85-745, y 245-580 of 828). */
+.c-welcome-logo {
+  --w: 220px;
+  width: var(--w);
+  height: calc(var(--w) * 335 / 660);
+  margin: 0 auto;
+  overflow: hidden;
+}
+.c-welcome-logo img {
+  width: calc(var(--w) * 828 / 660);
+  max-width: none;
+  margin: calc(var(--w) * -245 / 660) 0 0 calc(var(--w) * -85 / 660);
+  mix-blend-mode: multiply;
+}
+@media (min-width: 1024px) {
+  .c-welcome-logo {
+    --w: 300px;
+    margin: 0 0 16px;
+  }
+}
+/* Face-scan question, desktop: one blush background, the portrait blended in on the right, text and actions centred on the left. */
+@media (min-width: 1024px) {
+  .c-flow--scan {
+    background: linear-gradient(120deg, var(--color-background-scan) 0%, #fbeceb 55%, #f6e1e0 100%) !important;
+  }
+  .c-flow--scan .c-flow__col {
+    max-width: 640px;
+    padding-left: 56px;
+    padding-right: 24px;
+  }
+  .c-flow--scan .c-h1 {
+    margin-top: auto;
+    font-size: var(--text-display);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .c-flow--scan .c-h1 + .c-body {
+    margin-top: 16px !important;
+    font-size: var(--text-body-lg);
+    line-height: 1.45;
+  }
+  .c-flow--scan .c-flow__spacer {
+    flex: 0 0 36px;
+  }
+  .c-flow--scan .c-scancta {
+    margin-bottom: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent !important;
+  }
+  .c-flow--scan .c-features {
+    margin-bottom: 32px;
+    padding: 24px 8px;
+    gap: 0;
+    border-radius: var(--radius-xl);
+    background: rgba(255, 255, 255, 0.55);
+    font-size: var(--text-body);
+    line-height: 1.3;
+  }
+  .c-flow--scan .c-features li {
+    gap: 12px;
+    padding: 0 8px;
+  }
+  .c-flow--scan .c-features li + li {
+    border-left: 1px solid rgba(156, 100, 112, 0.14);
+  }
+  .c-flow--scan .c-features span {
+    width: 60px;
+    height: 60px;
+  }
+  .c-flow--scan .c-scancta .c-link {
+    font-size: var(--text-body-md);
+  }
+  .c-flow--scan .c-flow__aside.c-aside {
+    padding: 0;
+    justify-items: center;
+  }
+  /* Keep the app's 3:4 framing so the brackets sit around the face; fade the edges into the background. */
+  .c-flow--scan .c-aside__media {
+    height: 100%;
+    aspect-ratio: 3 / 4;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%), linear-gradient(to top, transparent 0, #000 18%);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent 0, #000 22%), linear-gradient(to top, transparent 0, #000 18%);
+    mask-composite: intersect;
+  }
+}
+/* ---------- Scan steps after the intro: consent, face scan, photo review, analysing (the app's scan screens) ---------- */
+.c-scanflow {
+  background: var(--c-bg-scan);
+}
+.c-scanflow__col {
+  --c-flow-bg: var(--c-bg-scan);
+  padding-top: 24px;
+}
+.c-scanflow__back {
+  height: 44px;
+  margin-left: -8px;
+}
+.c-scanflow__eyebrow {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: var(--text-caption);
+  letter-spacing: 0.01em;
+  color: var(--c-accent);
+}
+.c-scanflow__title {
+  margin: 8px 0 0;
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.1em;
+  color: var(--c-title);
+}
+@media (min-width: 1024px) {
+  .c-scanflow__title {
+    font-size: var(--text-display);
+  }
+}
+@media (min-width: 1024px) {
+  .c-scanflow__col {
+    max-width: 560px;
+    padding-top: 40px;
+  }
+  .c-scanflow__title {
+    font-size: var(--text-display);
+    line-height: 1.0769em;
+    text-align: center;
+  }
+}
+
+/* Consent */
+.c-consent__points {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+.c-consent__point {
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.c-consent__point h2 {
+  margin: 0;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  color: var(--c-title);
+}
+.c-consent__point p {
+  margin: 4px 0 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+.c-consent__check {
+  position: relative;
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  margin-top: 20px;
+  font-size: var(--text-body-sm);
+  line-height: 1.5;
+  color: var(--c-text);
+  cursor: pointer;
+}
+.c-consent__check input {
+  position: absolute;
+  opacity: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.c-consent__box {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--c-accent);
+  background: var(--color-surface);
+}
+.c-consent__box svg {
+  opacity: 0;
+}
+.c-consent__check input:checked + .c-consent__box {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+}
+.c-consent__check input:checked + .c-consent__box svg {
+  opacity: 1;
+}
+.c-consent__check input:focus-visible + .c-consent__box {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+
+/* Face scan: the camera in a circle, ringed by ticks that light up as the head turns (the app's FaceScanRing) */
+.c-facescan__title {
+  margin: 10px 0 0;
+  text-align: center;
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.2em;
+  color: var(--c-title);
+}
+@media (min-width: 1024px) {
+  .c-facescan__title {
+    font-size: var(--text-page);
+  }
+}
+.c-facescan__middle {
+  display: grid;
+  justify-items: center;
+  padding-top: 24px;
+}
+.c-ring {
+  --cam: 268px;
+  --outer: calc(var(--cam) + 68px);
+  position: relative;
+  width: var(--outer);
+  height: var(--outer);
+}
+@media (min-width: 1024px) {
+  .c-ring {
+    --cam: 340px;
+  }
+}
+.c-ring__slot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.c-ring__tick {
+  position: absolute;
+  left: calc(50% - 2px);
+  top: 0;
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+  background: var(--c-track);
+  transform: scaleY(0.64);
+  transform-origin: bottom;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.32s;
+}
+.c-ring__tick.is-lit {
+  background: var(--c-accent);
+  transform: scaleY(1);
+}
+.c-ring__camera {
+  position: absolute;
+  inset: 34px;
+  border-radius: var(--radius-round);
+  overflow: hidden;
+  background: #e8cfc6;
+}
+.c-ring__camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+.c-ring__done {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(252, 242, 238, 0.55);
+  opacity: 0;
+  transition: opacity 0.35s 0.15s;
+}
+.c-ring__done svg {
+  transform: scale(0.7);
+  transition: transform 0.35s 0.15s;
+}
+.c-ring__done.is-on {
+  opacity: 1;
+}
+.c-ring__done.is-on svg {
+  transform: scale(1);
+}
+.c-facescan__status {
+  margin-top: 16px;
+  text-align: center;
+}
+.c-facescan__percent {
+  min-height: 20px;
+  margin: 0;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  color: var(--c-accent);
+}
+.c-facescan__hint {
+  min-height: 42px;
+  margin: 4px 0 0;
+  font-size: var(--text-body-md);
+  line-height: 1.4em;
+  color: var(--c-title);
+}
+.c-facescan__actions {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  margin-top: auto;
+  padding-top: 16px;
+}
+.c-facescan__actions .c-link {
+  min-height: 28px;
+  font-size: var(--text-body-md);
+}
+
+/* Photo review */
+.c-review__frame {
+  position: relative;
+  /* Shrinks on short screens so the caption and both buttons stay in view, as the app does. */
+  width: min(100%, 353px, calc((100dvh - 390px) * 353 / 438));
+  min-width: 200px;
+  aspect-ratio: 353 / 438;
+  margin: 24px auto 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: #e8cfc6;
+}
+.c-review__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.c-review__caption {
+  margin: 16px 0 0;
+  text-align: center;
+  font-size: var(--text-caption);
+  color: var(--c-muted);
+}
+.c-review__actions {
+  display: grid;
+  gap: 14px;
+}
+
+/* Analysing */
+.c-analysing__orb {
+  width: 185px;
+  height: 182px;
+  margin: 24px auto 0;
+  mix-blend-mode: darken;
+  animation: c-orb-turn 12s linear infinite, c-orb-pulse 3.2s ease-in-out infinite;
+}
+@keyframes c-orb-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes c-orb-pulse {
+  50% {
+    scale: 1.04;
+  }
+}
+.c-analysing__steps {
+  display: grid;
+  gap: 18px;
+  margin: 24px 0 0;
+  padding: 24px 25px;
+  list-style: none;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--c-card-border);
+  background: #fffaf8;
+  font-size: var(--text-body-md);
+}
+.c-analysing__steps li {
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  color: var(--c-text);
+}
+.c-analysing__steps li.is-active {
+  color: var(--c-primary);
+}
+.c-analysing__steps li.is-pending {
+  color: var(--c-muted);
+  opacity: 0.6;
+}
+.c-analysing__icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-round);
+  border: 1.5px solid var(--c-track);
+}
+.is-done .c-analysing__icon {
+  border: 0;
+}
+.is-active .c-analysing__icon {
+  border: 2px solid var(--c-primary-20);
+  border-top-color: var(--c-primary);
+  animation: c-spin 0.9s linear infinite;
+}
+@keyframes c-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.c-analysing__track {
+  height: 4px;
+  margin-top: 24px;
+  border-radius: var(--radius-xl);
+  background: var(--c-track);
+  overflow: hidden;
+}
+.c-analysing__track div {
+  height: 100%;
+  background: var(--c-accent);
+  transform-origin: left;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.c-analysing__note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 22px;
+  padding: 12px 18px 12px 21px;
+  min-height: 66px;
+  border-radius: var(--radius-lg);
+  background: var(--c-note);
+}
+.c-analysing__note p {
+  margin: 0;
+  font-size: var(--text-body-md);
+  line-height: 1.4;
+  color: var(--c-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-analysing__orb,
+  .is-active .c-analysing__icon {
+    animation: none;
+  }
+}
+/* The orb blends (darken) with what is behind it inside the column, so the column carries the page colour. */
+.c-analysing {
+  background: var(--c-bg-scan);
+}
+
+/* ---------- Desktop, after the questions: work on the left, what to read or see on the right ---------- */
+@media (min-width: 1024px) {
+  .c-scanflow.c-flow--split {
+    background: linear-gradient(120deg, var(--color-background-scan) 0%, #fbeceb 55%, #f6e1e0 100%);
+  }
+  .c-scanflow.c-flow--split .c-analysing {
+    background: transparent;
+  }
+  .c-flow--split .c-scanflow__col {
+    max-width: 520px;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  .c-flow--split .c-scanflow__back {
+    position: absolute;
+    top: 32px;
+    left: 24px;
+  }
+  /* Text columns read left-aligned, like the question screens; the face scan stays centred on its ring. */
+  .c-flow--split .c-scanflow__col:not(.c-facescan) .c-scanflow__eyebrow,
+  .c-flow--split .c-scanflow__col:not(.c-facescan) .c-scanflow__title,
+  .c-flow--split .c-review .c-facescan__title,
+  .c-flow--split .c-review .c-review__caption {
+    text-align: left;
+  }
+  .c-flow--split .c-review .c-review__actions {
+    margin-top: 32px;
+  }
+  .c-flow--split .c-facescan {
+    justify-content: center;
+  }
+  .c-flow--split .c-facescan .c-facescan__middle {
+    flex: 0 0 auto;
+  }
+
+  /* Right half: a framed photo over a panel of the app's own text. */
+  .c-flow--split .c-know {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 24px 24px 0;
+  }
+  .c-know__photo {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 200px;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: 0 18px 40px -24px rgba(59, 42, 46, 0.35);
+    animation: c-aside-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .c-know__photo img {
+    position: absolute;
+    inset: 0;
+  }
+  .c-know__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .c-know__grid .c-consent__point {
+    padding: 20px;
+    border-radius: var(--radius-xl);
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .c-know__steps {
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    border-radius: var(--radius-xl);
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .c-know__steps li {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    color: var(--c-muted);
+    transition: background-color 0.3s, color 0.3s;
+  }
+  .c-know__steps li.is-current {
+    background: var(--color-surface);
+    color: var(--c-title);
+    box-shadow: 0 8px 24px -16px rgba(59, 42, 46, 0.4);
+  }
+  .c-know__steps h2 {
+    margin: 2px 0 2px;
+    font-family: var(--c-heading);
+    font-size: var(--text-heading);
+    font-weight: 700;
+    color: inherit;
+  }
+  .c-know__steps p {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: 1.45;
+  }
+  .c-know__num {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-round);
+    border: 1.5px solid var(--c-track);
+    font-size: var(--text-body);
+    font-weight: 600;
+  }
+  .is-current .c-know__num,
+  .is-done .c-know__num {
+    border-color: var(--c-accent);
+    background: var(--c-accent);
+    color: var(--color-text-on-brand);
+  }
+
+  /* Analysing: the app's orb turns over the photo being read. */
+  .c-aside__orb {
+    position: absolute;
+    left: 50%;
+    bottom: 40px;
+    width: 168px;
+    height: 168px;
+    margin-left: -84px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--radius-round);
+    /* The orb image has a light square behind it; on the page colour (darken blend) it disappears, as in the app. */
+    background: var(--c-bg-scan);
+    box-shadow: 0 0 0 10px rgba(252, 242, 238, 0.45), 0 18px 40px -16px rgba(59, 42, 46, 0.45);
+  }
+  .c-flow__aside .c-aside__orb img {
+    width: 200px;
+    height: 197px;
+    margin: 0;
+    object-fit: contain;
+  }
+
+  /* Skin profile: the results scroll on the right, the account actions stay put on the left. */
+  .c-flow--split .c-know--scroll {
+    display: block;
+    padding: 40px 32px 40px 8px;
+    overflow-y: auto;
+  }
+  .c-know--scroll .c-preview-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .c-preview .c-flow__col .c-h1 {
+    font-size: var(--text-display);
+    line-height: 1.1;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* The old full-bleed shade is for photos only; the panels keep their own colours. */
+  .c-know::after {
+    display: none;
+  }
+  .c-flow--split .c-review .c-facescan__title {
+    font-size: var(--text-display);
+    line-height: 1.1;
+  }
+  .c-flow--split .c-know--scroll {
+    display: flex;
+    flex-direction: column;
+  }
+  .c-know--scroll > :first-child {
+    margin-top: auto;
+  }
+  .c-know--scroll > :last-child {
+    margin-bottom: auto;
+  }
+  .c-preview .c-flow__footer {
+    position: static;
+    background: none;
+  }
+}
+
+/* Consent on a computer: the four points as a list of icon cards, no photo. */
+@media (min-width: 1024px) {
+  .c-flow--split .c-know:has(.c-know__list) {
+    justify-content: center;
+    padding: 40px 56px 40px 16px;
+  }
+  .c-know__list {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .c-know__list li {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    padding: 24px 28px;
+    border-radius: var(--radius-xl);
+    background: rgba(255, 255, 255, 0.7);
+    box-shadow: 0 12px 32px -24px rgba(59, 42, 46, 0.3);
+  }
+  .c-know__list h2 {
+    margin: 0 0 4px;
+    font-family: var(--c-heading);
+    font-size: var(--text-section);
+    font-weight: 700;
+    color: var(--c-title);
+  }
+  .c-know__list p {
+    margin: 0;
+    font-size: var(--text-body-md);
+    line-height: 1.5;
+    color: var(--c-muted);
+  }
+  .c-know__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-lg);
+    background: rgba(156, 100, 112, 0.1);
+    color: var(--c-primary);
+  }
+}
+
+/* Consent on a computer: one centred 1200px band, text and choices left (45%), the four points right (55%). */
+@media (min-width: 1024px) {
+  .c-flow.c-consent {
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    column-gap: 56px;
+    padding: 0 max(40px, calc((100vw - 1200px) / 2));
+  }
+  .c-consent .c-scanflow__col {
+    max-width: none;
+    margin: 0;
+    padding: 40px 0;
+  }
+  .c-consent .c-scanflow__back {
+    top: 28px;
+    left: -8px;
+  }
+  .c-flow--split.c-consent .c-know {
+    padding: 40px 0;
+  }
+  .c-consent .c-scanflow__eyebrow {
+    margin-top: 0;
+    font-size: var(--text-body);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .c-consent .c-scanflow__title {
+    margin-top: 12px;
+    font-size: var(--text-display);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .c-consent .c-consent__check {
+    gap: 18px;
+    margin-top: 28px;
+    font-size: var(--text-body-lg);
+    line-height: 1.45;
+  }
+  .c-consent .c-consent__check + .c-consent__check {
+    margin-top: 24px;
+  }
+  .c-consent .c-consent__check input,
+  .c-consent .c-consent__box {
+    width: 28px;
+    height: 28px;
+  }
+  .c-consent .c-consent__box {
+    border-radius: 7px;
+    border-color: rgba(156, 100, 112, 0.45);
+  }
+  .c-consent .c-scanflow__col > div:has(> .c-btn) {
+    margin-top: 36px !important;
+  }
+  .c-consent .c-scanflow__col .c-btn {
+    height: var(--control-h-lg);
+  }
+  .c-consent .c-scanflow__col .c-link {
+    color: var(--c-primary);
+    font-size: var(--text-body-lg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* Face scan, mobile: the desktop-only pieces stay hidden. */
+.c-facescan__intro,
+.c-facescan__brackets,
+.c-facescan__statusicon,
+.c-facescan__pickicon {
+  display: none;
+}
+/* Face scan on a computer: the step and tips on the left, the camera on the right, the photo option underneath. */
+@media (min-width: 1024px) {
+  .c-facescan-page {
+    background: linear-gradient(120deg, var(--color-background-scan) 0%, #fbeceb 55%, #f6e1e0 100%);
+  }
+  .c-facescan-page .c-facescan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'back back' 'intro middle' 'actions actions';
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    column-gap: 72px;
+    max-width: 1200px;
+    padding: 32px 40px 40px;
+  }
+  .c-facescan-page .c-scanflow__back {
+    grid-area: back;
+    position: static;
+  }
+  .c-facescan-page .c-facescan > .c-scanflow__eyebrow,
+  .c-facescan-page .c-facescan > .c-facescan__title {
+    display: none;
+  }
+  .c-facescan__intro {
+    display: block;
+    grid-area: intro;
+  }
+  .c-facescan__intro .c-scanflow__eyebrow {
+    margin: 0;
+    text-align: left;
+    font-size: var(--text-body);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+  .c-facescan__big {
+    margin: 12px 0 0;
+    font-family: var(--c-heading);
+    font-weight: 700;
+    font-size: var(--text-display);
+    line-height: 1.05;
+    color: var(--c-title);
+  }
+  .c-facescan__lead {
+    margin: 18px 0 0;
+    font-size: var(--text-card);
+    line-height: 1.5;
+    color: var(--c-muted);
+  }
+  .c-facescan__tips {
+    display: grid;
+    gap: 22px;
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .c-facescan__tips li {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+  }
+  .c-facescan__tips h2 {
+    margin: 0 0 2px;
+    font-family: var(--c-heading);
+    font-size: var(--text-heading);
+    font-weight: 700;
+    color: var(--c-title);
+  }
+  .c-facescan__tips p {
+    margin: 0;
+    font-size: var(--text-body-md);
+    color: var(--c-muted);
+  }
+  .c-facescan-page .c-facescan__middle {
+    grid-area: middle;
+    padding-top: 0;
+  }
+  .c-facescan-page .c-ring {
+    --cam: min(360px, calc(100dvh - 330px));
+  }
+  .c-facescan__brackets {
+    display: block;
+    inset: 22%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .c-facescan-page .c-facescan__status {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    justify-content: center;
+    min-width: 340px;
+    margin-top: 20px;
+    padding: 14px 24px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .c-facescan__statusicon {
+    display: block;
+    flex: none;
+    color: var(--c-primary);
+  }
+  .c-facescan-page .c-facescan__percent:empty {
+    display: none;
+  }
+  .c-facescan-page .c-facescan__percent,
+  .c-facescan-page .c-facescan__hint {
+    min-height: 0;
+    margin: 0;
+    font-size: var(--text-body-lg);
+  }
+  .c-facescan-page .c-facescan__actions {
+    grid-area: actions;
+    padding-top: 32px;
+  }
+  .c-facescan-page .c-facescan__pick {
+    display: inline-flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    min-width: 400px;
+    height: 60px;
+    border: 1.5px solid var(--c-primary);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-body-lg);
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.3);
+  }
+  .c-facescan__pickicon {
+    display: block;
+  }
+  .c-facescan-page .c-facescan__actions .c-btn {
+    min-width: 400px;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Dark until the camera picture arrives, as in the mock-up. */
+  .c-facescan-page .c-ring__camera {
+    background: #2b2326;
+  }
+}
+
+/* Sign in / sign up on a computer: form centred on the left, the model photo framed on the right, one soft background. */
+@media (min-width: 1024px) {
+  .c-flow--split.c-auth {
+    background: linear-gradient(120deg, #fdf8f6 0%, #fbeeeb 60%, #f7e4e2 100%);
+  }
+  .c-auth .c-flow__col--center {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .c-auth .c-flow__col--center .c-auth__hero {
+    height: auto;
+    padding: 56px 0 8px;
+    background: none;
+  }
+  .c-auth .c-auth__heading {
+    position: static;
+  }
+  .c-auth .c-auth__back {
+    top: 0;
+  }
+  .c-auth .c-auth__card {
+    margin-top: 24px;
+  }
+  /* The photo has a white studio backdrop; framed, it reads as a portrait card instead of a seam. */
+  .c-auth .c-aside__media {
+    background: var(--color-surface);
+  }
+  .c-auth .c-aside__media > img {
+    object-position: 60% 30%;
+  }
+}
+
+/* Sign in / sign up: the model blends into the page like the website hero (no frame). */
+@media (min-width: 1024px) {
+  .c-auth .c-auth__visual {
+    position: relative;
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .c-auth .c-auth__visual::after {
+    display: none;
+  }
+  .c-auth__halo {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 4%;
+    aspect-ratio: 1;
+    border-radius: var(--radius-round);
+    background: radial-gradient(closest-side, rgba(255, 182, 176, 0.32), rgba(255, 182, 176, 0) 100%);
+    filter: blur(10px);
+  }
+  .c-auth__visual img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0) 97%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 66%, rgba(0, 0, 0, 0) 97%);
+  }
+}
+
+/* Field states: one ring on the box, matching error ring, and no yellow autofill fill. */
+.c-field__box {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.c-field__box:focus-within > svg {
+  color: var(--c-primary);
+}
+.c-field__box.is-error,
+.c-field__box.is-error:focus-within {
+  box-shadow: 0 0 0 3px rgba(200, 60, 60, 0.12);
+}
+.c-field__box input:-webkit-autofill,
+.c-field__box input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 40px #fff inset;
+  -webkit-text-fill-color: var(--c-text);
+  caret-color: var(--c-text);
+}
+/* Shop search and free-text boxes follow the same focus look. */
+.c-search,
+.c-textarea {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.c-search:focus-within,
+.c-app .c-textarea:focus-visible {
+  outline: 0;
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 3px rgba(156, 100, 112, 0.14);
+}
+.c-app .c-search input:focus-visible {
+  outline: 0;
+}
+
+/* ---------- Desktop pass: pages with a single column of content ---------- */
+@media (min-width: 1024px) {
+  .c-orders {
+    display: grid;
+  }
+  /* The order confirmation reads as one centred receipt. */
+  .c-placed {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+}
+
+/* ---------- Home dashboard ---------- */
+/* Phone: the app's single column, in the app's order. */
+.c-dash {
+  display: grid;
+  gap: 16px;
+}
+.c-dash__block {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.c-dash__block > * {
+  flex: 1;
+}
+.c-dash .c-home-section {
+  display: flex;
+  flex-direction: column;
+}
+.c-dash .c-home-section .c-section-title {
+  margin: 0 0 10px;
+}
+.c-dash .c-home-section > :last-child {
+  flex: 1;
+}
+.c-dash .c-home-section > .c-home__note {
+  flex: none;
+}
+/* A short card next to a tall one keeps its own height, at the top of its cell. */
+.c-dash__block[data-fill="no"] > *,
+.c-dash__block[data-fill="no"] .c-home-section > :last-child {
+  flex: none;
+}
+.c-home__ritualbar {
+  margin: 14px 0 12px;
+}
+.c-home .c-home__bell {
+  position: relative;
+  flex-shrink: 0;
+  background: var(--color-surface);
+  box-shadow: 0 4px 4px rgba(156, 100, 112, 0.11);
+}
+.c-home__dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-status-badge);
+  border: 1px solid var(--color-background-page);
+}
+.c-home__hello {
+  min-width: 0;
+}
+
+/* Tablet and up: a 12-column grid. Pairs share a row and the same height. */
+@media (min-width: 760px) {
+  .c-dash {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+  .c-dash__block[data-tablet="12"] {
+    grid-column: span 12;
+  }
+  .c-dash__block[data-tablet="6"] {
+    grid-column: span 6;
+  }
+  /* The guest's picks sit beside the diary and the save-profile card; dense packing fills the cell under the diary. */
+  .c-dash {
+    grid-auto-flow: row dense;
+  }
+  .c-dash__block[data-rows="2"] {
+    grid-row: span 2;
+  }
+  .c-dash__block[data-fill="no"] {
+    align-self: start;
+  }
+  /* Two picks across a wide column: a calmer product photo, not a poster. */
+  .c-dash .c-pcard__photo {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .c-dash .c-pcard__photo img {
+    height: 100%;
+    width: auto;
+  }
+}
+
+/* Desktop: the hierarchy of the app, laid out for a wide screen. */
+@media (min-width: 1200px) {
+  .c-dash {
+    gap: 24px;
+  }
+  .c-dash__block[data-span="4"] { grid-column: span 4; }
+  .c-dash__block[data-span="5"] { grid-column: span 5; }
+  .c-dash__block[data-span="7"] { grid-column: span 7; }
+  .c-dash__block[data-span="8"] { grid-column: span 8; }
+  .c-dash__block[data-span="12"] { grid-column: span 12; }
+}
+@media (min-width: 1024px) {
+  .c-home .c-home__bell {
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+  }
+  .c-home__head {
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .c-home__title {
+    font-size: var(--text-display);
+    line-height: 1.15em;
+    color: var(--color-text-heading);
+  }
+  .c-dash .c-section-title .c-h3 {
+    font-size: var(--text-section);
+    line-height: 1.2727em;
+    color: var(--color-text-heading);
+  }
+  /* The skin snapshot leads: a larger portrait and more room for its scores. */
+  .c-dash .c-snapshot {
+    padding: 20px;
+    gap: 24px;
+    height: 100%;
+  }
+  .c-dash .c-snapshot__photo {
+    width: 148px;
+    height: 184px;
+    border-radius: var(--radius-md);
+  }
+  .c-dash .c-snapshot__title {
+    font-size: var(--text-section);
+    line-height: 1.1538em;
+  }
+  .c-dash .c-snapshot__tile {
+    padding: 12px 14px;
+    font-size: var(--text-body-sm);
+  }
+  .c-dash .c-snapshot__links {
+    align-self: end;
+    padding-top: 8px;
+    font-size: var(--text-body);
+  }
+  .c-dash .c-snapshot__copy {
+    align-content: stretch;
+    grid-template-rows: auto auto auto 1fr;
+  }
+  .c-dash .c-badgecard {
+    padding: 20px 22px;
+  }
+  .c-dash .c-badgecard__title {
+    font-size: var(--text-section);
+    line-height: 1.1818em;
+  }
+  /* Skin focus beside the snapshot: its words centred in the card's height, at a readable measure. */
+  .c-dash__block[data-span="5"] > .c-badgecard {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .c-dash .c-badgecard > .c-body,
+  .c-dash .c-emptycard .c-body {
+    max-width: 60ch;
+  }
+  .c-dash .c-emptycard {
+    padding: 22px;
+    align-content: start;
+  }
+  .c-dash .c-week {
+    padding: 20px 22px;
+  }
+  .c-dash .c-week__bars {
+    margin-top: 22px;
+  }
+  .c-dash .c-week__bar {
+    width: 26px;
+    height: 64px;
+  }
+}
+
+/* Reminders: the app's note when notifications are off (colors.noteCard), and the browser fine print. */
+.c-pm-note {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--c-note);
+  font-size: var(--text-body-sm);
+  line-height: 1.4615em;
+  color: var(--c-text);
+}
+.c-pm-note .c-link {
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+}
+.c-pm-fine {
+  margin: 10px 0 0;
+}
+
+/* The local preview's payment sheet (a stand-in for Stripe's Payment Element). */
+.c-pay__demo {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+.c-pay__saved {
+  display: grid;
+  border: 1px solid var(--c-card-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.c-pay__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: var(--text-body-md);
+  cursor: pointer;
+}
+.c-pay__option + .c-pay__option {
+  border-top: 1px solid var(--c-card-border);
+}
+.c-pay__option input {
+  accent-color: var(--c-primary);
+  width: 18px;
+  height: 18px;
+}
+.c-pay__option small {
+  margin-left: auto;
+  color: var(--c-muted);
+}
+.c-pay__form {
+  display: grid;
+  gap: 12px;
+}
+.c-pay__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.c-pay__keep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-body);
+  color: var(--c-text);
+  cursor: pointer;
+}
+.c-pay__keep input {
+  accent-color: var(--c-primary);
+  width: 18px;
+  height: 18px;
+}
+
+/* Sign in: the local preview's "choose a new password" step (the reset email's link). */
+.c-reset {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: var(--c-radius);
+  background: var(--c-summary);
+}
+.c-reset__title {
+  margin: 0;
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: var(--text-heading);
+  color: var(--c-title);
+}
+.c-reset .c-small {
+  margin: -10px 0 0;
+}
+
+/* Add to cart: the product photo that flies into the cart (useFlyToCart). */
+.c-fly {
+  position: fixed;
+  z-index: 1000;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+  background: var(--c-summary);
+  box-shadow: 0 10px 24px rgba(156, 100, 112, 0.28);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.c-tab__icon,
+.c-tab__badge {
+  transform-origin: center;
+}
+
+/* From 1024px the side bar has Notifications with its unread count, so the page bell is left to phones and tablets. */
+@media (min-width: 1024px) {
+  .c-app .c-home__bell,
+  .c-app .c-prof__bell {
+    display: none;
+  }
+}
+
+/* ---------- Desktop shell: dark side bar, white inset panel (wide screens only; phones keep the app look) ---------- */
+@media (min-width: 1024px) {
+  .c-app .c-shell {
+    /* The owner's choice: one white work area on every signed-in page. */
+    --c-bg-home: var(--color-surface);
+    --c-bg-warm: var(--color-surface);
+    --c-bg-scan: var(--color-surface);
+    --c-card: var(--color-surface);
+    --c-side: 268px;
+    --c-frame: var(--color-brand-plum);
+    /* The working area's padding, as in the shared layout PDF: 16px on every side (one place to change it). */
+    --c-panel-pad: var(--layout-panel-pad);
+    /* The space between major sections (a heading and its cards) on every signed-in page. */
+    --c-section-gap: var(--space-section);
+    background: var(--c-frame);
+    min-height: 100dvh;
+    display: flow-root;
+  }
+  .c-app .c-shell .c-blobs {
+    display: none;
+  }
+  /* The owner's chosen spacing: a 248px side bar inset 10px, the panel 10px after it. */
+  .c-app .c-sidebar {
+    inset: 10px auto 10px 10px;
+    width: 248px;
+    border-radius: var(--radius-xl);
+    background: var(--c-frame);
+    backdrop-filter: none;
+    border-right: 0;
+    padding: 14px 0 0;
+    overflow-y: auto;
+  }
+  .c-app .c-sidebar__brand {
+    padding: 0 16px 16px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--color-sidebar-divider);
+  }
+  .c-app .c-sidebar__nav {
+    display: grid;
+    gap: 14px;
+    padding-top: 8px;
+  }
+  .c-app .c-sidebar__group {
+    display: grid;
+    gap: 2px;
+  }
+  .c-app .c-sidebar__label {
+    margin: 0 0 2px;
+    padding: 0 16px;
+    font-size: var(--text-caption);
+    font-weight: 500;
+    color: var(--color-sidebar-label);
+  }
+  .c-app .c-side-link {
+    height: 40px;
+    gap: 10px;
+    padding: 0 14px;
+    margin: 0 6px;
+    font-size: var(--text-body);
+    color: var(--color-sidebar-text);
+    border-radius: var(--radius-sm);
+    transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+  }
+  .c-app .c-side-link .c-tab__icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+  }
+  .c-app .c-side-link .c-tab__icon svg {
+    width: 20px;
+    height: 20px;
+  }
+  .c-app .c-side-link:hover {
+    background: var(--color-sidebar-hover);
+    color: var(--color-sidebar-text-active);
+  }
+  .c-app .c-side-link[aria-current='page'] {
+    background: var(--color-sidebar-active);
+    color: var(--color-sidebar-text-active);
+    font-weight: 600;
+  }
+  .c-app .c-side-link[aria-current='page'] .c-tab__icon {
+    color: var(--color-sidebar-icon-active);
+  }
+  .c-app .c-side-link:focus-visible,
+  .c-app .c-sidebar__act:focus-visible {
+    outline: 2px solid #e9b9c3;
+    outline-offset: 2px;
+  }
+  .c-app .c-sidebar__user {
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 56px;
+    padding: 8px 10px;
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .c-app .c-sidebar .c-sidebar__avatar {
+    width: 36px;
+    height: 36px;
+    margin-right: 4px;
+    flex: none;
+    font-size: var(--text-body-lg);
+  }
+  .c-app .c-sidebar__who {
+    min-width: 0;
+    flex: 1;
+  }
+  .c-app .c-sidebar__name,
+  .c-app .c-sidebar__email {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .c-app .c-sidebar__name {
+    font-size: var(--text-body-sm);
+    font-weight: 600;
+    color: var(--c-text);
+  }
+  .c-app .c-sidebar__email {
+    margin-top: 1px;
+    font-size: var(--text-caption);
+    color: var(--c-muted);
+  }
+  .c-app .c-sidebar__act {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--c-primary);
+    cursor: pointer;
+  }
+  .c-app .c-sidebar__act:hover {
+    background: var(--c-summary);
+  }
+  .c-app .c-sidebar__act--out {
+    color: var(--c-danger);
+  }
+  /* The white panel the pages sit on, inset in the frame. */
+  .c-app .c-shell__main {
+    margin: 10px 10px 10px var(--c-side);
+    max-width: none;
+    min-height: calc(100dvh - 20px);
+    padding: var(--c-panel-pad);
+    background: #fcfcfc;
+    border-radius: var(--radius-xl);
+    font-size: var(--text-body-md);
+    line-height: 1.5;
+  }
+  /* The content fills the panel (no centred column), as in the layout PDF. */
+  .c-app .c-shell__main p {
+    line-height: 1.5;
+  }
+  /* Page titles: one size on every page, at the content's left edge, as in the reference. */
+  .c-app .c-shell__main :is(.c-h1, .c-pagehead__title) {
+    font-size: var(--text-page);
+    line-height: 1.2;
+  }
+  .c-app .c-shell__main .c-pagehead--root .c-back {
+    display: none;
+  }
+  /* Large tinted panels become white cards with a hairline, so the page reads as one white surface. */
+  .c-app .c-shell__main :is(.c-card, .c-phero, .c-notif-panel, .c-notif-empty, .c-pcard, .c-badgecard, .c-snapshot, .c-cartline, .c-menu, .c-prog-tile, .c-prog-history__row, .c-pdp__photo, .c-prof__signout, .c-card--soft, .c-badgecard--rose, .c-tip, .c-forskin, .c-skinsum, .c-prog-summary, .c-prog-routine--morning, .c-prog-routine--evening) {
+    background: var(--color-surface);
+    border: 1px solid var(--c-card-border);
+    box-shadow: 0 1px 3px rgba(52, 43, 48, 0.04);
+  }
+}
+
+/* ---------- Step checkbox: a 24px circle (the app's tick shape), filled when done, the tick drawn in ---------- */
+.c-app .c-step .c-check,
+.c-app .c-check {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid var(--c-card-border);
+  background: var(--color-surface);
+  color: var(--color-text-on-brand);
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.c-app .c-ritual__item .c-check {
+  width: 20px;
+  height: 20px;
+}
+/* A 44px target around the 24px box. */
+.c-app button.c-check::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+.c-app button.c-check:not(:disabled):hover {
+  border-color: var(--c-primary);
+  box-shadow: 0 0 0 4px rgba(156, 100, 112, 0.1);
+}
+.c-app button.c-check:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 3px;
+}
+.c-app .c-check[aria-checked='true'] {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+}
+.c-app .c-check__tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.25s ease-out 0.08s;
+}
+.c-app .c-check[aria-checked='true'] .c-check__tick path {
+  stroke-dashoffset: 0;
+}
+.c-app .c-check.is-anim[aria-checked='true'] {
+  animation: c-check-pop 0.25s ease-out;
+}
+@keyframes c-check-pop {
+  0% { transform: scale(0.9); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.c-app .c-step__name {
+  text-decoration: line-through;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1.5px;
+  transition: color 0.25s ease, text-decoration-color 0.25s ease;
+}
+.c-app .c-step.is-done .c-step__name {
+  color: var(--c-muted);
+  text-decoration-color: rgba(113, 99, 106, 0.7);
+}
+.c-app .c-rhero__segs i {
+  transition: background-color 0.35s ease;
+}
+.c-app .c-rhero.is-complete .c-rhero__strip {
+  animation: c-done-pulse 0.6s ease-out;
+}
+@keyframes c-done-pulse {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.03); box-shadow: 0 0 0 6px rgba(156, 100, 112, 0.18); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(156, 100, 112, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-app .c-check,
+  .c-app .c-check__tick path,
+  .c-app .c-step__name,
+  .c-app .c-rhero__segs i {
+    transition: none;
+  }
+  .c-app .c-check.is-anim[aria-checked='true'],
+  .c-app .c-rhero.is-complete .c-rhero__strip {
+    animation: none;
+  }
+}
+@media (min-width: 1024px) {
+  /* Step rows are white cards with the warm hairline, so they stand apart from the panel. */
+  .c-app .c-shell__main .c-step:not(.is-missing) {
+    border: 1px solid var(--c-card-border);
+    box-shadow: 0 1px 3px rgba(52, 43, 48, 0.04);
+    padding: 12px 16px;
+  }
+}
+
+/* Product card heart: inset evenly from the photo's top and right edges, a 36px round button with a 44px target. */
+.c-app .c-pcard .c-heart {
+  top: 20px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(52, 43, 48, 0.12);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.c-app .c-pcard .c-heart[aria-pressed='true'] {
+  background: var(--c-primary);
+}
+.c-app .c-pcard .c-heart::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.c-app .c-pcard .c-heart:hover {
+  transform: scale(1.06);
+}
+.c-app .c-pcard .c-heart:focus-visible {
+  outline: 2px solid var(--c-primary);
+  outline-offset: 2px;
+}
+.c-app .c-pcard .c-heart svg {
+  display: block;
+}
+/* The origin tag lines up with the heart on the other side. */
+.c-app .c-pcard__origin {
+  top: 30px;
+  left: 20px;
+  line-height: 16px;
+}
+
+/* ---------- Home dashboard, desktop refinement ----------
+ * One grid: a main column (8 of 12) and a right rail (4 of 12) on every row, a 24px gap, 24px card padding, 16px
+ * radius, 12px from a section title to its card. Card titles share one size; the snapshot leads with a larger one.
+ */
+.c-app .c-snapshot__again {
+  white-space: nowrap;
+}
+@media (min-width: 1024px) {
+  .c-app .c-home > .c-home__head {
+    margin-bottom: 24px;
+  }
+  .c-app .c-dash .c-home-section .c-section-title {
+    align-items: center;
+    min-height: 28px;
+    margin: 0 0 12px;
+  }
+  .c-app .c-dash .c-section-title .c-h3 {
+    font-size: var(--text-section);
+    line-height: var(--text-section-lh);
+    color: var(--c-title);
+  }
+  .c-app .c-dash .c-section-title .c-link {
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: var(--c-primary);
+  }
+  .c-app .c-dash :is(.c-snapshot, .c-badgecard, .c-week, .c-emptycard, .c-card, .c-home__note) {
+    padding: 24px;
+    border-radius: var(--radius-lg);
+  }
+  .c-app .c-dash :is(.c-badgecard__title, .c-emptycard .c-h3, .c-card__title) {
+    font-family: var(--c-heading);
+    font-size: var(--text-heading);
+    line-height: 1.3em;
+    font-weight: 700;
+    color: var(--c-title);
+    margin: 4px 0 0;
+  }
+  .c-app .c-dash .c-eyebrow {
+    font-size: var(--text-body-sm);
+    line-height: 1.3846em;
+  }
+  .c-app .c-dash .c-body {
+    font-size: var(--text-body);
+    line-height: 1.5714em;
+    color: var(--c-muted);
+  }
+  /* Icon tiles: one size, a soft tint so they read on white cards. */
+  .c-app .c-dash .c-badgecard__badge {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: var(--c-summary);
+  }
+  .c-app .c-dash .c-badgecard__head {
+    gap: 14px;
+  }
+
+  /* Skin snapshot: portrait at 4:5, scores as two clean columns (no boxes in the box), report link and a rescan button. */
+  .c-app .c-dash .c-snapshot {
+    gap: 24px;
+    align-items: stretch;
+  }
+  .c-app .c-dash .c-snapshot__photo {
+    width: 160px;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    align-self: center;
+    object-position: center 30%;
+    border-radius: var(--radius-md);
+  }
+  .c-app .c-dash .c-snapshot__copy {
+    grid-template-rows: auto auto 1fr auto;
+    gap: 6px;
+  }
+  .c-app .c-dash .c-snapshot__title {
+    font-size: var(--text-section);
+    line-height: 1.25em;
+  }
+  .c-app .c-dash .c-snapshot__tiles {
+    gap: 24px;
+    margin-top: 14px;
+    align-self: start;
+  }
+  .c-app .c-dash .c-snapshot__tile {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    font-size: var(--text-body-sm);
+    row-gap: 8px;
+  }
+  .c-app .c-dash .c-snapshot__tile strong {
+    font-size: var(--text-body-md);
+  }
+  .c-app .c-dash .c-snapshot__tile .c-progress {
+    height: 6px;
+  }
+  .c-app .c-dash .c-snapshot__links {
+    align-items: center;
+    padding-top: 16px;
+    margin-top: 0;
+    border-top: 1px solid var(--c-divider);
+  }
+  .c-app .c-dash .c-snapshot__links .c-link {
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: var(--c-primary);
+  }
+
+  /* Skin focus: icon, words and body read top-down from the same edge; no centring in a tall box. */
+  .c-app .c-dash__block[data-span] > .c-badgecard {
+    display: block;
+  }
+  .c-app .c-dash__block[data-span="4"] > .c-badgecard .c-badgecard__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .c-app .c-dash .c-badgecard > .c-body {
+    margin-top: 12px;
+    max-width: 44ch;
+  }
+
+  /* The week: bars that fill their columns, no dead space under them. */
+  .c-app .c-dash .c-week__bars {
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .c-app .c-dash .c-week__bar {
+    width: 100%;
+    max-width: 32px;
+    height: 72px;
+    border-radius: var(--radius-sm);
+  }
+  .c-app .c-dash .c-week__day {
+    font-size: var(--text-caption);
+  }
+
+  /* Diary, shelf and note: the same card, action under the words. */
+  .c-app .c-dash .c-emptycard {
+    gap: 8px;
+  }
+  .c-app .c-dash .c-emptycard .c-btn {
+    margin-top: 8px;
+  }
+  .c-app .c-dash .c-home__note .c-note-title {
+    font-size: var(--text-body-md);
+    line-height: 1.4667em;
+  }
+
+  /* Picks: two cards of equal width, photo at 4:3, name clamped to two lines, button at the bottom. */
+  .c-app .c-dash .c-grid--two {
+    gap: 16px;
+    align-items: stretch;
+  }
+  .c-app .c-dash .c-pcard {
+    padding: 0;
+  }
+}
+@media (min-width: 1200px) {
+  .c-app .c-dash {
+    gap: 24px;
+  }
+  /* The right rail. */
+  .c-app .c-dash__block[data-side] {
+    grid-column: 9 / span 4;
+  }
+  /* Wide enough for the steps side by side as rows (below this the app's compact checklist stays). */
+  .c-app .c-dash .c-home__ritualbar {
+    margin: 20px 0 16px;
+  }
+  .c-app .c-dash .c-ritual {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .c-app .c-dash .c-ritual__item {
+    height: 48px;
+    padding: 0 14px;
+    gap: 10px;
+    border: 1px solid var(--c-card-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font-size: var(--text-body);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+  }
+  .c-app .c-dash .c-ritual__item:hover {
+    border-color: var(--c-primary);
+  }
+  .c-app .c-dash .c-ritual__item:focus-visible {
+    outline: 2px solid var(--c-primary);
+    outline-offset: 2px;
+  }
+
+}
+
+/* Second pass: cards that share a row keep their content anchored top and bottom, so neither shows a dead band. */
+@media (min-width: 1024px) {
+  .c-app .c-dash .c-home-section > :is(.c-badgecard, .c-card, .c-week) {
+    display: flex;
+    flex-direction: column;
+  }
+  .c-app .c-dash .c-home-section > .c-badgecard > .c-ritual,
+  .c-app .c-dash .c-home-section > .c-week > .c-week__bars,
+  .c-app .c-dash .c-home-section > .c-card > .c-link:last-child {
+    margin-top: auto;
+  }
+  .c-app .c-dash .c-home-section > .c-badgecard > .c-home__ritualbar {
+    margin-bottom: 20px;
+  }
+  .c-app .c-dash .c-home-section > .c-card > .c-link:last-child {
+    align-self: flex-start;
+    padding-top: 12px;
+    color: var(--c-primary);
+    font-weight: 600;
+  }
+  .c-app .c-dash .c-week__bar {
+    height: 64px;
+  }
+  .c-app .c-dash .c-emptycard .c-btn {
+    margin-top: auto;
+  }
+  .c-app .c-dash .c-emptycard {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .c-app .c-dash .c-emptycard .c-body {
+    margin: 0 0 16px;
+  }
+}
+
+/* Guest picks: full width on a tablet-wide panel (two small cards in half a column read as leftovers); beside the
+   diary and the save-profile card only once the desktop grid has room. There the taller cell grows the photo, so the
+   button stays right under the rating. */
+@media (min-width: 760px) and (max-width: 1199px) {
+  .c-app .c-dash__block[data-rows="2"] {
+    grid-row: auto;
+  }
+}
+@media (min-width: 1200px) {
+  .c-app .c-dash__block[data-rows="2"] .c-pcard__photo {
+    flex: 1;
+    aspect-ratio: auto;
+  }
+  .c-app .c-dash__block[data-rows="2"] .c-pcard__body {
+    flex: none;
+  }
+}
+
+/* Product photo: the picture fits inside the box below the origin tag and heart row (heart: 20px + 36px), so a wide
+   pack never runs under the tag. The box keeps its size; the picture is contained within its padding. */
+.c-app .c-pcard__photo {
+  min-height: 160px;
+}
+.c-app .c-pcard__photo > img:not(.c-pcard__origin) {
+  position: absolute;
+  top: 64px;
+  left: 16px;
+  width: calc(100% - 32px);
+  height: calc(100% - 80px);
+  max-height: none;
+  object-fit: contain;
+}
+/* Narrow cards: a slightly taller photo box, so the picture keeps its size under the tag row. */
+@media (max-width: 759px) {
+  .c-app .c-pcard__photo {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* Face scan: what the camera circle says while there is no picture (permission, no camera, camera error). */
+.c-ring__message {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 16%;
+  text-align: center;
+  color: var(--c-text);
+}
+.c-ring__message-title {
+  margin: 0;
+  font-family: var(--c-heading);
+  font-size: var(--text-heading);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.c-ring__message-body {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.45;
+}
+.c-ring__retry {
+  margin-top: 8px;
+}
+.c-facescan__status:has(.c-facescan__percent:empty):has(.c-facescan__hint:empty) {
+  visibility: hidden;
+}
+@media (min-width: 1024px) {
+  .c-facescan-page .c-ring__message {
+    color: var(--color-text-on-brand);
+  }
+  .c-facescan-page .c-ring__message-body {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  /* A fixed camera column, so the circle does not move as the guidance under it changes length. */
+  .c-facescan-page .c-facescan {
+    grid-template-columns: minmax(0, 1fr) 480px;
+  }
+  .c-facescan-page .c-facescan__middle {
+    justify-self: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .c-facescan-page .c-facescan__status {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+}
+@media (min-width: 1024px) {
+  .c-facescan-page .c-facescan__percent {
+    white-space: nowrap;
+  }
+  .c-facescan-page .c-facescan__hint {
+    text-align: left;
+  }
+}
+
+/* ---------- One spacing rhythm on every signed-in page (computer) ----------
+ * 16px under the page header (layout PDF), 16px between cards, 12px from a section heading to its content, 20px inside cards.
+ * Grids keep their columns, only the gutters narrow, so the dashboard still lines up edge to edge.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-home__head {
+    margin-bottom: 16px;
+  }
+  /* 16px between cards in a row, --c-section-gap between sections. */
+  .c-app .c-dash {
+    gap: var(--c-section-gap) 16px;
+  }
+  .c-app .c-dash .c-home-section .c-section-title {
+    margin-bottom: 12px;
+  }
+  .c-app .c-dash :is(.c-snapshot, .c-badgecard, .c-week, .c-emptycard, .c-card, .c-home__note) {
+    padding: 20px;
+  }
+  /* Two-column pages (Routine and others) and the home grid: the same 16px between columns. */
+  .c-app :is(.c-two, .c-home__grid) {
+    gap: 16px;
+  }
+  .c-app .c-prof__main {
+    gap: var(--c-section-gap);
+  }
+  .c-app .c-prof-id {
+    padding: 20px;
+  }
+}
+
+/* ---------- Routine (owner, 17 December) ----------
+ * Header, the hero with the day's progress, Morning and Evening side by side, then the notes, budget and shelf.
+ * One column on phones and tablets.
+ */
+.c-routine__days,
+.c-routine__more {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--c-section-gap, 24px);
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .c-routine__days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .c-routine__more {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .c-app .c-routine__more > * {
+    margin: 0;
+  }
+}
+
+/* ---------- Fixed frame (owner, 17 December) ----------
+ * Desktop: the dark frame and the white panel stay put, 10px from the window's edges; the page scrolls inside the panel
+ * (#main). Phones and tablets keep normal page scrolling.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .c-app .c-shell__main {
+    box-sizing: border-box;
+    height: calc(100dvh - 20px);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(42, 33, 37, 0.22) transparent;
+    scrollbar-gutter: stable;
+  }
+  .c-app .c-shell__main:focus {
+    outline: none;
+  }
+  .c-app .c-shell__main::-webkit-scrollbar {
+    width: 8px;
+  }
+  .c-app .c-shell__main::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-sm);
+    background: rgba(42, 33, 37, 0.22);
+  }
+  .c-app .c-shell__main::-webkit-scrollbar-track {
+    margin: 16px 0;
+    background: transparent;
+  }
+}
+@media (min-width: 1024px) {
+  /* Sticky offsets count from inside the panel's padding: pull the shop bar up over the 16px so no product shows above
+     it, and give the panel's own background. */
+  .c-app .c-shell__main .c-shop-bar {
+    top: calc(-1 * var(--c-panel-pad));
+    margin-inline: calc(-1 * var(--c-panel-pad));
+    padding: calc(12px + var(--c-panel-pad)) var(--c-panel-pad) 10px;
+    margin-top: calc(-1 * var(--c-panel-pad));
+    background: #fcfcfc;
+  }
+}
+
+/* ---------- Design system: shared components on desktop (see DESIGN_SYSTEM.md) ----------
+ * One control height (48px), cards at 16px radius with 20px padding, a 40px quantity selector, accordions in Inter 500.
+ * Phones keep the app's own sizes.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-shell {
+    --c-radius: var(--radius-lg);
+  }
+  .c-app .c-field__box {
+    height: var(--control-h-md);
+  }
+  .c-app .c-field__label {
+    font-size: var(--text-label);
+    font-weight: 500;
+  }
+  .c-app .c-field__box input,
+  .c-app .c-field__box select,
+  .c-app .c-textarea {
+    font-size: var(--text-body-lg);
+  }
+  .c-app .c-card {
+    padding: var(--space-card);
+  }
+  .c-app .c-stepper {
+    height: var(--control-h-sm);
+    border-color: var(--color-border-default);
+    border-radius: var(--radius-pill);
+  }
+  .c-app .c-stepper button {
+    width: var(--control-h-sm);
+    height: 100%;
+  }
+  .c-app .c-stepper span {
+    min-width: 36px;
+    font-size: var(--text-body-lg);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-app .c-acc__head {
+    padding: 16px 0;
+    font-size: var(--text-body-lg);
+    font-weight: 500;
+    color: var(--color-text-title);
+  }
+  .c-app .c-acc__body {
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+  .c-app .c-chip {
+    height: 36px;
+    padding: 0 16px;
+    font-size: var(--text-body-sm);
+  }
+}
+
+/* A card's actions: one row at the bottom, aligned to the right (design system). */
+.c-app .c-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.c-app .c-shelfcover {
+  display: flex;
+  flex-direction: column;
+}
+.c-app .c-shelfcover .c-card__actions {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  /* Dashboard cards with one action: the action sits at the bottom right, as on the shelf card. */
+  .c-app .c-dash .c-emptycard {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .c-app .c-dash .c-emptycard .c-btn {
+    align-self: flex-end;
+    margin-top: auto;
+  }
+  .c-app .c-dash .c-emptycard .c-body + .c-btn {
+    margin-top: auto;
+  }
+  .c-app .c-dash .c-emptycard > .c-body {
+    margin-bottom: var(--space-4);
+  }
+}
+
+/* ---------- Product detail (design system) ----------
+ * Phones: the app's page (heart at the top, quantity, two buttons). Desktop: gallery and details in two equal columns,
+ * the gallery held in view, the heart on the photo, and one purchase box with quantity, Add to cart and Buy now.
+ */
+.c-app .c-pdp__buy {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+.c-app .c-pdp__heart {
+  display: none;
+}
+.c-app .c-pdp__head {
+  display: grid;
+  gap: 8px;
+}
+.c-app .c-pdp__price,
+.c-app .c-pdp__stock {
+  margin: 0;
+}
+@media (min-width: 1024px) {
+  .c-app .c-on-phone-flex {
+    display: none;
+  }
+  .c-app .c-pdp__top {
+    margin-bottom: var(--space-4);
+  }
+  .c-app .c-pdp__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+  .c-app .c-pdp__gallery {
+    position: sticky;
+    top: 0;
+  }
+  .c-app .c-pdp__photo {
+    width: min(100%, calc(100dvh - 140px));
+    margin: 0 auto;
+    padding: var(--space-10);
+    border: var(--border-default);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: none;
+  }
+  .c-app .c-pdp__heart {
+    display: grid;
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+  }
+  .c-app .c-pdp__info {
+    gap: var(--space-5);
+  }
+  .c-app .c-pdp__head {
+    gap: var(--space-2);
+    padding-bottom: var(--space-5);
+    border-bottom: var(--border-subtle);
+  }
+  .c-app .c-pdp__head .c-kicker {
+    margin: 0;
+  }
+  .c-app .c-pdp__name {
+    font-size: var(--text-page);
+    line-height: var(--text-page-lh);
+  }
+  .c-app .c-pdp__price .c-price--lg {
+    font-size: var(--text-price-lg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-title);
+  }
+  .c-app .c-pdp__stock {
+    font-size: var(--text-body-sm);
+  }
+  .c-app .c-pdp__stock.is-in {
+    color: var(--color-status-success-text);
+  }
+  .c-app .c-pdp__info > .c-h3 {
+    margin: 0 0 calc(var(--space-3) * -1 + var(--space-2));
+    font-size: var(--text-body-lg);
+    font-family: var(--font-body);
+    font-weight: 600;
+  }
+  .c-app .c-forskin {
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+  .c-app .c-pdp__acc {
+    margin: 0;
+    border-top: var(--border-subtle);
+  }
+  /* One purchase box: quantity on its own line, two equal buttons under it. */
+  .c-app .c-pdp__buy {
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-5);
+    border: var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface-cream);
+  }
+  .c-app .c-pdp__qty {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .c-app .c-pdp__qty-label {
+    font-size: var(--text-label);
+    font-weight: 500;
+    color: var(--color-text-label);
+  }
+  .c-app .c-pdp__actions {
+    gap: var(--space-3);
+  }
+  .c-app .c-pdp__actions .c-btn {
+    width: 100%;
+    min-width: 0;
+  }
+  .c-app .c-pdp__links {
+    margin: 0;
+    font-size: var(--text-body-sm);
+  }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .c-app .c-pdp__grid {
+    gap: var(--space-6);
+  }
+  .c-app .c-pdp__photo {
+    padding: var(--space-6);
+  }
+}
+
+/* Empty state (design system): icon, heading, one line, action. A bordered card on desktop. */
+.c-app .c-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-blush);
+  color: var(--color-brand-primary);
+}
+.c-app .c-empty .c-body {
+  margin: 0;
+  max-width: 420px;
+}
+.c-app .c-empty .c-btn {
+  margin-top: var(--space-2);
+}
+@media (min-width: 1024px) {
+  .c-app .c-empty {
+    gap: var(--space-3);
+    padding: 72px var(--space-6);
+    border: var(--border-default);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+}
+
+/* A list's count under the page title (Wishlist, Orders). */
+.c-app .c-list-count {
+  margin: -4px 0 var(--space-4);
+  font-size: var(--text-body-sm);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- Cart (design system) ----------
+ * Desktop: product rows on the left (photo, brand and name, quantity, line price, remove, each in its own column) and a
+ * sticky order summary on the right with the checkout action. Phones keep the app's rows.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-cart {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: var(--space-6);
+  }
+  .c-app .c-cart__lines > * + * {
+    margin-top: var(--space-3);
+  }
+  .c-app .c-cart .c-cartline {
+    gap: var(--space-4);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+  .c-app .c-cart .c-cartline__photo {
+    width: 88px;
+    height: 88px;
+    border-radius: var(--radius-md);
+  }
+  .c-app .c-cart .c-cartline__info {
+    grid-template-columns: minmax(0, 1fr) auto 96px;
+    grid-template-rows: auto auto;
+    column-gap: var(--space-6);
+    row-gap: var(--space-1);
+    align-items: center;
+    justify-items: stretch;
+  }
+  .c-app .c-cart .c-cartline__info .c-kicker {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .c-app .c-cart .c-cartline__name {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: var(--text-body-lg);
+    font-weight: 500;
+    color: var(--color-text-title);
+  }
+  .c-app .c-cart .c-cartline__info .c-stepper {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .c-app .c-cart .c-cartline__info .c-price {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    margin: 0;
+    text-align: right;
+    font-size: var(--text-price);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-app .c-cart .c-cartline__info .c-small {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .c-app .c-cart .c-cartline .c-icon-btn {
+    color: var(--color-text-secondary);
+    transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+  }
+  .c-app .c-cart .c-cartline .c-icon-btn:hover {
+    background: var(--color-status-error-subtle);
+    color: var(--color-status-error);
+  }
+  .c-app .c-cart__summary {
+    top: 0;
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+  }
+  .c-app .c-cart__title {
+    display: block;
+    margin: 0 0 var(--space-2);
+    font-family: var(--font-heading);
+    font-size: var(--text-section);
+    line-height: var(--text-section-lh);
+    font-weight: 700;
+    color: var(--color-text-title);
+  }
+  .c-app .c-cart__summary .c-row {
+    padding: var(--space-3) 0;
+    font-size: var(--text-body);
+  }
+  .c-app .c-cart__summary .c-row--total {
+    padding-top: var(--space-4);
+    font-size: var(--text-body-lg);
+  }
+  .c-app .c-cart__summary .c-row--total .c-row__value {
+    font-size: var(--text-heading);
+  }
+}
+
+/* How close the order is to free delivery: icon, words with a bar, then the way back to the shop. */
+.c-app .c-freeship {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-blush);
+}
+.c-app .c-freeship__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  color: var(--color-brand-primary);
+}
+.c-app .c-freeship__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--text-body-sm);
+  color: var(--color-text-secondary);
+}
+.c-app .c-freeship__text strong {
+  text-wrap: balance;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-text-title);
+}
+.c-app .c-freeship__bar {
+  height: 4px;
+  margin-top: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-primary-muted);
+  overflow: hidden;
+}
+.c-app .c-freeship__bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand-primary);
+}
+.c-app .c-freeship__more {
+  flex: 1 0 100%;
+  white-space: nowrap;
+}
+@media (min-width: 600px) {
+  .c-app .c-freeship {
+    flex-wrap: nowrap;
+    gap: var(--space-4);
+  }
+  .c-app .c-freeship__more {
+    flex: none;
+  }
+}
+
+/* Status badge (design system): a small pill, tinted by meaning. */
+.c-app .c-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.c-app .c-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-round);
+  background: currentColor;
+}
+.c-app .c-badge--info {
+  background: var(--color-status-info-subtle);
+  color: var(--color-status-info);
+}
+.c-app .c-badge--brand {
+  background: var(--color-surface-blush);
+  color: var(--color-brand-primary-hover);
+}
+/* An icon in place of the dot. */
+.c-app .c-badge--icon::before {
+  content: none;
+}
+.c-app .c-badge--success {
+  background: var(--color-status-success-subtle);
+  color: var(--color-status-success-text);
+}
+.c-app .c-badge--warning {
+  background: var(--color-status-warning-subtle);
+  color: var(--color-status-warning-text);
+}
+.c-app .c-badge--error {
+  background: var(--color-status-error-subtle);
+  color: var(--color-status-error);
+}
+.c-app .c-badge--muted {
+  background: var(--color-surface-cream);
+  color: var(--color-text-secondary);
+}
+
+/* ---------- My Orders (design system) ---------- */
+.c-app .c-order__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.c-app .c-order__id {
+  flex: 1;
+  min-width: 0;
+}
+.c-app .c-ordergroup + .c-ordergroup {
+  margin-top: var(--space-section);
+}
+.c-app .c-ordergroup__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-stack);
+}
+.c-app .c-ordergroup__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-cream);
+  font-family: var(--font-body);
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+/* Phones: the status and its line take their own row under the number and total. */
+.c-app .c-order__head {
+  flex-wrap: wrap;
+}
+.c-app .c-order__status {
+  order: 1;
+  flex: 0 0 100%;
+  min-width: 0;
+}
+.c-app .c-order__status > p {
+  margin: 6px 0 0;
+}
+.c-app .c-order__number {
+  font-size: var(--text-body-md);
+}
+.c-app .c-order__meta {
+  margin: 4px 0 0;
+}
+.c-app .c-order__items {
+  margin: 12px 0;
+}
+.c-app .c-order__track {
+  margin-top: 12px;
+}
+.c-app .c-order__brief {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .c-app .c-orders {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  /* One order, one row. Fixed outer columns keep every row's status, total and actions on the same lines. */
+  .c-app .c-order {
+    display: grid;
+    grid-template-columns: 164px minmax(0, 1fr) 188px 96px clamp(304px, 21vw, 350px);
+    grid-template-areas: 'id brief status sum actions' 'items items items items items';
+    align-items: center;
+    column-gap: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-lg);
+  }
+  .c-app .c-order__head {
+    display: contents;
+  }
+  .c-app .c-order__id {
+    grid-area: id;
+  }
+  .c-app .c-order__status {
+    grid-area: status;
+  }
+  .c-app .c-order__sum {
+    grid-area: sum;
+    display: grid;
+    gap: 2px;
+    text-align: right;
+  }
+  .c-app .c-order__number {
+    font-size: var(--text-body-lg);
+    font-weight: 600;
+    color: var(--color-text-title);
+  }
+  .c-app .c-order__total {
+    font-size: var(--text-price);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-app .c-order__brief {
+    grid-area: brief;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .c-app .c-order__thumbs {
+    display: flex;
+    flex: none;
+  }
+  .c-app .c-order__thumb + .c-order__thumb {
+    margin-left: calc(var(--space-4) * -1);
+  }
+  .c-app .c-order__thumb {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: var(--border-subtle);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    overflow: hidden;
+  }
+  .c-app .c-order__thumb img {
+    max-width: 88%;
+    max-height: 88%;
+    object-fit: contain;
+  }
+  .c-app .c-order__thumb--more {
+    background: var(--color-surface-cream);
+    font-size: var(--text-body-sm);
+    font-weight: 600;
+    color: var(--color-text-secondary);
+  }
+  .c-app .c-order__names {
+    min-width: 0;
+  }
+  .c-app .c-order__first {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: var(--text-body);
+    line-height: var(--text-body-lh);
+    font-weight: 500;
+    color: var(--color-text-title);
+  }
+  .c-app .c-order__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 24px;
+    white-space: nowrap;
+    font-size: var(--text-body-sm);
+    color: var(--color-text-link);
+  }
+  .c-app .c-order__toggle svg {
+    transition: transform var(--motion-base) var(--ease-standard);
+  }
+  .c-app .c-order.is-open .c-order__toggle svg {
+    transform: rotate(180deg);
+  }
+  .c-app .c-order__items {
+    grid-area: items;
+    display: none;
+    margin: 0;
+  }
+  .c-app .c-order.is-open .c-order__items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    column-gap: var(--space-5);
+    margin-top: var(--space-4);
+    padding-top: var(--space-2);
+    border-top: var(--border-subtle);
+  }
+  .c-app .c-order__items > * + * {
+    margin-top: 0;
+  }
+  .c-app .c-order .c-cartline--flat {
+    padding: var(--space-2) 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  .c-app .c-order .c-cartline--flat .c-cartline__photo {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-sm);
+  }
+  .c-app .c-order .c-cartline__name {
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: var(--color-text-title);
+  }
+  .c-app .c-order__foot {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-1) var(--space-2);
+  }
+  .c-app .c-order__foot :is(.c-order__track, .c-order__pay) {
+    width: auto;
+    margin: 0;
+  }
+}
+/* Not enough room for five columns: the products move under the number, the actions under the total. */
+@media (min-width: 1024px) and (max-width: 1439.98px) {
+  .c-app .c-order {
+    grid-template-columns: minmax(0, 1fr) 280px 104px;
+    grid-template-areas: 'id status sum' 'brief actions actions' 'items items items';
+    row-gap: var(--space-3);
+  }
+}
+
+/* ---------- Wishlist (design system): rows like the cart on a computer, the app's cards on a phone ---------- */
+.c-app .c-wishrows {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .c-app .c-grid.c-wishlist {
+    display: none;
+  }
+  .c-app .c-wishrows {
+    display: grid;
+    gap: var(--space-3);
+  }
+  .c-app .c-wishrow {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) 112px 136px 40px;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    padding: var(--space-4);
+    border-radius: var(--radius-lg);
+  }
+  .c-app .c-wishrow .c-cartline__photo {
+    width: 88px;
+    height: 88px;
+  }
+  .c-app .c-wishrow .c-cartline__name {
+    font-size: var(--text-body-lg);
+    font-weight: 500;
+    color: var(--color-text-title);
+  }
+  .c-app .c-wishrow__price {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    text-align: right;
+  }
+  .c-app .c-wishrow__price .c-price {
+    font-size: var(--text-price);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .c-app .c-wishrow__price .c-was {
+    margin: 0;
+  }
+  .c-app .c-wishrow__out {
+    justify-self: center;
+  }
+  .c-app .c-wishrow .c-icon-btn {
+    color: var(--color-text-secondary);
+    transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+  }
+  .c-app .c-wishrow .c-icon-btn:hover {
+    background: var(--color-status-error-subtle);
+    color: var(--color-status-error);
+  }
+}
+@media (min-width: 1024px) {
+  .c-app .c-badge.c-on-wide {
+    display: inline-flex;
+  }
+  /* The account card wears the same hairline as the cards beside it. */
+  .c-app .c-prof-id {
+    border: var(--border-default);
+  }
+  .c-app .c-pdp__acc {
+    border-top: 0;
+  }
+}
+
+/* ---------- Audit: every card on the white work area wears the same hairline (design system) ----------
+ * These were white (or near-white) blocks with no edge, so they vanished into the white panel.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-shell__main :is(.c-sm-cmp, .c-sm-summary, .c-pm-photo, .c-accp-panel, .c-pm-card, .c-sm-option) {
+    border: var(--border-default);
+    box-shadow: none;
+  }
+  .c-app .c-shell__main :is(.c-accp-choices, .c-pm-reminders) {
+    border: var(--border-default);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background: var(--color-border-subtle);
+  }
+  .c-app .c-shell__main .c-sm-option {
+    transition: border-color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+  }
+  .c-app .c-shell__main .c-sm-option:hover {
+    border-color: var(--color-border-strong);
+  }
+}
+/* Cards that are grid items take the grid's gap only (the stacked-card margin made the second column start 12px low). */
+.c-app :is(.c-two, .c-grid, .c-routine__more) > .c-card + .c-card {
+  margin-top: 0;
+}
+/* Cards that share a row start and end on the same line. */
+@media (min-width: 1024px) {
+  .c-app .c-orders > .c-card + .c-card {
+    margin-top: 0;
+  }
+  .c-app :is(.c-routine__more, .c-diary-grid) {
+    align-items: stretch;
+  }
+}
+
+/* ---------- Design system reference page (/design-system/, local only) ---------- */
+.c-app .c-ds__lead {
+  margin: 0 0 var(--space-6);
+}
+.c-app .c-ds__section {
+  margin-bottom: var(--space-section);
+}
+.c-app .c-ds__section > .c-h3,
+.c-app .c-ds__cols .c-h3 {
+  margin-bottom: var(--space-stack);
+}
+.c-app .c-ds__cols {
+  display: grid;
+  gap: var(--space-grid);
+}
+@media (min-width: 1024px) {
+  .c-app .c-ds__cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.c-app .c-ds__card {
+  padding: var(--space-card-lg);
+  border: var(--border-default);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+.c-app .c-ds__group + .c-ds__group {
+  margin-top: var(--space-4);
+}
+.c-app .c-ds__label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.c-app .c-ds__swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+.c-app .c-ds__swatch span {
+  display: block;
+  height: 56px;
+  border: var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.c-app .c-ds code {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  word-break: break-all;
+}
+@media (min-width: 1024px) {
+  .c-app .c-ds code {
+    font-size: var(--text-caption);
+  }
+}
+.c-app .c-ds__type + .c-ds__type {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border-subtle);
+}
+.c-app .c-ds__space {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  align-items: center;
+}
+.c-app .c-ds__space code {
+  margin: 0;
+}
+.c-app .c-ds__space span {
+  height: 12px;
+  border-radius: 3px;
+  background: var(--color-brand-primary-muted);
+}
+.c-app .c-ds__space + .c-ds__space {
+  margin-top: var(--space-2);
+}
+.c-app .c-ds__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.c-app .c-ds__tile {
+  display: grid;
+  place-items: end start;
+  height: 72px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-strong);
+  background: var(--color-surface-cream);
+}
+.c-app .c-ds__tile--shadow {
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+.c-app .c-ds__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.c-app .c-ds__row + .c-ds__row {
+  margin-top: var(--space-4);
+}
+.c-app .c-ds__form,
+.c-app .c-ds__stack {
+  display: grid;
+  gap: var(--space-field);
+  justify-items: stretch;
+}
+.c-app .c-ds__form .c-stepper {
+  justify-self: start;
+}
+/* Cart on small desktops (1024–1439): the line column is narrow, so quantity and price move under the name. */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .c-app .c-cart {
+    grid-template-columns: minmax(0, 1fr) 288px;
+    gap: var(--space-4);
+  }
+  .c-app .c-cart .c-cartline__info {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto;
+    row-gap: var(--space-2);
+  }
+  .c-app .c-cart .c-cartline__info .c-stepper {
+    grid-column: 1;
+    grid-row: 3;
+    justify-self: start;
+  }
+  .c-app .c-cart .c-cartline__info .c-price {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
+
+/* Dashboard diary card: "Write today's entry" spans the card's inner width at the bottom, on every screen size. */
+.c-app .c-dash .c-emptycard .c-btn {
+  width: 100%;
+  align-self: stretch;
+  justify-content: center;
+}
+
+/* My Skincare Shelf card (dashboard and routine).
+ * The card measures its own width: when it is narrow (phones, the routine page's side column) the button sits under the
+ * words at full width; when it is wide (desktop dashboard) the words sit left and the button top right at its own width.
+ */
+.c-app .c-shelfcover {
+  container-type: inline-size;
+}
+.c-app .c-shelfcover__body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.c-app .c-shelfcover__text > * {
+  margin-top: 0;
+}
+.c-app .c-shelfcover .c-card__actions {
+  margin-top: auto;
+  padding-top: var(--space-4);
+}
+.c-app .c-shelfcover .c-card__actions .c-btn {
+  width: 100%;
+  justify-content: center;
+}
+@container (min-width: 440px) {
+  .c-app .c-shelfcover__body {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+  .c-app .c-shelfcover__text {
+    flex: 1;
+    min-width: 0;
+  }
+  .c-app .c-shelfcover .c-card__actions {
+    flex: none;
+    margin: 0;
+    padding: 0;
+  }
+  .c-app .c-shelfcover .c-card__actions .c-btn {
+    width: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .c-app .c-shell__main .c-shelfcover {
+    padding: var(--space-card);
+  }
+}
+/* Dashboard: the shelf card and the skin diary card beside it share one height. */
+@media (min-width: 1024px) {
+  .c-app .c-dash .c-shelfcover {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+}
+
+/* "Show more products": right after the last grid, centred, one section gap above (not a centred loading block). */
+.c-app .c-loadmore {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-section);
+}
+
+/* ---------- Side bar account card: the card opens Profile, its button logs out ---------- */
+@media (min-width: 1024px) {
+  .c-app .c-sidebar__account {
+    position: sticky;
+    bottom: 0;
+    border: 1px solid transparent;
+    transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+  }
+  .c-app .c-sidebar__account:hover {
+    background: var(--color-surface-cream);
+  }
+  .c-app .c-sidebar__account.is-active {
+    border-color: var(--color-brand-primary);
+    box-shadow: inset 0 0 0 1px var(--color-brand-primary);
+  }
+  .c-app .c-sidebar__profile {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-lg);
+  }
+  /* The link covers the whole card, so a click anywhere on it opens Profile. */
+  .c-app .c-sidebar__profile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .c-app .c-sidebar__profile:focus-visible {
+    outline: none;
+  }
+  .c-app .c-sidebar__account:has(.c-sidebar__profile:focus-visible) {
+    outline: 2px solid #e9b9c3;
+    outline-offset: 2px;
+  }
+  .c-app .c-sidebar__account .c-sidebar__name,
+  .c-app .c-sidebar__account .c-sidebar__email {
+    display: block;
+  }
+  .c-app .c-sidebar__logout {
+    position: relative;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    color: var(--color-text-secondary);
+  }
+  .c-app .c-sidebar__logout:hover {
+    color: var(--color-status-error);
+    background: var(--color-surface-blush);
+  }
+}
+
+/* ---------- The Clara app suggestion, shown when entering the scan area ---------- */
+.c-app .c-promo {
+  padding: 16px;
+  background: rgba(42, 33, 37, 0.22);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  overflow-y: auto;
+}
+.c-app .c-promo__card {
+  position: relative;
+  width: min(100%, 440px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 2px 6px rgba(42, 33, 37, 0.06), 0 28px 60px -18px rgba(42, 33, 37, 0.3);
+  animation: c-promo-in 260ms var(--ease-out);
+}
+.c-app .c-promo__media {
+  position: relative;
+  height: 172px;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 100%, var(--color-surface-blush) 0%, var(--color-surface-cream) 60%, #fffaf7 100%);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.c-app .c-promo__phone {
+  position: absolute;
+  left: 50%;
+  top: 24px;
+  width: 176px;
+  height: 200px;
+  transform: translateX(-50%);
+  padding: 6px 6px 0;
+  border-radius: 30px 30px 0 0;
+  background: var(--color-brand-plum);
+  box-shadow: 0 18px 40px -16px rgba(42, 33, 37, 0.45);
+}
+.c-app .c-promo__phone {
+  overflow: hidden;
+}
+/* Starts the real scan screen at the face, under its heading (the face sits about 73% of the width down). */
+.c-app .c-promo__phone img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: -77%;
+  border-radius: 24px 24px 0 0;
+}
+.c-app .c-promo__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-promo__close:hover {
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+.c-app .c-promo__content {
+  padding: 24px 32px 28px;
+}
+.c-app .c-promo__eyebrow {
+  margin: 0 0 8px;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  color: var(--color-brand-secondary);
+}
+.c-app .c-promo__title {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.12;
+  color: var(--c-title, var(--color-text-primary));
+  text-wrap: balance;
+}
+@media (min-width: 1024px) {
+  .c-app .c-promo__title {
+    font-size: var(--text-page);
+  }
+}
+.c-app .c-promo__body {
+  margin: 12px 0 0;
+  max-width: 44ch;
+  font-size: var(--text-body-md);
+  line-height: 1.55;
+  color: var(--color-text-secondary);
+  text-wrap: pretty;
+}
+.c-app .c-promo__stores {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+}
+.c-app .c-promo__badge {
+  display: block;
+  border-radius: 9px;
+  transition: transform var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
+}
+.c-app a.c-promo__badge:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -6px rgba(42, 33, 37, 0.35);
+}
+.c-app .c-promo__badge img {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+.c-app .c-promo__badge.is-soon {
+  cursor: default;
+}
+.c-app .c-promo__badge.is-soon img {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+.c-app .c-promo__soon {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-lh);
+  color: var(--color-text-secondary);
+}
+.c-app .c-promo__web {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  margin-top: 24px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-body-md);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-promo__web:hover {
+  background: var(--color-surface-cream);
+  border-color: var(--color-brand-primary);
+}
+.c-app .c-promo__web:active {
+  background: var(--color-surface-blush);
+}
+.c-app :is(.c-promo__close, .c-promo__badge, .c-promo__web):focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 3px;
+}
+/* 768 and up: the app picture on the left, the message on the right. */
+@media (min-width: 768px) {
+  .c-app .c-promo__card {
+    width: min(100%, 940px);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .c-app .c-promo__media {
+    height: auto;
+    display: grid;
+    place-items: center;
+    /* The same space on all four sides of the phone. */
+    padding: 32px;
+    border-bottom: 0;
+    border-right: 1px solid var(--color-border-subtle);
+    background: radial-gradient(120% 70% at 50% 100%, var(--color-surface-blush) 0%, var(--color-surface-cream) 60%, #fffaf7 100%);
+  }
+  /* The whole phone, centred. */
+  .c-app .c-promo__phone {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 200px;
+    height: auto;
+    transform: none;
+    padding: 6px;
+    border-radius: 30px;
+  }
+  .c-app .c-promo__phone img {
+    margin-top: 0;
+    border-radius: 24px;
+  }
+  .c-app .c-promo__content {
+    align-self: center;
+    padding: 48px;
+  }
+  .c-app .c-promo__close {
+    top: 14px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border-color: transparent;
+    background: transparent;
+  }
+  .c-app .c-promo__close:hover {
+    background: var(--color-surface-cream);
+  }
+  .c-app .c-promo__title {
+    max-width: none;
+    padding-right: 28px;
+    font-size: 38px;
+    line-height: 1.1;
+  }
+  @media (min-width: 1024px) {
+    .c-app .c-promo__title {
+      font-size: var(--text-display);
+    }
+  }
+  .c-app .c-promo__stores {
+    margin-top: 24px;
+  }
+}
+.c-app .c-promo__title:focus {
+  outline: none;
+}
+@media (min-width: 768px) {
+  .c-app .c-promo__body {
+    max-width: none;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .c-app .c-promo__title {
+    font-size: 30px;
+  }
+  .c-app .c-promo__content {
+    padding: 40px 32px;
+  }
+  .c-app .c-promo__phone {
+    width: 176px;
+  }
+}
+@keyframes c-promo-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+@media (max-width: 480px) {
+  .c-app .c-promo__media {
+    height: 132px;
+  }
+  .c-app .c-promo__phone {
+    top: 22px;
+    width: 148px;
+  }
+  .c-app .c-promo__content {
+    padding: 20px 20px 22px;
+  }
+  .c-app .c-promo__title {
+    font-size: 26px;
+  }
+  .c-app .c-promo__stores {
+    gap: 10px;
+  }
+  .c-app .c-promo__badge img {
+    height: 40px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-app .c-promo,
+  .c-app .c-promo__card {
+    animation: none;
+  }
+  .c-app .c-promo__badge,
+  .c-app .c-promo__web {
+    transition: none;
+  }
+  .c-app a.c-promo__badge:hover {
+    transform: none;
+  }
+}
+
+/* ---------- My Skincare Shelf: product pictures (never initials), the shelf page and its add page ---------- */
+.c-app .c-shelfthumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-brand-primary);
+}
+.c-app .c-shelfthumb:not(:has(img)) {
+  background: var(--color-surface-blush);
+  border-color: transparent;
+}
+.c-app .c-shelfthumb {
+  position: relative;
+}
+.c-app .c-shelfthumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
+}
+.c-app .c-shelfcover__thumbs {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+}
+.c-app .c-shelfcover__more {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-cream);
+  font-size: var(--text-body-sm);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+
+.c-app .c-shelfpage .c-pagehead .c-btn {
+  gap: 6px;
+}
+.c-app .c-shelfadd__actions {
+  display: flex;
+  gap: 8px;
+}
+.c-app .c-shelfadd__actions .c-btn {
+  min-width: 96px;
+}
+.c-app .c-shelfpage__intro,
+.c-app .c-shelfadd__intro {
+  margin: 0 0 var(--space-section);
+  max-width: 60ch;
+  color: var(--color-text-secondary);
+}
+.c-app .c-shelfadd__card {
+  display: grid;
+  gap: 20px;
+  padding: var(--space-card);
+}
+.c-app .c-shelfpage__count {
+  margin: 0 0 12px;
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.c-app .c-shelfgrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.c-app .c-shelfprod {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  transition: box-shadow var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-shelfprod:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-card-hover);
+}
+.c-app .c-shelfprod .c-shelfprod__media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  border-radius: 0;
+  background: var(--color-surface-cream);
+}
+.c-app .c-shelfprod .c-shelfprod__media img {
+  padding: 16px;
+  mix-blend-mode: multiply;
+}
+.c-app .c-shelfprod .c-shelfprod__media svg {
+  width: 40px;
+  height: 40px;
+}
+.c-app .c-shelfprod__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+  min-width: 0;
+}
+.c-app .c-shelfprod__step {
+  align-self: flex-start;
+  margin-bottom: 4px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-blush);
+  font-size: var(--text-caption);
+  font-weight: 500;
+  color: var(--color-brand-primary);
+}
+.c-app .c-shelfprod__brand {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+.c-app .c-shelfprod__name {
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.c-app a.c-shelfprod__name:hover {
+  color: var(--color-brand-primary);
+}
+.c-app a.c-shelfprod__name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.c-app .c-shelfprod__remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.c-app .c-shelfprod__remove:hover {
+  color: var(--color-status-error);
+  border-color: var(--color-status-error-subtle);
+}
+.c-app :is(.c-shelfprod__remove, a.c-shelfprod__name):focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+.c-app .c-shelfpage__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-section);
+}
+@media (max-width: 599px) {
+  .c-app .c-shelfgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .c-app .c-shelfprod__text {
+    padding: 12px;
+  }
+  .c-app .c-shelfprod__name {
+    font-size: 14px;
+  }
+}
+
+/* The scan intro shows the real Clara logo in its header instead of the text wordmark. */
+.c-app .c-qhead__brand--logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 40px;
+}
+.c-app .c-qhead__brand--logo img,
+.c-app .c-qhead__brand--logo svg {
+  display: block;
+  height: 40px;
+  width: auto;
+}
+@media (max-width: 599px) {
+  .c-app .c-shelfadd__actions .c-btn {
+    min-width: 0;
+    padding-inline: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  .c-app .c-menu__row--phone {
+    display: none;
+  }
+}
+/* Sidebar: every item white on the plum; the current one a white pill with its icon and text in the brand rose. */
+@media (min-width: 1024px) {
+  .c-app .c-side-link {
+    color: #fff;
+  }
+  .c-app .c-side-link:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  .c-app .c-side-link[aria-current='page'],
+  .c-app .c-side-link[aria-current='page']:hover {
+    background: #fff;
+    color: var(--color-brand-primary);
+  }
+  .c-app .c-side-link[aria-current='page'] .c-tab__icon {
+    color: var(--color-brand-primary);
+  }
+}
+.c-app .c-shelfadd__photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.c-app .c-shelfadd__drop {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  padding: 0;
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-blush);
+  color: var(--color-brand-primary);
+  cursor: pointer;
+  overflow: hidden;
+}
+.c-app .c-shelfadd__drop.has-photo {
+  border-style: solid;
+  border-color: var(--color-border-default);
+  background: #fff;
+}
+.c-app .c-shelfadd__drop img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.c-app .c-shelfadd__drop:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+.c-app .c-shelfadd__photo-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.c-app .c-shelfadd__photo-text .c-small {
+  flex-basis: 100%;
+  margin: 0;
+}
+/* Payment methods: saved cards shown as cards. */
+.c-app .c-paym {
+  max-width: 960px;
+}
+.c-app .c-paym__intro {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-secondary);
+}
+.c-app .c-paym__grid {
+  list-style: none;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+.c-app .c-paycard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  aspect-ratio: 1.586;
+  padding: 22px 24px;
+  border-radius: var(--radius-xl);
+  color: #fff;
+  background: linear-gradient(135deg, #3b2a30 0%, #6d4550 55%, #9c6470 100%);
+  box-shadow: 0 12px 28px rgba(59, 42, 48, 0.18);
+  overflow: hidden;
+}
+.c-app .c-paycard::after {
+  content: '';
+  position: absolute;
+  right: -60px;
+  top: -80px;
+  width: 220px;
+  height: 220px;
+  border-radius: var(--radius-round);
+  background: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.c-app .c-paycard--mastercard {
+  background: linear-gradient(135deg, #2b2326 0%, #4a3a40 55%, #7a5a63 100%);
+}
+.c-app .c-paycard__top,
+.c-app .c-paycard__foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.c-app .c-paycard__logo {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #fff;
+}
+.c-app .c-paycard__logo img {
+  height: 20px;
+  width: auto;
+}
+.c-app .c-paycard__default {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.18);
+  font-size: var(--text-caption);
+  font-weight: 500;
+}
+.c-app .c-paycard__number {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: var(--text-heading);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.c-app .c-paycard__label {
+  display: block;
+  font-size: 11px;
+  opacity: 0.75;
+}
+@media (min-width: 1024px) {
+  .c-app .c-paycard__label {
+    font-size: var(--text-caption);
+  }
+}
+.c-app .c-paycard__foot > span {
+  font-size: var(--text-body-md);
+  font-variant-numeric: tabular-nums;
+}
+.c-app .c-paycard__remove {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+}
+.c-app .c-paycard__remove:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+.c-app .c-paycard__remove:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.c-app .c-paym__add {
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+  margin-bottom: var(--space-6);
+}
+.c-app .c-paym__add .c-h3,
+.c-app .c-paym__add .c-small {
+  margin: 0;
+}
+.c-app .c-paym__add-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.c-app .c-order__pay {
+  margin-top: 10px;
+}
+/* Phones: the main button first, the second under it. Tablets: in a row at the right. */
+@media (max-width: 767.98px) {
+  .c-app .c-order__foot {
+    display: grid;
+    gap: 10px;
+  }
+  .c-app .c-order__foot > * {
+    margin: 0;
+  }
+  .c-app .c-order__foot > :is(.c-order__cancel, .c-btn--outline) {
+    order: 1;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .c-app .c-order__foot {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .c-app .c-order__foot > p {
+    flex: 1;
+    margin: 0;
+  }
+}
+@media (min-width: 768px) {
+  .c-app .c-order__foot :is(.c-order__pay, .c-order__track, .c-order__cancel) {
+    width: auto;
+    margin: 0;
+  }
+}
+/* App modal, refined: a fixed-width visual panel and a content column on one spacing scale. */
+@media (min-width: 768px) {
+  .c-app .c-promo {
+    padding: 24px;
+  }
+  .c-app .c-promo__card {
+    width: min(100%, 860px);
+    max-height: calc(100dvh - 48px);
+    grid-template-columns: 320px minmax(0, 1fr);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 1px 2px rgba(42, 33, 37, 0.06), 0 24px 56px -20px rgba(42, 33, 37, 0.32);
+  }
+  .c-app .c-promo__media {
+    padding: 40px;
+  }
+  .c-app .c-promo__phone {
+    width: 216px;
+  }
+  .c-app .c-promo__content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+    justify-content: center;
+    padding: 48px;
+  }
+  .c-app .c-promo__eyebrow {
+    margin: 0 0 10px;
+  }
+  .c-app .c-promo__title {
+    padding-right: 0;
+    font-size: var(--text-display);
+    line-height: 1.12;
+  }
+  .c-app .c-promo__body {
+    margin: 14px 0 0;
+  }
+  .c-app .c-promo__stores {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    align-items: start;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .c-app .c-promo__web {
+    margin-top: 28px;
+  }
+  .c-app .c-promo__close {
+    top: 16px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023.98px) {
+  .c-app .c-promo__card {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .c-app .c-promo__media {
+    padding: 32px;
+  }
+  .c-app .c-promo__phone {
+    width: 184px;
+  }
+  .c-app .c-promo__content {
+    padding: 40px 36px;
+  }
+  .c-app .c-promo__title {
+    font-size: 30px;
+  }
+}
+/* App modal: a smaller phone so the card is shorter and the content has even, modest space above and below. */
+@media (min-width: 1024px) {
+  .c-app .c-promo__card {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+  .c-app .c-promo__media {
+    padding: 32px;
+  }
+  .c-app .c-promo__phone {
+    width: 168px;
+  }
+  .c-app .c-promo__content {
+    padding: 40px 48px;
+  }
+}
+/* Wide screens log out from the sidebar's account card, so the profile's own Sign out shows on phones only. */
+@media (min-width: 1024px) {
+  .c-app .c-prof__end:has(.c-prof__signout) {
+    display: none;
+  }
+}
+.c-app .c-paycard__setdefault {
+  min-height: 28px;
+  font-size: var(--text-caption);
+}
+/* Shelf page, refined: a bounded container, steady columns, and titles that always take two lines' room. */
+.c-app .c-shelfpage {
+  max-width: 1280px;
+}
+.c-app .c-shelfgrid {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px;
+}
+.c-app .c-shelfprod__name {
+  min-height: calc(1.35em * 2);
+}
+@media (max-width: 599px) {
+  .c-app .c-shelfgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .c-app .c-shelfpage .c-pagehead .c-btn {
+    padding-inline: 14px;
+  }
+}
+/* Payment methods: the saved cards and an "Add a new card" tile on one grid. */
+.c-app .c-paym .c-paym__grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 600px) {
+  .c-app .c-paym .c-paym__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1280px) {
+  .c-app .c-paym .c-paym__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.c-app .c-paym__addslot {
+  display: flex;
+}
+.c-app .c-paycard-add {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  aspect-ratio: 1.586;
+  padding: 20px;
+  border: 1.5px dashed var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-cream);
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), transform var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-paycard-add:hover {
+  border-color: var(--color-brand-primary);
+  background: var(--color-surface-blush);
+}
+.c-app .c-paycard-add:active {
+  transform: scale(0.99);
+}
+.c-app .c-paycard-add:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 3px;
+}
+.c-app .c-paycard-add__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 4px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-default);
+  color: var(--color-brand-primary);
+}
+.c-app .c-paycard-add__label {
+  font-size: var(--text-body-md);
+  font-weight: 600;
+}
+.c-app .c-paycard-add__hint {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+.c-app .c-addcard__card {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 460px);
+}
+.c-app .c-addcard__card .c-alert__title:focus {
+  outline: none;
+}
+.c-app .c-addcard__hint {
+  margin: 0;
+}
+/* Dropdown (listbox): closed it shows the chosen option in a field box; open, the list floats beneath it. */
+.c-app .c-dropdown {
+  position: relative;
+}
+.c-app .c-dropdown__trigger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px 10px 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-dropdown__trigger:hover {
+  border-color: var(--color-border-strong);
+}
+.c-app .c-dropdown__trigger:focus-visible,
+.c-app .c-dropdown.is-open .c-dropdown__trigger {
+  outline: none;
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 3px rgba(156, 100, 112, 0.14);
+}
+.c-app .c-dropdown__value {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+.c-app .c-dropdown__value .c-ship__text {
+  flex: 1;
+  min-width: 0;
+}
+.c-app .c-dropdown__chevron {
+  display: grid;
+  color: var(--color-text-secondary);
+  transform: rotate(90deg);
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-dropdown.is-open .c-dropdown__chevron {
+  transform: rotate(-90deg);
+}
+.c-app .c-dropdown__list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: 0 12px 32px rgba(52, 43, 48, 0.12);
+  max-height: 320px;
+  overflow-y: auto;
+}
+.c-app .c-dropdown__list:focus {
+  outline: none;
+}
+.c-app .c-dropdown__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.c-app .c-dropdown__option > svg {
+  color: var(--color-brand-primary);
+  flex: none;
+}
+.c-app .c-dropdown__option.is-active {
+  background: var(--color-surface-blush-soft);
+}
+.c-app .c-dropdown__option[aria-selected='true'] {
+  background: var(--color-surface-cream);
+}
+.c-app .c-dropdown__option[aria-selected='true'].is-active {
+  background: var(--color-surface-blush-soft);
+}
+.c-app .c-dropdown__action {
+  margin-top: 4px;
+  padding: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  font-weight: 600;
+  color: var(--color-brand-primary);
+}
+.c-app .c-dropdown__logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 30px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+}
+.c-app .c-dropdown__logo img {
+  max-width: 32px;
+  max-height: 20px;
+  object-fit: contain;
+}
+.c-app .c-dropdown .c-paycard__default {
+  flex: none;
+}
+
+/* Saved addresses: the payment cards' grid, with plain white cards. Every card in a row is as tall as the longest. */
+.c-app .c-addrcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  margin: 0;
+}
+.c-app .c-addrcard__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 28px;
+}
+.c-app .c-addrcard__top > :last-child {
+  flex: none;
+}
+.c-app .c-addrcard__top .c-link {
+  font-size: var(--text-body-sm);
+}
+.c-app .c-addrcard__top .c-badge--brand {
+  min-width: 0;
+}
+.c-app .c-addrcard__top .c-badge--brand > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.c-app .c-addrcard__top .c-badge svg {
+  flex: none;
+}
+.c-app .c-addrcard__text {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-body);
+  line-height: var(--text-body-lh);
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+.c-app .c-addrcard__text strong {
+  font-size: var(--text-body-md);
+  color: var(--color-text-title);
+}
+.c-app .c-addrcard__foot {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+/* Edit and Remove are icons in round buttons; their names are in the tooltip and for screen readers. */
+.c-app .c-addrcard__foot .c-btn {
+  width: 40px;
+  min-width: 0;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+}
+.c-app .c-addr-grid .c-paycard-add {
+  aspect-ratio: auto;
+  min-height: 200px;
+  border-radius: var(--radius-lg);
+}
+.c-app .c-addr-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.c-app .c-addr-kinds .c-chip {
+  gap: 6px;
+  height: 40px;
+}
+/* Adding or editing an address: the fields in one card, the label and the buttons in a card on the right. */
+.c-app .c-addrpage :is(.c-addrpage__fields, .c-addrpage__save) {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+.c-app .c-addrpage__save .c-addr-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.c-app .c-addrpage__save .c-addr-kinds .c-chip {
+  justify-content: center;
+  padding: 0 6px;
+}
+.c-app .c-addrpage__buttons {
+  display: grid;
+  gap: var(--space-2);
+}
+.c-app .c-addrpage__buttons .c-btn {
+  margin: 0;
+}
+@media (min-width: 1024px) {
+  .c-app .c-two.c-addrpage {
+    grid-template-columns: minmax(0, 1fr) clamp(296px, 26vw, 340px);
+  }
+}
+/* A new address opens under the dropdown at checkout. */
+.c-app .c-addr-new {
+  display: grid;
+  animation: c-addr-open var(--motion-slow) var(--ease-standard);
+}
+.c-app .c-addr-new__form {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  animation: c-addr-clip var(--motion-slow);
+}
+@keyframes c-addr-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+@keyframes c-addr-clip {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .c-app .c-addr-new,
+  .c-app .c-addr-new__form {
+    animation: none;
+  }
+}
+.c-app .c-dropdown__logo--icon {
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-blush);
+  color: var(--color-brand-primary);
+}
+.c-app .c-dropdown__value :is(strong, .c-small) {
+  overflow-wrap: anywhere;
+}
+/* Closed, an address takes one line. */
+.c-app .c-dropdown__trigger .c-dropdown__logo--icon + .c-ship__text > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Every page title has the heading colour of Home and Scan. */
+.c-app .c-page > header h1 {
+  color: var(--color-text-heading);
+}
+
+/* ---------- Screen audit, 18 December: one rhythm on every screen ---------- */
+/* Inter stops at 600 (the type scale); browsers draw a plain <strong> at 700. */
+.c-app strong {
+  font-weight: 600;
+}
+/* Lists that count or enumerate show their markers (the site's reset hides them, leaving only the indent). */
+.c-app ul:is(.c-body, .c-bullets) {
+  list-style: disc;
+}
+.c-app ol.c-howto {
+  padding-left: 40px;
+  list-style: decimal;
+}
+/* The order confirmation: the products are one card with dividers, not boxes inside a box. */
+.c-app .c-placed .c-cartline--flat {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.c-app .c-placed .c-cartline--flat + .c-cartline--flat {
+  border-top: var(--border-subtle);
+}
+@media (min-width: 1024px) {
+  /* A heading sits 12px above its content, and 24px below the block before it. */
+  .c-app .c-shell__main .c-stack > .c-h3 {
+    margin: 0;
+  }
+  .c-app .c-shell__main .c-stack > * + .c-h3 {
+    margin-top: var(--space-section);
+  }
+  .c-app .c-shell__main .c-stack > .c-h3 + * {
+    margin-top: var(--space-stack);
+  }
+  .c-app .c-placed > .c-h3 {
+    margin-bottom: var(--space-stack);
+  }
+  /* Scan question: text, features and buttons share one left edge. */
+  .c-app .c-flow--scan .c-scancta {
+    padding: 0;
+  }
+  /* The thank-you headline is a page title, not a full-screen headline. */
+  .c-app .c-placed__head .c-h2 {
+    font-size: var(--text-page);
+    line-height: var(--text-page-lh);
+  }
+  /* Small desktops: the order summary gives way so product names keep their room. */
+  .c-app .c-cart .c-cartline__name {
+    overflow-wrap: anywhere;
+  }
+  .c-app .c-pm-chip__label {
+    font-size: var(--text-body-md);
+  }
+}
+@media (min-width: 1024px) {
+  /* Long paragraphs stop at a comfortable line length. */
+  .c-app #main p.c-body {
+    max-width: var(--layout-measure);
+  }
+  .c-app .c-order__number {
+    white-space: nowrap;
+  }
+}
+/* The camera ring's tick marks are turned boxes: their corners must not widen the page. */
+.c-app .c-facescan-page {
+  overflow-x: clip;
+}
+/* Checkout: city, state and ZIP on one line, as on an envelope. */
+.c-app .c-cityline {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 1200px) {
+  .c-app .c-cityline {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* Small text on a computer meets AA contrast: review counts and old prices, and rose on blush. */
+@media (min-width: 1024px) {
+  .c-app .c-rating :not(svg, svg *),
+  .c-app .c-was,
+  .c-app .c-accp-doctor__date,
+  .c-app .c-prog-profile__meta {
+    color: var(--color-text-secondary);
+  }
+  .c-app :is(.c-tag:not(.c-tag--muted, .c-tag--dark), .c-prog-changed__label, .c-prog-profile__text .c-eyebrow, .c-prof-id__kind, .c-shelfprod__step, .c-pm-chip__label, .c-accp-addnotes) {
+    color: var(--color-brand-primary-hover);
+  }
+  .c-app .c-prog-glance__status {
+    color: var(--color-status-warning-text);
+  }
+}
+
+/* ---------- Routine step: the product page's two columns, with the steps in its accordion ---------- */
+.c-app .c-stepinfo__photo {
+  overflow: hidden;
+}
+.c-app .c-acc__body > p {
+  margin: 0;
+}
+.c-app .c-acc__body .c-howto {
+  padding: 0 0 0 20px;
+  font-size: inherit;
+  color: inherit;
+}
+.c-app .c-acc__body .c-bullets {
+  font-size: inherit;
+  line-height: inherit;
+}
+.c-app .c-acc__body > .c-stepinfo__tip {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.c-app .c-stepinfo__tip img {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.c-app .c-stepinfo__done {
+  margin-top: var(--space-4);
+}
+@media (min-width: 1024px) {
+  .c-app .c-stepinfo__done {
+    position: sticky;
+    bottom: 0;
+    margin: 0;
+    padding: var(--space-3) 0;
+    background: #fcfcfc;
+  }
+}
+
+/* ---------- An order's page: progress and items (62%) beside delivery and payment (38%) ---------- */
+.c-app .c-orderpage__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: -8px 0 var(--space-5);
+  /* In line with the page title, after the back arrow. */
+  padding-left: 36px;
+}
+.c-app .c-orderpage__number {
+  font-size: var(--text-body-lg);
+  color: var(--color-text-title);
+}
+.c-app :is(.c-orderpage__grid, .c-orderpage__col) {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  min-width: 0;
+}
+.c-app .c-orderpage .c-card {
+  margin: 0;
+}
+.c-app .c-orderpage .c-card > .c-card__title {
+  margin: 0 0 var(--space-4);
+}
+/* Progress: a vertical line on phones, a row from 768px. */
+.c-app .c-stages {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-app .c-stages__item {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  min-height: 56px;
+  color: var(--color-text-secondary);
+}
+.c-app .c-stages__item:last-child {
+  min-height: 0;
+}
+.c-app .c-stages__item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  background: var(--color-border-strong);
+}
+.c-app .c-stages__item.is-done:not(:last-child)::after {
+  background: var(--color-brand-primary);
+}
+.c-app .c-stages__dot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-round);
+  background: var(--color-surface);
+}
+.c-app .is-done .c-stages__dot {
+  border-color: var(--color-brand-primary);
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-brand);
+}
+.c-app .is-current .c-stages__dot {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 4px var(--color-brand-primary-subtle);
+  color: var(--color-brand-primary);
+}
+.c-app .is-stopped .c-stages__dot {
+  border-color: var(--color-text-secondary);
+  box-shadow: none;
+  color: var(--color-text-secondary);
+}
+.c-app .c-stages__text {
+  display: grid;
+  align-content: start;
+  padding: 4px 0 var(--space-3);
+}
+.c-app .c-stages__label {
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+.c-app :is(.is-done, .is-current) .c-stages__label {
+  color: var(--color-text-title);
+}
+.c-app .is-current .c-stages__label {
+  font-weight: 600;
+}
+.c-app .c-stages__date {
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+.c-app .c-orderpage__now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--border-subtle);
+}
+.c-app .c-orderpage__now p {
+  margin: 0;
+}
+.c-app .c-orderpage__now > :first-child {
+  flex: 1 1 220px;
+}
+.c-app .c-orderpage__now .c-orderpage__headline {
+  margin-bottom: 2px;
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--color-text-title);
+}
+.c-app .c-orderpage__actions {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+.c-app .c-orderpage__actions > .c-btn {
+  margin: 0;
+}
+.c-app .c-orderpage__actions .c-order__cancel {
+  order: 1;
+}
+.c-app .c-orderitems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.c-app .c-orderitems li + li {
+  border-top: var(--border-subtle);
+}
+.c-app .c-orderitems__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  color: inherit;
+  text-decoration: none;
+}
+.c-app .c-orderitems li:first-child .c-orderitems__row {
+  padding-top: 0;
+}
+.c-app .c-orderitems li:last-child .c-orderitems__row {
+  padding-bottom: 0;
+}
+.c-app .c-orderitems__row .c-cartline__photo {
+  width: 64px;
+  height: 64px;
+}
+.c-app .c-orderitems__text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.c-app .c-orderitems__name {
+  font-size: var(--text-body);
+  font-weight: 500;
+  color: var(--color-text-title);
+  overflow-wrap: anywhere;
+}
+.c-app .c-orderitems__row:hover .c-orderitems__name {
+  color: var(--color-brand-primary);
+}
+.c-app .c-orderitems__sum {
+  flex: none;
+  font-size: var(--text-body);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-title);
+}
+.c-app :is(.c-facts, .c-sums) {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--text-body);
+}
+.c-app .c-facts dt {
+  margin-bottom: 2px;
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+.c-app :is(.c-facts, .c-sums) dd {
+  margin: 0;
+  font-weight: 500;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--color-text-title);
+}
+.c-app .c-sums > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.c-app .c-sums dt {
+  color: var(--color-text-secondary);
+}
+.c-app .c-sums dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.c-app .c-sums .c-sums__total {
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-block: var(--border-subtle);
+}
+.c-app .c-sums__total dt {
+  font-weight: 600;
+  color: var(--color-text-title);
+}
+.c-app .c-sums__total dd {
+  font-size: var(--text-price-lg);
+  font-weight: 600;
+}
+.c-app .c-orderpage__help {
+  margin: 0 0 var(--space-4);
+}
+@media (min-width: 768px) {
+  .c-app .c-stages {
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .c-app .c-stages__item {
+    flex-direction: column;
+    gap: var(--space-2);
+    min-height: 0;
+  }
+  .c-app .c-stages__item:not(:last-child)::after {
+    top: 13px;
+    right: 4px;
+    bottom: auto;
+    left: 32px;
+    width: auto;
+    height: 2px;
+  }
+  .c-app .c-stages__text {
+    padding: 0 var(--space-1) 0 0;
+  }
+  .c-app .c-orderpage__actions {
+    display: flex;
+    width: auto;
+  }
+  .c-app .c-orderpage__actions .c-btn {
+    width: auto;
+  }
+  .c-app .c-orderpage__actions .c-order__cancel {
+    order: 0;
+  }
+}
+@media (min-width: 1024px) {
+  .c-app .c-orderpage__meta {
+    margin: -12px 0 var(--space-5);
+  }
+  .c-app .c-orderpage .c-card {
+    padding: var(--space-card-lg);
+  }
+}
+/* Tablets and small laptops: progress and items take the full width, delivery and payment sit side by side under them. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .c-app .c-orderpage__col + .c-orderpage__col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1200px) {
+  .c-app .c-orderpage__grid {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  }
+}

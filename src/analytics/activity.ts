@@ -7,6 +7,7 @@ import { AdminGuard } from '../auth/admin.guard.js';
 import { ErrorCode } from '../common/filters/error-codes.js';
 import { ApiException } from '../common/http/api.exception.js';
 import { DatabaseService } from '../database/database.service.js';
+import { PLATFORMS } from './platforms.js';
 import { teamAccounts } from './team-accounts.js';
 
 /**
@@ -25,7 +26,7 @@ const asBoolean = ({ obj, key }: { obj: Record<string, unknown>; key: string }) 
 class PeopleFilterDto {
   @ApiProperty({ required: false, description: 'true = count the team and testers too.' }) @IsOptional() @Transform(asBoolean) @IsBoolean() include_team?: boolean;
   @ApiProperty({ required: false, example: 'US' }) @IsOptional() @Matches(/^[A-Z]{2}$/) country?: string;
-  @ApiProperty({ required: false, enum: ['ios', 'android'] }) @IsOptional() @IsIn(['ios', 'android']) platform?: string;
+  @ApiProperty({ required: false, enum: PLATFORMS }) @IsOptional() @IsIn(PLATFORMS) platform?: string;
 }
 
 export class ActivityQueryDto extends PeopleFilterDto {

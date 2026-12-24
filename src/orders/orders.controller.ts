@@ -64,6 +64,22 @@ export class OrdersController {
     return this.orders.get(user, id);
   }
 
+  @Post(':id/pay')
+  @HttpCode(200)
+  @ApiOperation({
+    summary: 'Open the payment again for an order that is not paid yet',
+    description:
+      "Only the order's owner. Answers with the order and what the payment form needs (`payment_sheet`), or Stripe's page (`checkout_url`) for an order that was started there. " +
+      'Both are null when the order is no longer waiting for payment, e.g. because it was just paid.',
+  })
+  @ApiOkResponse({ type: CreatedOrderDto })
+  pay(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ): Promise<CreatedOrderDto> {
+    return this.orders.pay(user, id);
+  }
+
   @Post(':id/cancel')
   @HttpCode(200)
   @ApiOperation({

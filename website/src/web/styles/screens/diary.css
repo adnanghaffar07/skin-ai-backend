@@ -1,0 +1,772 @@
+/* Screens: diary. Scoped under .c-app like app.css. */
+
+/* Skin diary (DiaryScreen) */
+.c-app .c-diary-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 560px;
+  margin: 8px 0 8px;
+}
+.c-app .c-diary-day .c-icon-btn {
+  color: var(--c-primary);
+}
+.c-app .c-diary-day .c-icon-btn:disabled {
+  color: var(--c-primary-20);
+  cursor: default;
+}
+.c-app .c-diary-day__text {
+  text-align: center;
+}
+.c-app .c-diary-day__label {
+  font-family: var(--c-heading);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2727em;
+  margin: 0;
+  color: var(--color-text-heading);
+}
+@media (min-width: 1024px) {
+  .c-app .c-diary-day__label {
+    font-size: var(--text-section);
+  }
+}
+.c-app .c-diary-day__sub {
+  font-size: var(--text-caption);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.c-app .c-diary-error {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+  max-width: 560px;
+}
+.c-app .c-diary-heading {
+  font-family: var(--c-body);
+  font-weight: 500;
+  font-size: var(--text-body-md);
+  line-height: 1.3333em;
+  margin: 22px 0 10px;
+  color: var(--color-text-heading);
+}
+.c-app .c-diary-heading--history {
+  margin-top: 34px;
+}
+.c-app .c-diary-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.c-app .c-diary-chip {
+  padding: 9px 14px;
+  border-radius: 18px;
+  border: 1px solid rgba(156, 100, 112, 0.1);
+  background: #fdf4f0;
+  font: inherit;
+  font-size: var(--text-body-sm);
+  color: var(--color-text-heading);
+  cursor: pointer;
+}
+.c-app .c-diary-chip.is-on {
+  background: var(--color-surface-blush);
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+  font-weight: 500;
+}
+.c-app .c-diary-chip.is-danger {
+  background: #fdeceb;
+  border-color: #eb4f48;
+  color: #eb4f48;
+  font-weight: 500;
+}
+.c-app .c-diary-level {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.c-app .c-diary-level__label {
+  font-size: var(--text-caption);
+  margin: 0;
+  color: var(--color-text-muted);
+}
+.c-app .c-diary-input {
+  width: 100%;
+  height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: inherit;
+  font-size: var(--text-body);
+  color: var(--color-text-heading);
+}
+.c-app .c-diary-input::placeholder,
+.c-app .c-diary .c-textarea::placeholder {
+  color: rgba(18, 30, 51, 0.3);
+}
+.c-app .c-diary-input--note {
+  margin-top: 10px;
+}
+.c-app .c-diary-advice {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: #fdeceb;
+}
+.c-app .c-diary-advice__title {
+  font-weight: 500;
+  font-size: var(--text-body-md);
+  margin: 0;
+  color: #eb4f48;
+}
+.c-app .c-diary-advice__body {
+  font-size: var(--text-body);
+  line-height: 1.45;
+  margin: 0;
+  color: var(--c-text);
+}
+.c-app .c-diary-save {
+  margin-top: 26px;
+}
+.c-app .c-diary-delete {
+  display: block;
+  margin: 16px auto 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-caption);
+  color: #eb4f48;
+  cursor: pointer;
+}
+.c-app .c-diary-history {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.c-app .c-diary-history.is-on {
+  border-color: var(--c-primary);
+}
+.c-app .c-diary-history__day {
+  font-weight: 500;
+  font-size: var(--text-body-md);
+  color: var(--color-text-heading);
+}
+.c-app .c-diary-history__meta {
+  font-size: var(--text-caption);
+  color: var(--c-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 1024px) {
+  /* History beside the form: its heading lines up with the form's first heading. */
+  .c-app .c-diary-heading--history {
+    margin-top: 22px;
+  }
+}
+
+/* Notifications (NotificationsScreen) */
+.c-app .c-notif {
+  width: 100%;
+}
+.c-app .c-notif-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 20px;
+  text-align: center;
+}
+.c-app .c-notif-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 6px;
+  border-radius: var(--radius-round);
+  background: var(--c-summary);
+  color: var(--c-primary);
+}
+.c-app .c-notif-empty .c-body {
+  margin: 0;
+  color: var(--c-muted);
+}
+.c-app .c-notif-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.c-app .c-notif-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 84px;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.c-app .c-notif-row:active {
+  opacity: 0.85;
+}
+.c-app .c-notif-row__badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-round);
+  background: var(--c-bg-home);
+}
+.c-app .c-notif-row__badge img {
+  width: 22px;
+  height: 22px;
+}
+.c-app .c-notif-row__text {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.c-app .c-notif-row__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.c-app .c-notif-row__title {
+  flex: 1;
+  font-weight: 500;
+  font-size: var(--text-body-md);
+  line-height: 1.3333em;
+  color: var(--c-title);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.c-app .c-notif-row__side {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  padding-top: 2px;
+}
+.c-app .c-notif-row__time {
+  font-size: var(--text-caption);
+  line-height: 1.25em;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+.c-app .c-notif-row__body {
+  font-size: var(--text-caption);
+  line-height: 1.25em;
+  color: var(--c-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Notifications from 1024px: one inbox panel across the page. The title and "Mark all as read" share the top row, each
+   day is a labelled band, and the rows are full-width lines with the time at the right. */
+@media (min-width: 1024px) {
+  .c-app .c-notif-panel {
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--c-shadow);
+    overflow: hidden;
+  }
+  .c-app .c-notif-list {
+    gap: 0;
+    margin: 0 0 8px;
+  }
+  .c-app .c-notif-row {
+    align-items: center;
+    gap: 18px;
+    min-height: 0;
+    padding: 18px 28px;
+    border-radius: 0;
+    background: var(--color-surface);
+    transition: background-color 0.15s ease;
+  }
+  .c-app .c-notif-row + .c-notif-row {
+    box-shadow: inset 0 1px 0 var(--c-divider);
+  }
+  .c-app .c-notif-row:hover {
+    background: var(--c-card);
+  }
+  .c-app .c-notif-row:focus-visible {
+    outline-offset: -3px;
+  }
+  .c-app .c-notif-row__badge {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-md);
+    background: var(--c-summary);
+  }
+  .c-app .c-notif-row__text {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'title side' 'body side';
+    column-gap: 24px;
+  }
+  .c-app .c-notif-row__head {
+    display: contents;
+  }
+  .c-app .c-notif-row__title {
+    grid-area: title;
+    font-size: var(--text-body-lg);
+    -webkit-line-clamp: 1;
+  }
+  .c-app .c-notif-row__body {
+    grid-area: body;
+    font-size: var(--text-body);
+    line-height: 1.4286em;
+    -webkit-line-clamp: 2;
+    max-width: 900px;
+  }
+  .c-app .c-notif-row__side {
+    grid-area: side;
+    align-self: center;
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+  }
+  .c-app .c-notif-row__time {
+    font-size: var(--text-body-sm);
+  }
+  .c-app .c-notif-empty {
+    padding: 80px 20px;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--c-shadow);
+  }
+}
+
+/* ---------- Skin diary, desktop (design system) ----------
+ * The day switcher as one bar, the form in one card with even question spacing, the save action at the bottom right,
+ * and the last 14 days beside it in a matching card. Phones keep the app's diary.
+ */
+.c-app .c-diary-actions {
+  display: flex;
+  flex-direction: column;
+}
+.c-app .c-diary-chip {
+  transition: background-color var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-diary-history {
+  transition: border-color var(--motion-fast) var(--ease-standard), background-color var(--motion-fast) var(--ease-standard);
+}
+.c-app .c-diary-none {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.c-app .c-diary-none__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-blush);
+  color: var(--color-brand-primary);
+}
+@media (min-width: 1024px) {
+  .c-app .c-diary-day {
+    max-width: none;
+    margin: 0 0 var(--space-4);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-default);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .c-app .c-diary-day .c-icon-btn {
+    background: var(--color-surface-blush);
+    transition: background-color var(--motion-fast) var(--ease-standard);
+  }
+  .c-app .c-diary-day .c-icon-btn:hover:not(:disabled) {
+    background: var(--color-brand-primary-muted);
+  }
+  .c-app .c-diary-day .c-icon-btn:disabled {
+    background: transparent;
+  }
+  .c-app .c-diary-day__label {
+    font-size: var(--text-section);
+    line-height: var(--text-section-lh);
+  }
+  .c-app .c-diary-day__sub {
+    margin-top: 2px;
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+  }
+  .c-app .c-diary-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    gap: var(--space-grid);
+  }
+  .c-app .c-diary-form,
+  .c-app .c-diary-side {
+    padding: var(--space-card-lg);
+    border: var(--border-default);
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+  }
+  /* The form sets the row's height; the past days fill the same height and scroll inside their card. */
+  .c-app .c-diary-side {
+    display: flex;
+    flex-direction: column;
+    top: 0;
+  }
+  .c-app .c-diary-list {
+    flex: 1 1 0px;
+    min-height: 0;
+    margin: 0 -10px 0 -4px;
+    padding: 4px 10px var(--space-6) 4px;
+    overflow-y: auto;
+    scroll-padding: 4px 0 var(--space-6);
+    scrollbar-width: thin;
+    scrollbar-color: rgba(42, 33, 37, 0.22) transparent;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  }
+  .c-app .c-diary-heading {
+    margin: var(--space-6) 0 var(--space-3);
+    font-size: var(--text-body-lg);
+    font-weight: 600;
+    color: var(--color-text-title);
+  }
+  .c-app .c-diary-form > .c-diary-heading:first-child,
+  .c-app .c-diary-heading--history {
+    margin-top: 0;
+  }
+  .c-app .c-diary-chip {
+    height: 38px;
+    padding: 0 16px;
+    border-radius: var(--radius-pill);
+    border-color: var(--color-border-default);
+    background: var(--color-surface);
+    font-size: var(--text-body);
+    color: var(--color-text-primary);
+  }
+  .c-app .c-diary-chip:hover:not(.is-on) {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface-cream);
+  }
+  .c-app .c-diary-chip.is-on {
+    border-color: var(--color-brand-primary);
+    background: var(--color-surface-blush);
+    color: var(--color-brand-primary);
+  }
+  .c-app .c-diary-input {
+    height: var(--control-h-md);
+    font-size: var(--text-body-lg);
+    color: var(--color-text-primary);
+    transition: border-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-fast) var(--ease-standard);
+  }
+  .c-app .c-diary-input:hover {
+    border-color: var(--color-border-strong);
+  }
+  .c-app .c-diary-input:focus,
+  .c-app .c-diary .c-textarea:focus {
+    outline: 0;
+    border-color: var(--color-border-focus);
+    box-shadow: 0 0 0 3px var(--color-selection);
+  }
+  .c-app .c-diary .c-textarea {
+    font-size: var(--text-body-lg);
+  }
+  .c-app .c-diary-input::placeholder,
+  .c-app .c-diary .c-textarea::placeholder {
+    color: var(--color-text-placeholder);
+  }
+  /* Save at the bottom right, with delete as a quiet action to its left. */
+  .c-app .c-diary-actions {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+    padding-top: var(--space-5);
+    border-top: var(--border-subtle);
+  }
+  .c-app .c-diary-actions .c-diary-save {
+    width: auto;
+    min-width: 200px;
+    margin: 0;
+  }
+  .c-app .c-diary-delete {
+    margin: 0 auto 0 0;
+    padding: 8px 12px;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-body);
+    font-weight: 500;
+    color: var(--color-status-error);
+  }
+  .c-app .c-diary-delete:hover {
+    background: var(--color-status-error-subtle);
+  }
+  .c-app .c-diary-history {
+    margin-bottom: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-color: var(--color-border-subtle);
+    background: var(--color-surface);
+  }
+  .c-app .c-diary-history:hover {
+    background: var(--color-surface-cream);
+  }
+  .c-app .c-diary-history.is-on {
+    border-color: var(--color-brand-primary);
+    background: var(--color-surface-blush);
+  }
+  .c-app .c-diary-history__day {
+    color: var(--color-text-title);
+  }
+}
+
+/* ---------- Notifications, desktop (design system) ----------
+ * rows on the card grid (24px insets). Phones keep the app's list.
+ */
+@media (min-width: 1024px) {
+  .c-app .c-notif-panel {
+    border-radius: var(--radius-xl);
+  }
+  .c-app .c-notif-row {
+    position: relative;
+    padding: var(--space-4) var(--space-6);
+  }
+  .c-app .c-notif-row:hover {
+    background: var(--color-surface-blush-soft);
+  }
+  .c-app .c-notif-row__badge {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+  }
+  .c-app .c-notif-empty {
+    border: var(--border-default);
+    box-shadow: none;
+  }
+}
+
+/* ---------- Page-level empty states: centred in the space under the page header (design system) ----------
+ * One rule for every page that has nothing to list (wishlist, cart, orders, notifications, payment methods).
+ * Card-level empty states inside dashboard cards (.c-emptycard) are not touched.
+ */
+.c-app :is(.c-empty, .c-notif-empty) {
+  /* Phones: the viewport minus the page header and the tab bar. */
+  min-height: max(320px, calc(100dvh - 240px));
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+@media (min-width: 1024px) {
+  .c-app .c-shell__main :is(.c-empty, .c-notif-empty) {
+    /* The white panel (viewport - 20px frame) minus its padding and the page header. */
+    min-height: max(360px, calc(100dvh - 20px - 2 * var(--layout-panel-pad) - 84px));
+    padding: var(--space-8) var(--space-6);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    gap: var(--space-3);
+  }
+}
+/* Payment methods keeps its Stripe line under the empty state, so the block leaves room for it. */
+@media (min-width: 1024px) {
+  .c-app .c-shell__main .c-empty:has(+ .c-accp-fine) {
+    min-height: max(320px, calc(100dvh - 20px - 2 * var(--layout-panel-pad) - 84px - 48px));
+  }
+}
+/* Empty states inside a page that has other content above (shop search, reviews): centred in a shorter block. */
+.c-app .c-empty.c-empty--compact {
+  min-height: 300px;
+}
+@media (min-width: 1024px) {
+  .c-app .c-shell__main .c-empty.c-empty--compact {
+    min-height: 380px;
+  }
+}
+/* A second action next to the main one (shelf: Add a product / Browse Clara's shop). */
+.c-app .c-empty__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.c-app .c-empty__actions .c-btn {
+  margin-top: 0;
+}
+@media (min-width: 1024px) {
+  .c-app .c-empty__actions .c-btn {
+    min-width: 200px;
+  }
+}
+/* Shelf keeps its one-line intro above the empty state. */
+@media (min-width: 1024px) {
+  .c-app .c-shell__main .c-pm .c-empty,
+  .c-app .c-shell__main p + .c-empty {
+    min-height: max(320px, calc(100dvh - 20px - 2 * var(--layout-panel-pad) - 84px - 40px));
+  }
+}
+
+/* ---------- Skin diary: pick a day from a calendar (the date title opens it) ---------- */
+.c-app .c-diary-day__text {
+  position: relative;
+}
+.c-app .c-diary-day__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-brand-primary);
+  cursor: pointer;
+}
+.c-app .c-diary-day__pick:hover {
+  background: var(--color-surface-cream);
+}
+.c-app .c-diary-day__pick:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
+}
+.c-app .c-diary-day__pick .c-diary-day__label {
+  display: block;
+}
+.c-app .c-daypicker {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  z-index: 30;
+  width: 304px;
+  transform: translateX(-50%);
+  padding: 14px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-dropdown);
+  text-align: center;
+  animation: c-fade 0.15s;
+}
+.c-app .c-daypicker__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.c-app .c-daypicker__head .c-icon-btn {
+  width: 36px;
+  height: 36px;
+  color: var(--color-brand-primary);
+}
+.c-app .c-daypicker__head .c-icon-btn:disabled {
+  color: var(--color-brand-primary-muted);
+  cursor: default;
+}
+.c-app .c-daypicker__title {
+  margin: 0;
+  font-size: var(--text-body-md);
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.c-app .c-daypicker__grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.c-app .c-daypicker__wd {
+  padding: 6px 0;
+  font-size: var(--text-caption);
+  color: var(--color-text-secondary);
+}
+.c-app .c-daypicker__day {
+  position: relative;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font: inherit;
+  font-size: var(--text-body);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.c-app .c-daypicker__day:hover:not(:disabled) {
+  background: var(--color-surface-blush);
+}
+.c-app .c-daypicker__day:disabled {
+  color: var(--color-border-strong);
+  cursor: default;
+}
+.c-app .c-daypicker__day.is-today {
+  font-weight: 700;
+}
+.c-app .c-daypicker__day.has-entry::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: var(--radius-round);
+  background: var(--color-brand-primary);
+}
+.c-app .c-daypicker__day.is-on {
+  background: var(--color-brand-primary);
+  color: #fff;
+}
+.c-app .c-daypicker__day.is-on::after {
+  background: #fff;
+}
+.c-app .c-daypicker__day:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 1px;
+}
+
+/* Notifications as an open list: no box around a group or a row, hairlines between rows. */
+.c-app .c-notif .c-notif-panel,
+.c-app .c-shell__main .c-notif .c-notif-panel {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.c-app .c-notif .c-notif-list {
+  gap: 0;
+  margin: 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+.c-app .c-notif .c-notif-row {
+  align-items: center;
+  min-height: 0;
+  padding: 16px 12px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.c-app .c-notif .c-notif-row + .c-notif-row {
+  box-shadow: none;
+}
+.c-app .c-notif .c-notif-row:hover {
+  background: var(--color-surface-blush-soft);
+}

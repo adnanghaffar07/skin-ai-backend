@@ -157,3 +157,11 @@ The Supabase connector named "Skin Ai Dev Connector" only reaches Mumbai. For th
 | Date | What happened |
 |---|---|
 | 21 Dec 2026 | Rehearsal copy and sign-in settings done. Backend `2546731` live. Waiting for Apple's review of 1.0.4. |
+
+## Web app on the website (only if it is live by then)
+
+If `NEXT_PUBLIC_WEB_APP=1` is set in Vercel, the website holds its own copy of the database project's address and key,
+read when the site is built. On move day change `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+to the USA project's values together with the backend's, then redeploy. Without this, web sign-in keeps using Mumbai.
+Change them for Preview too, if the test link (`docs/WEB_TEST_LINK.md`) is still set up. `NEXT_PUBLIC_CLARA_API_URL` is `/api/v1`
+and stays. Check photo uploads from the browser.

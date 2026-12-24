@@ -242,13 +242,8 @@ export class RecommendationsService {
         latencyMs: result.latencyMs,
         errorCode: null,
       };
-      if (plan.products.length === 0) {
-        return { ...(await rules(['ai_no_usable_products'])), run };
-      }
-      return {
-        basis: 'ai_assisted',
-        ruleVersion: `ai:${result.response.model_version ?? provider}`,
-        summary: result.response.summary,
+      // What the AI said about the skin itself. It holds with or without products: doctor advice must never be lost.
+      const said: Pick<BuiltPlan, 'safety' | 'scanResults' | 'photoIssues' | 'wellness'> = {
         safety:
           reading?.refer_to_professional && !result.response.safety.refer_to_professional
             ? { refer_to_professional: true, reason: reading.reason }
@@ -257,6 +252,17 @@ export class RecommendationsService {
         // Only from a photo the service looked at now: an earlier reading carries its own (kept by the app).
         photoIssues: reading ? [] : result.response.photo_issues,
         wellness: wellnessForPlan(result.response.wellness, found, saved, plan),
+      };
+      if (plan.products.length === 0) {
+        const byRules = await rules(['ai_no_usable_products']);
+        this.logger.warn(`The AI service gave no usable products (${found.length} sent): ${result.response.limitations.join(' | ').slice(0, 500) || 'no reason given'}`);
+        return { ...byRules, ...said, plan: { ...byRules.plan, limitations: [...byRules.plan.limitations, ...result.response.limitations] }, run };
+      }
+      return {
+        basis: 'ai_assisted',
+        ruleVersion: `ai:${result.response.model_version ?? provider}`,
+        summary: result.response.summary,
+        ...said,
         // Clara's codes first, then the AI service's own sentences.
         plan: { ...plan, limitations: [...plan.limitations, ...result.response.limitations] },
         run,

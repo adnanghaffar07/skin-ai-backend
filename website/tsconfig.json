@@ -25,6 +25,15 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "react-native": [
+        "./src/shims/react-native.ts"
+      ],
+      "@react-native-async-storage/async-storage": [
+        "./src/shims/async-storage.ts"
+      ],
+      "react-native-nitro-image": [
+        "./src/shims/nitro-image.ts"
       ]
     }
   },

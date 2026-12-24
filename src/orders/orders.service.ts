@@ -227,6 +227,18 @@ export class OrdersService {
     return { ...presented!, checkout_url: order.status === 'pending_payment' ? order.payment_session_url : null, payment_sheet: null };
   }
 
+  /** The payment form again for an order that still waits for payment (My Orders on the website). */
+  async pay(user: AuthenticatedUser, orderId: string): Promise<CreatedOrderDto> {
+    let order = await this.repo.findForUser(user.id, orderId);
+    if (!order) {
+      throw new ApiException(404, ErrorCode.NOT_FOUND, 'Order not found.');
+    }
+    if (await this.syncPayment(order)) {
+      order = (await this.repo.findForUser(user.id, orderId)) ?? order;
+    }
+    return this.withCheckout(user, order, 'sheet');
+  }
+
   /**
    * The customer cancels their own order before paying. Its Stripe payment (the in-app PaymentIntent, or Stripe's
    * payment page) is stopped first so it can no longer be paid; if Stripe says the money already arrived, the order is

@@ -141,6 +141,27 @@ describe('RecommendationsService.create with the AI service', () => {
     expect(repo.recordAiRun).toHaveBeenCalledWith(expect.objectContaining({ status: 'succeeded', kept: 0 }));
   });
 
+  it('keeps the doctor advice, photo findings and reasons when the AI sends no products', async () => {
+    const answer = result([]);
+    answer.response = {
+      ...answer.response,
+      safety: { refer_to_professional: true, reason: 'Please see a doctor.' },
+      scan_results: [{ code: 'redness_sensitivity', level: 'high', confidence: 'high' }],
+      photo_issues: ['low_light'],
+    };
+    const { repo, service } = setup(vi.fn().mockResolvedValue(answer), []);
+    await service.create(user, 'key', body);
+    const saved = repo.save.mock.calls[0][0];
+    expect(saved).toMatchObject({
+      basis: 'self_reported',
+      safety: { refer_to_professional: true, reason: 'Please see a doctor.' },
+      scanResults: [{ code: 'redness_sensitivity', level: 'high' }],
+      photoIssues: ['low_light'],
+    });
+    expect(saved.plan.products[0].id).toBe('rule-1');
+    expect(saved.plan.limitations).toEqual(expect.arrayContaining(['ai_no_usable_products', 'From AI']));
+  });
+
   it('still answers when the run cannot be recorded', async () => {
     const { repo, service } = setup(vi.fn().mockResolvedValue(result([found('a')])), [savedRow('a')]);
     repo.recordAiRun.mockRejectedValue(new Error('db down'));
