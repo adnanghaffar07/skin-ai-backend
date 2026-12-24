@@ -25,4 +25,10 @@ describe('privacy policy and Google Analytics', () => {
     expect(page).toContain('Google Analytics (helps us understand how the app is used.');
     expect(page).not.toContain('third-party analytics');
   });
+  it('covers the website as well as the app', () => {
+    const page = JSON.stringify(PRIVACY);
+    expect(page).toContain('what you do in the app and our website');
+    expect(page).toContain('your phone or browser first checks the photo');
+    expect(page).toContain('We do not use advertising cookies.');
+  });
 });
