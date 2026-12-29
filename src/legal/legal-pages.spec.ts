@@ -43,5 +43,10 @@ describe('privacy policy and face data (Apple App Review, guideline 2.1)', () =>
       'Where it is stored and for how long',
     ]);
     expect(JSON.stringify(section)).toContain('We do not use face data to identify you');
+    // Google's own retention period and the "same or equal protection" wording App Review looks for.
+    expect(JSON.stringify(section)).toContain('for up to 55 days');
+    expect(JSON.stringify(section)).toContain('the same or equal protection');
+    // The old wording said the photo is kept nowhere, which left out Google's misuse checks.
+    expect(JSON.stringify(PRIVACY)).not.toContain('it is not kept and not used to train any model');
   });
 });
