@@ -32,3 +32,16 @@ describe('privacy policy and Google Analytics', () => {
     expect(page).toContain('We do not use advertising cookies.');
   });
 });
+
+describe('privacy policy and face data (Apple App Review, guideline 2.1)', () => {
+  it('has one section on what is collected, why, who receives it, where and for how long', () => {
+    const section = PRIVACY.find(({ heading }) => heading === 'Face data');
+    expect(section?.paragraphs.map((text) => text.split(':')[0])).toEqual([
+      'What we collect',
+      'How we use it',
+      'Who receives it',
+      'Where it is stored and for how long',
+    ]);
+    expect(JSON.stringify(section)).toContain('We do not use face data to identify you');
+  });
+});

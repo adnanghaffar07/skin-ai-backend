@@ -6,7 +6,7 @@
  * owner of the policy should check it before launch, and update it (and LAST_UPDATED) whenever data handling changes.
  */
 
-export const LAST_UPDATED = '25 December 2026';
+export const LAST_UPDATED = '29 December 2026';
 export const COMPANY = 'CodeAutomation.ai LLC';
 
 type Section = { heading: string; paragraphs: string[] };
@@ -31,6 +31,15 @@ export const PRIVACY: Section[] = [
       'App usage: what you do in the app and our website, such as the screens and products you open, how long you use it, that you searched (not the words you typed), changes to your cart and wishlist, and checkout steps. We record this with a random app ID, your approximate location (country, region and city, worked out from your internet connection), your phone\'s or browser\'s model, platform and system version, the app version and language. We do not store your IP address with it or use your phone\'s GPS. While you are signed in, it is linked to your account, and authorised Clara staff can see it. We use it to understand how Clara is used, fix problems and improve the shop. It never includes your photos, skin answers, diary text or card details. We do not use advertising IDs or advertising tools.',
       'Browser storage: on our website, we use your browser\'s storage to keep you signed in, remember your cart and answers, and hold a random ID for usage records. You can clear it in your browser settings. We do not use advertising cookies.',
       'Technical logs: our servers keep short records of requests (time, address called, result) to keep the service secure and working. They do not contain your answers, photos or diary.',
+    ],
+  },
+  {
+    heading: 'Face data',
+    paragraphs: [
+      'What we collect: with your consent, the face photos you take or choose for a scan, and the skin findings read from them. To find the areas of skin to check, your phone or browser briefly works out points on your face. These points are not saved or sent to us.',
+      'How we use it: only to check the photo, describe visible skin features and suggest products and a routine, and, if you separately agree, to improve Clara\'s skin analysis. We do not use face data to identify you, for advertising or for tracking, and we do not sell it.',
+      'Who receives it: Supabase stores it, Vercel runs our servers, and our AI recommendation service uses Google Gemini to read the photo.',
+      'Where it is stored and for how long: the copy sent for AI reading is held in private storage in India (Mumbai) and deleted as soon as your suggestions are ready. The app also keeps a copy on your phone so you can see your scan history. Skin findings, and photos you agree to let us keep, stay until you delete the scan or your account.',
     ],
   },
   {
