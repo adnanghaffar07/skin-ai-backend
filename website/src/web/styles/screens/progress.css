@@ -1997,6 +1997,24 @@
 .c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile__status {
   align-self: start;
 }
+/* Narrow phones: room for whole words such as "Breakouts"; the narrowest put the icon above the name. */
+@media (max-width: 389.98px) {
+  .c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile {
+    column-gap: 10px;
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 359.98px) {
+  .c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    align-content: start;
+  }
+  .c-app .c-prog-detail .c-prog-overview--wide .c-prog-tile__icon {
+    grid-row: auto;
+    margin-bottom: 6px;
+  }
+}
 @media (min-width: 1024px) {
   /* An older scan has no "What your scan saw": its card takes the whole row. */
   .c-app .c-prog-detail .c-prog-overview--wide:not(:has(.c-prog-results)) .c-prog-analysis {
