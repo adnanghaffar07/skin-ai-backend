@@ -44,8 +44,24 @@ export default function SocialButtons({ from }: { from: 'sign_in' | 'sign_up' })
   const latest = useRef(signIn);
   latest.current = signIn;
   useEffect(() => {
-    if (USING_LOCAL_BACKEND || !place.current) return;
-    drawGoogleButton(place.current, token => void latest.current(token)).catch(error => setProblem(error instanceof Error ? error.message : 'Google sign-in could not be loaded.'));
+    const box = place.current;
+    if (USING_LOCAL_BACKEND || !box) return;
+    let width = box.clientWidth;
+    let timer: ReturnType<typeof setTimeout>;
+    const draw = () => drawGoogleButton(box, token => void latest.current(token)).catch(error => setProblem(error instanceof Error ? error.message : 'Google sign-in could not be loaded.'));
+    draw();
+    // Google draws its button at a fixed width, so it is drawn again when the space changes (a phone turned around).
+    const watch = new ResizeObserver(() => {
+      if (box.clientWidth === width) return;
+      width = box.clientWidth;
+      clearTimeout(timer);
+      timer = setTimeout(draw, 200);
+    });
+    watch.observe(box);
+    return () => {
+      clearTimeout(timer);
+      watch.disconnect();
+    };
   }, []);
 
   if (!USING_LOCAL_BACKEND) {

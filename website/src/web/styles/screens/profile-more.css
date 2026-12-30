@@ -518,3 +518,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (max-width: 359.98px) {
+  .c-app .c-pm-chip {
+    gap: 6px;
+    padding: 0 8px;
+  }
+}

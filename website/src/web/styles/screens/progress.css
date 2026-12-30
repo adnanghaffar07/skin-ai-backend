@@ -674,6 +674,7 @@
   font-size: 22px;
   line-height: 1.1818em;
   color: var(--color-text-strong);
+  overflow-wrap: anywhere;
 }
 @media (min-width: 1024px) {
   .c-app .c-prog-profile__name {

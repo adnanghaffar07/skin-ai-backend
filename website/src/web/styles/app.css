@@ -1256,6 +1256,8 @@
   display: grid;
   place-items: center;
   padding: 24px;
+  overflow-y: auto; /* a tall pop-up, such as the card form on a small phone, scrolls */
+  overscroll-behavior: contain;
   background: rgba(52, 43, 48, 0.4);
   animation: c-fade 0.15s;
 }
@@ -1648,6 +1650,7 @@
   padding: 24px;
   box-shadow: 0 10px 40px rgba(171, 96, 117, 0.1);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .c-auth__or {
@@ -7431,5 +7434,30 @@
 @media (min-width: 1200px) {
   .c-app .c-orderpage__grid {
     grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  }
+}
+
+/* Narrow phones: keep everything inside the screen. Nothing changes where it already fits. */
+.c-app .c-home__head > .c-home__bell {
+  flex-shrink: 0;
+}
+.c-app .c-home__head:has(> .c-daypick) {
+  flex-wrap: wrap;
+}
+.c-app .c-home__head:has(> .c-daypick) > :first-child {
+  flex: 1 1 110px;
+}
+@media (max-width: 359.98px) {
+  .c-app .c-snapshot__photo {
+    width: 88px;
+  }
+  .c-app .c-snapshot__tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* iPhones zoom the page in when a field with text under 16px is tapped. */
+@media (max-width: 1023.98px) and (pointer: coarse) {
+  .c-app.c-app .c-shell__main :is(input, select, textarea) {
+    font-size: 16px;
   }
 }
