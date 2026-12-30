@@ -13,6 +13,33 @@ import { SaveScanResultDto, ScanResultDto, ScanResultListDto } from './dto/scan-
 export const MAX_RESULTS = 50;
 const CLIENT_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
+/** The scan's number as the app puts it in a plan's key ("plan-...-s49076219p-cauto"), or null when it has none. */
+export const planTag = (clientId: string): string | null => /[0-9]{8}$/.exec(clientId)?.[0] ?? null;
+
+/**
+ * Clears the findings of the plans built from one deleted scan ($2 its number, $3 when it was made). A plan's key names
+ * its scan. Long keys are shortened and do not: those belong to the last scan made before the plan.
+ */
+export const CLEAR_FINDINGS = `
+  update public.recommendation_sets s
+  set scan_results = null, photo_issues = '{}', wellness = null, summary = null, safety = null,
+      -- Clara's own codes stay; the AI's sentences can describe the skin.
+      limitations = array(select l from unnest(s.limitations) l where l ~ '^[a-z0-9_]+$')
+  where s.user_id = $1
+    and case
+      when s.idempotency_key ~ '-s[0-9]{8}' then substring(s.idempotency_key from '-s([0-9]{8})') = $2::text
+      else s.created_at >= $3::timestamptz and not exists (
+        select 1 from public.scan_results r
+        where r.user_id = s.user_id and r.analysed_at > $3::timestamptz and r.analysed_at <= s.created_at)
+    end
+  returning s.id`;
+
+/** The AI's sentences about why each product suits the skin it saw. */
+export const CLEAR_ITEM_TEXT = `
+  update public.recommendation_items
+  set explanation = null, guidance = guidance - 'wellness_tip'
+  where recommendation_set_id = any($1::uuid[])`;
+
 type Row = { client_id: string; analysed_at: Date; source: string; metrics: ScanResultDto['metrics']; issues: string[] };
 
 const present = (row: Row): ScanResultDto => ({
@@ -62,10 +89,22 @@ export class ScanResultsService {
     return present(rows[0]);
   }
 
-  /** Deletes a scan's readings. Deleting one that is not there changes nothing. */
+  /**
+   * Deletes a scan's readings, and what the AI found in it from the plans built with it (the privacy policy says findings
+   * go with the scan). The plans keep their products and routine. Deleting one that is not there changes nothing.
+   */
   async remove(user: AuthenticatedUser, clientId: string): Promise<void> {
     checkClientId(clientId);
-    await this.database.query('delete from public.scan_results where user_id = $1 and client_id = $2', [user.id, clientId]);
+    await this.database.transaction(async (db) => {
+      const gone = await db.query<{ analysed_at: Date }>(
+        'delete from public.scan_results where user_id = $1 and client_id = $2 returning analysed_at',
+        [user.id, clientId],
+      );
+      const cleared = await db.query<{ id: string }>(CLEAR_FINDINGS, [user.id, planTag(clientId), gone[0]?.analysed_at ?? null]);
+      if (cleared.length) {
+        await db.query(CLEAR_ITEM_TEXT, [cleared.map((set) => set.id)]);
+      }
+    });
   }
 }
 
@@ -91,7 +130,7 @@ export class ScanResultsController {
 
   @Delete(':clientId')
   @HttpCode(204)
-  @ApiOperation({ summary: 'Delete one scan\'s readings' })
+  @ApiOperation({ summary: 'Delete one scan\'s readings, and what the AI found in it' })
   @ApiNoContentResponse()
   async remove(@CurrentUser() user: AuthenticatedUser, @Param('clientId') clientId: string): Promise<void> {
     await this.results.remove(user, clientId);
