@@ -7,6 +7,7 @@ import { isAnalysisKey } from '../scans/scan-rules.js';
 
 /** How long the AI service may read the face photo (contract: a signed link valid for 10 minutes). */
 const PHOTO_LINK_SECONDS = 600;
+import { AlertsService } from '../alerts/alerts.js';
 import { ProductIntakeRepository } from '../ai/product-intake.repository.js';
 import type { AuthenticatedUser } from '../auth/authenticated-user.js';
 import { ErrorCode } from '../common/filters/error-codes.js';
@@ -17,7 +18,7 @@ import type {
   RecommendationDto,
 } from './dto/recommendation.dto.js';
 import type { AiScan, AiScanResult } from '../ai/ai.types.js';
-import { cleanScan, concernsWithReading, countryForWeather, planFromAi, routineProducts, toAiRequest, wellnessForPlan, type PlanWellness } from './ai-plan.js';
+import { cleanScan, concernsWithReading, countryForWeather, photoWasRead, planFromAi, routineProducts, toAiRequest, wellnessForPlan, type PlanWellness } from './ai-plan.js';
 import { buildPlan, RULE_VERSION, type RankedProduct } from './ranking.js';
 import {
   RecommendationsRepository,
@@ -66,12 +67,25 @@ interface BuiltPlan {
   photoIssues?: string[];
   wellness?: PlanWellness | null;
   plan: { products: PlanProduct[]; best: PlanProduct[]; budget_ceiling: number | null; limitations: string[] };
+  /** For the team's alert: whether the AI read the photo it was sent, or did not answer at all. Left out when unknown. */
+  aiScan?: 'read' | 'photo_unread' | 'ai_failed';
   /** Present when the AI service was called. */
   run?: Omit<AiRunRecord, 'userId' | 'submissionId' | 'setId'>;
 }
 
 /** The plan is asked for again without the photo only when the first answer came back within this time. */
 const PHOTO_RETRY_WITHIN_MS = 15000;
+
+/** The longest a plan waits for the team's alert to be recorded and emailed. */
+const ALERT_WAIT_MS = 3000;
+
+function withinMs(work: Promise<void>, ms: number): Promise<void> {
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<void>(resolve => {
+    timer = setTimeout(resolve, ms);
+  });
+  return Promise.race([work.catch(() => undefined), timeout]).finally(() => clearTimeout(timer));
+}
 
 @Injectable()
 export class RecommendationsService {
@@ -86,6 +100,7 @@ export class RecommendationsService {
     @Optional() @Inject(ProductIntakeRepository) private readonly intake: ProductIntakeRepository | null = null,
     @Optional() @Inject(MARKUP_BP) private readonly markupBp: number = 850,
     @Optional() @Inject(ObjectStorage) private readonly storage: ObjectStorage | null = null,
+    @Optional() @Inject(AlertsService) private readonly alerts: AlertsService | null = null,
   ) {}
 
   /**
@@ -179,6 +194,9 @@ export class RecommendationsService {
         .recordAiRun({ ...built.run, userId: user.id, submissionId: body.submission_id, setId: saved?.id ?? null })
         .catch((error: unknown) => this.logger.warn(`AI run could not be recorded: ${String(error)}`));
     }
+    if (built.aiScan && this.alerts) {
+      await withinMs(this.alerts.aiScan(built.aiScan, built.run?.errorCode ?? undefined), ALERT_WAIT_MS);
+    }
     const set =
       saved ?? (await this.repo.findByIdempotencyKey(user.id, idempotencyKey));
     if (!set) {
@@ -214,6 +232,7 @@ export class RecommendationsService {
     }
     try {
       let result: Awaited<ReturnType<AiRecommender['recommend']>>;
+      let photoRefused = false;
       const asked = Date.now();
       try {
         result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan, country, imageUrl));
@@ -227,7 +246,22 @@ export class RecommendationsService {
         // The photo could not be read (the service refused it or could not fetch it): try again with the phone's readings.
         this.logger.warn(`AI recommendation with the photo failed, retrying without it: ${error instanceof Error ? error.message : String(error)}`);
         result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan, country));
+        photoRefused = true;
       }
+      // A live-camera scan sends its photo without the phone's readings (see withPhoto). When the AI answers without
+      // having read the photo, those readings are still better than the questionnaire alone.
+      if (imageUrl && scan?.frames?.length && !photoRefused && photoWasRead(result.response) === false) {
+        photoRefused = true;
+        if (Date.now() - asked <= PHOTO_RETRY_WITHIN_MS) {
+          try {
+            result = await this.ai.recommend(toAiRequest(profile, market, currency, randomUUID(), scan, country));
+          } catch (error) {
+            this.logger.warn(`AI recommendation with the phone's readings failed, keeping the first answer: ${error instanceof Error ? error.message : String(error)}`);
+          }
+        }
+      }
+      const read = imageUrl ? (photoRefused ? false : photoWasRead(result.response)) : null;
+      const aiScan: Pick<BuiltPlan, 'aiScan'> = read === null ? {} : { aiScan: read ? 'read' : 'photo_unread' };
       const found = result.response.products;
       const saved = await this.intake.save(found, market, this.markupBp, provider === 'stub' ? 'stub' : 'ai');
       const plan = planFromAi(found, saved, profile);
@@ -256,7 +290,7 @@ export class RecommendationsService {
       if (plan.products.length === 0) {
         const byRules = await rules(['ai_no_usable_products']);
         this.logger.warn(`The AI service gave no usable products (${found.length} sent): ${result.response.limitations.join(' | ').slice(0, 500) || 'no reason given'}`);
-        return { ...byRules, ...said, plan: { ...byRules.plan, limitations: [...byRules.plan.limitations, ...result.response.limitations] }, run };
+        return { ...byRules, ...said, plan: { ...byRules.plan, limitations: [...byRules.plan.limitations, ...result.response.limitations] }, ...aiScan, run };
       }
       return {
         basis: 'ai_assisted',
@@ -265,13 +299,15 @@ export class RecommendationsService {
         ...said,
         // Clara's codes first, then the AI service's own sentences.
         plan: { ...plan, limitations: [...plan.limitations, ...result.response.limitations] },
+        ...aiScan,
         run,
       };
     } catch (error) {
       const code = error instanceof AiServiceError ? error.code : 'AI_INTAKE_FAILED';
       this.logger.warn(`AI recommendation failed (${code}): ${error instanceof Error ? error.message : String(error)}`);
       const run: BuiltPlan['run'] = { provider, status: 'failed', modelVersion: null, schemaVersion: null, confidence: null, returned: 0, kept: 0, latencyMs: null, errorCode: code };
-      return { ...(await rules(['ai_unavailable'])), run };
+      // A failure while saving the products is Clara's own, not the AI service's.
+      return { ...(await rules(['ai_unavailable'])), ...(error instanceof AiServiceError ? { aiScan: 'ai_failed' as const } : {}), run };
     }
   }
 

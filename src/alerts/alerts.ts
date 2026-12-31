@@ -6,6 +6,7 @@ import { EmailService } from '../email/email.service.js';
 /**
  * Monitoring and alerts (compliance plan). Emails ALERT_EMAIL through Resend when:
  *   - the API fails with a server error (5xx);
+ *   - the AI service stops answering, or stops reading scan photos (its Google credit ran out, say);
  *   - many requests are refused for a bad or missing sign-in token in a short time (ALERT_AUTH_FAILURES in 10 minutes,
  *     30 by default), which can mean someone is trying stolen or made-up tokens.
  * At most one email per kind every 15 minutes; the next one says how many were held back. Without ALERT_EMAIL nothing
@@ -16,6 +17,8 @@ import { EmailService } from '../email/email.service.js';
 export const THROTTLE_MINUTES = 15;
 export const AUTH_WINDOW_MINUTES = 10;
 const DEFAULT_AUTH_THRESHOLD = 30;
+/** ops_counters row: AI problems since a scan photo was last read. */
+const AI_COUNTER = 'ai-scan-problems';
 const EMAIL = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 export type ServerErrorInfo = { method: string; path: string; status: number; requestId: string; message: string };
@@ -72,6 +75,37 @@ export class AlertsService {
     }
   }
 
+  /**
+   * What came of asking the AI service for a plan. It answers normally when Google refuses the photo (no credit left),
+   * just without reading it, so nothing else shows the problem. Emails on every failure (throttled), with how many came
+   * in a row; a photo that was read starts the count again. Nothing about the person or the photo is passed in.
+   */
+  async aiScan(outcome: 'read' | 'photo_unread' | 'ai_failed', code?: string): Promise<void> {
+    try {
+      if (outcome === 'read') {
+        await this.database.query('delete from public.ops_counters where key = $1', [AI_COUNTER]);
+        return;
+      }
+      const rows = await this.database.query<{ count: number }>(
+        `insert into public.ops_counters (key, window_start, count) values ($1, now(), 1)
+         on conflict (key) do update set count = ops_counters.count + 1
+         returning count`,
+        [AI_COUNTER],
+      );
+      const count = rows[0]?.count ?? 1;
+      await this.notify('ai-scan', outcome === 'ai_failed' ? 'Clara: the AI service is not answering' : 'Clara: the AI could not read a scan photo', [
+        outcome === 'ai_failed'
+          ? `The AI service failed${code ? ` (${code})` : ''}, so Clara used its own rules.`
+          : 'The AI service answered, but without reading the face photo, so the result used the questionnaire only.',
+        `AI problems in a row: ${count}. One alone can be a bad photo or a slow moment; two or more usually mean the AI is down.`,
+        'First check the credit balance in Google AI Studio: https://aistudio.google.com/billing',
+        'If there is credit, search photo_errors in the AI service logs on Vercel for the reason.',
+      ]);
+    } catch (error) {
+      this.logger.warn(`AI alert not handled: ${String(error)}`);
+    }
+  }
+
   /** Sends one email per `key` per THROTTLE_MINUTES. Returns whether it went out. */
   async notify(key: string, subject: string, lines: string[]): Promise<void> {
     this.logger.warn(`${subject} | ${lines.join(' | ')}`);
@@ -109,27 +143,29 @@ export class AlertsService {
 
   /** The daily summary email (from the daily job): errors, refused tokens and AI failures in the last 24 hours. */
   async dailySummary(): Promise<{ sent: boolean; server_errors: number; refused_tokens: number; ai_failures: number }> {
-    const rows = await this.database.query<{ server_errors: number; refused_tokens: number; ai_failures: number; ai_runs: number; new_accounts: number }>(
+    const rows = await this.database.query<{ server_errors: number; refused_tokens: number; ai_failures: number; ai_runs: number; ai_problems: number; new_accounts: number }>(
       `select
          (select count(*)::int from public.audit_events where created_at > now() - interval '1 day' and coalesce((metadata->>'status_code')::int, 0) >= 500) as server_errors,
          (select count(*)::int from public.audit_events where created_at > now() - interval '1 day' and (metadata->>'status_code')::int = 401) as refused_tokens,
          (select count(*)::int from public.ai_recommendation_runs where created_at > now() - interval '1 day' and status = 'failed') as ai_failures,
          (select count(*)::int from public.ai_recommendation_runs where created_at > now() - interval '1 day') as ai_runs,
+         coalesce((select count from public.ops_counters where key = 'ai-scan-problems'), 0) as ai_problems,
          (select count(*)::int from public.users where created_at > now() - interval '1 day') as new_accounts`,
     );
-    const day = rows[0] ?? { server_errors: 0, refused_tokens: 0, ai_failures: 0, ai_runs: 0, new_accounts: 0 };
+    const day = rows[0] ?? { server_errors: 0, refused_tokens: 0, ai_failures: 0, ai_runs: 0, ai_problems: 0, new_accounts: 0 };
     const to = this.recipient;
     if (to) {
       const lines = [
         `Server errors: ${day.server_errors}`,
         `Refused sign-in tokens: ${day.refused_tokens}`,
         `AI service: ${day.ai_failures} failed of ${day.ai_runs} calls`,
+        `AI problems since a scan photo was last read: ${day.ai_problems ?? 0}`,
         `New accounts: ${day.new_accounts}`,
       ];
       try {
         await this.email.send({
           to,
-          subject: `Clara API daily check: ${day.server_errors || day.ai_failures ? 'needs a look' : 'all clear'}`,
+          subject: `Clara API daily check: ${day.server_errors || day.ai_failures || day.ai_problems ? 'needs a look' : 'all clear'}`,
           text: `Last 24 hours\n\n${lines.join('\n')}`,
           html: `<p>Last 24 hours</p><ul>${lines.map(line => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`,
           tags: { kind: 'ops_daily' },

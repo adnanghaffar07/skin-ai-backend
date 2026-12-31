@@ -1,3 +1,4 @@
+import type { AlertsService } from '../alerts/alerts.js';
 import type { ObjectStorage } from '../storage/object-storage.js';
 import { describe, expect, it, vi } from 'vitest';
 import { AiServiceError, type AiRecommender, type AiResult } from '../ai/ai-recommender.js';
@@ -28,7 +29,7 @@ const profile = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-function build(repo: Record<string, unknown>, ai: AiRecommender | null = null, intake: Partial<ProductIntakeRepository> | null = null, storage: unknown = null) {
+function build(repo: Record<string, unknown>, ai: AiRecommender | null = null, intake: Partial<ProductIntakeRepository> | null = null, storage: unknown = null, alerts: unknown = null) {
   const users = { getMe: vi.fn().mockResolvedValue({}) };
   return new RecommendationsService(
     users as unknown as UsersService,
@@ -41,6 +42,7 @@ function build(repo: Record<string, unknown>, ai: AiRecommender | null = null, i
     intake as ProductIntakeRepository | null,
     850,
     storage as ObjectStorage | null,
+    alerts as AlertsService | null,
   );
 }
 
@@ -219,6 +221,96 @@ describe('RecommendationsService.create with the AI service', () => {
       expect(recommend.mock.calls[1][0].scan).not.toHaveProperty('image_url');
       expect(repo.save.mock.calls[0][0]).toMatchObject({ basis: 'ai_assisted' });
       expect(store.delete).toHaveBeenCalledWith(key);
+    });
+  });
+
+  describe('a live-camera scan with its photo', () => {
+    const key = `analysis/${user.id}/11111111-1111-4111-8111-111111111111.jpg`;
+    const findings = ['redness', 'shine', 'darkCircles', 'blemishes'].map(feature => ({ feature, level: 'mild', score: 30 }));
+    const scan = { captured_at: new Date().toISOString(), findings, frames: ['front', 'left'].map(angle => ({ angle, findings, photo_issues: [] })), photo_key: key };
+    const answer = (over: Record<string, unknown>) => {
+      const r = result([found('a')]);
+      return { ...r, response: { ...r.response, ...over } };
+    };
+    const photo = answer({ scan_results: [{ code: 'fine_lines', level: 'mild', confidence: 'high' }] });
+    const unread = answer({ limitations: ['The photo could not be used, so this is based on your answers only.'], scan_results: [] });
+    const phone = answer({ scan_results: [{ code: 'redness_sensitivity', level: 'mild', confidence: 'medium' }] });
+    const run = async (recommend: ReturnType<typeof vi.fn>) => {
+      const { repo, intake } = setup(recommend as unknown as AiRecommender['recommend'], [savedRow('a')]);
+      const store = { head: vi.fn().mockResolvedValue({}), createSignedDownload: vi.fn().mockResolvedValue('https://signed/photo'), delete: vi.fn().mockResolvedValue(undefined) };
+      const aiScan = vi.fn().mockResolvedValue(undefined);
+      await build(repo, ai(recommend as unknown as AiRecommender['recommend']), intake, store, { aiScan }).create(user, 'key', { ...body, scan });
+      expect(store.delete).toHaveBeenCalledWith(key);
+      return { aiScan, saved: repo.save.mock.calls[0][0].scanResults.map((r: { code: string }) => r.code) };
+    };
+
+    it('sends the photo alone, because the AI ignores a photo next to frames', async () => {
+      const recommend = vi.fn().mockResolvedValue(photo);
+      const { aiScan, saved } = await run(recommend);
+      expect(recommend).toHaveBeenCalledTimes(1);
+      expect(recommend.mock.calls[0][0].scan).toEqual({ image_url: 'https://signed/photo' });
+      expect(saved).toEqual(['fine_lines']);
+      expect(aiScan).toHaveBeenCalledWith('read', undefined);
+    });
+
+    it("uses the phone's readings when the AI could not read the photo, and still alerts", async () => {
+      const recommend = vi.fn().mockResolvedValueOnce(unread).mockResolvedValue(phone);
+      const { aiScan, saved } = await run(recommend);
+      expect(recommend.mock.calls[1][0].scan.frames).toHaveLength(2);
+      expect(recommend.mock.calls[1][0].scan).not.toHaveProperty('image_url');
+      expect(saved).toEqual(['redness_sensitivity']);
+      expect(aiScan).toHaveBeenCalledWith('photo_unread', undefined);
+    });
+
+    it('keeps the first answer when the second try fails', async () => {
+      const recommend = vi.fn().mockResolvedValueOnce(unread).mockRejectedValue(new AiServiceError('AI_HTTP_503', 'down'));
+      const { aiScan, saved } = await run(recommend);
+      expect(saved).toEqual([]);
+      expect(aiScan).toHaveBeenCalledWith('photo_unread', undefined);
+    });
+  });
+
+  describe('the alert when the AI stops reading photos', () => {
+    const key = `analysis/${user.id}/11111111-1111-4111-8111-111111111111.jpg`;
+    const scan = { captured_at: new Date().toISOString(), findings: [{ feature: 'redness', level: 'mild', score: 30 }] };
+    const answer = (over: Record<string, unknown>) => {
+      const r = result([found('a')]);
+      return { ...r, response: { ...r.response, ...over } };
+    };
+    const run = async (recommend: AiRecommender['recommend'], sent: Record<string, unknown> = { ...scan, photo_key: key }, aiScan = vi.fn().mockResolvedValue(undefined)) => {
+      const { repo, intake } = setup(recommend, [savedRow('a')]);
+      const store = { head: vi.fn().mockResolvedValue({}), createSignedDownload: vi.fn().mockResolvedValue('https://signed/photo'), delete: vi.fn().mockResolvedValue(undefined) };
+      await build(repo, ai(recommend), intake, store, { aiScan }).create(user, 'key', { ...body, scan: sent });
+      return aiScan;
+    };
+    const unread = { limitations: ['The photo could not be used, so this is based on your answers only.'], scan_results: [] };
+
+    it('reports a photo the AI answered without reading', async () => {
+      expect(await run(vi.fn().mockResolvedValue(answer(unread)))).toHaveBeenCalledWith('photo_unread', undefined);
+    });
+
+    it('reports a photo that only worked when it was left out', async () => {
+      const recommend = vi.fn().mockRejectedValueOnce(new AiServiceError('AI_BAD_RESPONSE', 'image')).mockResolvedValue(answer({}));
+      expect(await run(recommend)).toHaveBeenCalledWith('photo_unread', undefined);
+    });
+
+    it('reports an AI service that does not answer', async () => {
+      expect(await run(vi.fn().mockRejectedValue(new AiServiceError('AI_HTTP_503', 'down')))).toHaveBeenCalledWith('ai_failed', 'AI_HTTP_503');
+    });
+
+    it('reports a photo that was read, so the count starts again', async () => {
+      const recommend = vi.fn().mockResolvedValue(answer({ scan_results: [{ code: 'fine_lines', level: 'none', confidence: 'high' }] }));
+      expect(await run(recommend)).toHaveBeenCalledWith('read', undefined);
+    });
+
+    it('says nothing without a photo, or when the answer does not tell', async () => {
+      expect(await run(vi.fn().mockResolvedValue(answer(unread)), scan)).not.toHaveBeenCalled();
+      const phoneOnly = answer({ scan_results: [{ code: 'redness_sensitivity', level: 'mild', confidence: 'medium' }] });
+      expect(await run(vi.fn().mockResolvedValue(phoneOnly))).not.toHaveBeenCalled();
+    });
+
+    it('still gives the plan when the alert fails', async () => {
+      await expect(run(vi.fn().mockResolvedValue(answer(unread)), undefined, vi.fn().mockRejectedValue(new Error('x')))).resolves.toBeDefined();
     });
   });
 

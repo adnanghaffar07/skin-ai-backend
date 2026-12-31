@@ -1,5 +1,5 @@
 import { scanResults } from '../ai/ai-response.js';
-import { AI_FRAME_ANGLES, AI_SCHEMA_VERSION, type AiFrameAngle, type AiPhotoReading, type AiProduct, type AiRecommendRequest, type AiScan, type AiScanFrame, type AiScanFrameInput, type AiScanLevels, type AiWellness } from '../ai/ai.types.js';
+import { AI_FRAME_ANGLES, AI_SCHEMA_VERSION, type AiFrameAngle, type AiPhotoReading, type AiProduct, type AiRecommendRequest, type AiRecommendResponse, type AiScan, type AiScanFrame, type AiScanFrameInput, type AiScanLevels, type AiWellness } from '../ai/ai.types.js';
 
 /**
  * The phone's photo problems in the AI service's words. Problems with no AI equivalent (too bright, tilted...) are left out:
@@ -100,6 +100,20 @@ export function concernsWithReading(concerns: string[], reading: AiPhotoReading 
   return [...new Set([...concerns, ...found])];
 }
 
+/** What only the AI's own look at the photo can report; the phone has no reading for these. */
+const PHOTO_ONLY_RESULTS = new Set(['comedones', 'enlarged_pores', 'fine_lines', 'patchy_pigmentation']);
+
+/**
+ * Whether the AI read the photo it was sent: false when it says it could not use it (contract: analysis.limitations),
+ * null when the answer does not tell.
+ */
+export function photoWasRead(response: Pick<AiRecommendResponse, 'limitations' | 'scan_results'>): boolean | null {
+  if (response.limitations.some(line => /photo could not be used/i.test(line))) {
+    return false;
+  }
+  return response.scan_results.some(result => PHOTO_ONLY_RESULTS.has(result.code)) ? true : null;
+}
+
 /** Known features with known levels, once each, score kept to 0-100. */
 function cleanFindings(raw: unknown): AiScan['findings'] {
   const findings = (Array.isArray(raw) ? raw : [])
@@ -143,7 +157,9 @@ export function withPhoto(scan: AiRecommendRequest['scan'], imageUrl: string | n
   if (!imageUrl) {
     return scan;
   }
-  return scan ? { ...scan, image_url: imageUrl } : { image_url: imageUrl };
+  // The AI service reads frames OR a photo: next to frames it ignored the photo, so live-camera scans never got the AI's
+  // own reading. The photo goes alone then; the frames are asked with only when it could not be read (see build).
+  return scan && !('frames' in scan) ? { ...scan, image_url: imageUrl } : { image_url: imageUrl };
 }
 
 export function scanLevels(scan: AiScan | null): AiScanLevels | { frames: AiScanFrame[] } | null {

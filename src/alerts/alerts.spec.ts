@@ -62,6 +62,32 @@ describe('alerts', () => {
     expect(email.send.mock.calls[0][0]).toMatchObject({ html: expect.stringContaining('&lt;script&gt;') });
   });
 
+  it('emails when the AI could not read a photo, with how many in a row and where to check the credit', async () => {
+    const { alerts, email } = setup(undefined, sql => (sql.includes('ops_counters') ? [{ count: 2 }] : sql.includes('insert into public.ops_alerts') ? [{ held_back: null }] : []));
+    await alerts.aiScan('photo_unread');
+    expect(email.send).toHaveBeenCalledTimes(1);
+    expect(email.send.mock.calls[0][0]).toMatchObject({ subject: 'Clara: the AI could not read a scan photo', text: expect.stringMatching(/in a row: 2[\s\S]*aistudio\.google\.com\/billing/) });
+    await alerts.aiScan('ai_failed', 'AI_HTTP_503');
+    expect(email.send.mock.calls[1][0]).toMatchObject({ subject: 'Clara: the AI service is not answering', text: expect.stringContaining('AI_HTTP_503') });
+  });
+
+  it('starts the AI count again after a photo was read, without an email, and never throws', async () => {
+    const { alerts, database, email } = setup();
+    await alerts.aiScan('read');
+    expect(database.query).toHaveBeenCalledWith('delete from public.ops_counters where key = $1', ['ai-scan-problems']);
+    expect(email.send).not.toHaveBeenCalled();
+    const down = setup(undefined, () => {
+      throw new Error('db down');
+    });
+    await expect(down.alerts.aiScan('photo_unread')).resolves.toBeUndefined();
+  });
+
+  it('says in the daily summary that photos are still not being read', async () => {
+    const { alerts, email } = setup(undefined, () => [{ server_errors: 0, refused_tokens: 0, ai_failures: 0, ai_runs: 4, ai_problems: 3, new_accounts: 0 }]);
+    await alerts.dailySummary();
+    expect(email.send.mock.calls[0][0]).toMatchObject({ subject: 'Clara API daily check: needs a look', text: expect.stringContaining('last read: 3') });
+  });
+
   it('sends a daily summary', async () => {
     const { alerts, email } = setup(undefined, () => [{ server_errors: 2, refused_tokens: 5, ai_failures: 0, ai_runs: 9, new_accounts: 3 }]);
     expect(await alerts.dailySummary()).toEqual({ sent: true, server_errors: 2, refused_tokens: 5, ai_failures: 0 });
